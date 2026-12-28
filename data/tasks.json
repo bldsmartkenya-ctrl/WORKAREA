@@ -38,5 +38,15 @@
     "priority": "normal",
     "createdAt": "2026-12-28T21:55:36.073Z",
     "source": "Mission Control Chat"
+  },
+  {
+    "id": "task_1798495680926",
+    "title": "Caspian persona integration and skills alignment with agents",
+    "bot": "Hermes",
+    "column": "backlog",
+    "platform": "WORKAREA",
+    "priority": "normal",
+    "createdAt": "2026-12-28T22:08:00.926Z",
+    "source": "Mission Control Chat"
   }
 ]

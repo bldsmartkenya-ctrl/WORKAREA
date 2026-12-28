@@ -450,15 +450,11 @@ window.addEventListener('unhandledrejection', event => {
       <div class="chat-bar">
         <button type="button" class="btn" id="chat-attach-btn" onclick="document.getElementById('chat-file-input').click()" title="Attach pictures or files">+ Attach</button>
         <div class="chat-input-wrap">
-          <textarea id="chat-input" rows="1" placeholder="Ask Hermes (#1 Orchestrator) or any specialist... Drag &amp; drop pictures/files, paste screenshots (Ctrl+V), or type here" onkeydown="handleChatKeydown(event)" oninput="autoResizeChatInput(this)"></textarea>
+          <textarea id="chat-input" rows="1" placeholder="Message Hermes..." onkeydown="handleChatKeydown(event)" oninput="autoResizeChatInput(this)"></textarea>
         </div>
         <button class="btn btn-primary" id="chat-send-btn" onclick="handleSendChat()">Send</button>
       </div>
-
-      <div class="chat-hint">
-        <span>Drag &amp; drop images/files anywhere here &bull; Paste screenshots with Ctrl+V</span>
-        <span id="chat-attachment-count" style="color:var(--cyan)"></span>
-      </div>
+      <div id="chat-attachment-count" style="font-size:.68rem;color:var(--cyan);margin-top:4px;display:none;"></div>
     </div>
 
     <!-- AI Response Card -->
@@ -1670,7 +1666,7 @@ function selectAgentPill(el) {
   const active = bots.find(b => b.id === selectedAgent);
   const chatInput = document.getElementById('chat-input');
   if (active && chatInput) {
-    chatInput.placeholder = `Message ${active.name} (${active.role || 'Agent'})... Drag & drop files or press Enter`;
+    chatInput.placeholder = `Message ${active.name}...`;
   }
 }
 
@@ -1680,6 +1676,11 @@ function restoreSelectedAgent() {
     localStorage.setItem(STORAGE_KEYS.selectedAgent, selectedAgent);
   }
   renderAgentPills();
+  const active = bots.find(b => b.id === selectedAgent);
+  const chatInput = document.getElementById('chat-input');
+  if (active && chatInput) {
+    chatInput.placeholder = `Message ${active.name}...`;
+  }
 }
 
 // ===== CHAT & ACTIVITY LOG =====
@@ -1870,13 +1871,14 @@ function renderChatAttachments() {
   if (chatAttachments.length === 0) {
     bar.classList.remove('has-items');
     bar.innerHTML = '';
-    if (countEl) countEl.textContent = '';
+    if (countEl) { countEl.textContent = ''; countEl.style.display = 'none'; }
     return;
   }
 
   bar.classList.add('has-items');
   if (countEl) {
     countEl.textContent = `${chatAttachments.length} attachment${chatAttachments.length > 1 ? 's' : ''} ready`;
+    countEl.style.display = 'block';
   }
 
   bar.innerHTML = chatAttachments.map(att => {
@@ -1989,7 +1991,7 @@ function displayAiResponse(text, agentName, sentPrompt, sentAttachments, actionR
   const content = document.getElementById('ai-response-content');
   if (!card || !title || !content) return;
 
-  title.textContent = `${agentName} Response (NVIDIA NIM via /api/chat Proxy)`;
+  title.textContent = agentName;
 
   if (echo) {
     if (sentPrompt || (sentAttachments && sentAttachments.length > 0)) {
@@ -2490,8 +2492,9 @@ LIVE GITHUB EXECUTION PROTOCOL (workarea.pages.dev):
       return;
     }
 
+    const cleanReply = reply.replace(/:::ACTION[\s\S]*?:::/g, '').trim() || `Executed ${parsedActions.length} action(s).`;
     displayAiResponse(
-      reply,
+      cleanReply,
       agentName,
       msg,
       sentAttachments,

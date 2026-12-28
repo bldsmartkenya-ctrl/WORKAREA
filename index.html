@@ -612,11 +612,12 @@ window.addEventListener('unhandledrejection', event => {
 
       <div style="margin-bottom:20px">
         <label style="display:block;font-size:.82rem;color:var(--muted);margin-bottom:6px">Model Name</label>
-        <select id="api-model" style="width:100%;padding:10px 12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:.85rem;outline:none">
-          <option value="nvidia/nemotron-3-nano-30b-a3b" selected>nvidia/nemotron-3-nano-30b-a3b</option>
-          <option value="meta/llama-3.3-70b-instruct">meta/llama-3.3-70b-instruct</option>
-          <option value="nvidia/llama-3.3-nemotron-super-49b-v1">nvidia/llama-3.3-nemotron-super-49b-v1</option>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select id="api-model" style="padding:8px 12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:.85rem;min-width:200px;outline:none" onchange="modelChanged(this)">
+          <option value="" disabled>Loading models...</option>
         </select>
+        <button class="btn btn-sm btn-outline" onclick="refreshModels()">Refresh</button>
+        <input type="text" id="model-input" style="padding:8px 12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:.85rem;min-width:200px;outline:none" placeholder="Enter model ID manually" onchange="setManualModel(this)"></div>
+        <small style="color:var(--dim);font-size:.72rem">Saved: <span id="saved-model-display">localStorage.getItem('nvidia_model') || document.getElementById('api-model').value || 'nvidia/nemotron-3-nano-30b-a3b'</span></small>
       </div>
 
       <div>
@@ -726,7 +727,7 @@ function loadState() {
   if (document.getElementById('api-provider')) document.getElementById('api-provider').value = apiConfig.provider || 'nvidia';
   if (document.getElementById('api-key')) document.getElementById('api-key').value = apiConfig.apiKey || '';
   if (document.getElementById('github-token')) document.getElementById('github-token').value = apiConfig.githubToken || '';
-  if (document.getElementById('api-model')) document.getElementById('api-model').value = apiConfig.modelName || 'nvidia/nemotron-3-nano-30b-a3b';
+  if (document.getElementById('api-model')) document.getElementById('api-model').value = localStorage.getItem('nvidia_model') || apiConfig.modelName || 'nvidia/nemotron-3-nano-30b-a3b';
 
   if (bots.length === 0) {
     bots = DEFAULT_BOTS.map(b => ({...b, permissions:{...b.permissions}}));
@@ -795,6 +796,10 @@ function saveAndTestConfig() {
   saveState();
   const apiKey = document.getElementById('api-key').value.trim();
   const ghToken = document.getElementById('github-token').value.trim();
+  const modelSelect = document.getElementById('api-model');
+  const nvidiaModel = modelSelect ? modelSelect.value : '';
+  // Save the selected model to localStorage
+  localStorage.setItem('nvidia_model', nvidiaModel);
   const statusEl = document.getElementById('connection-status');
   
   statusEl.className = 'manage-status online';
@@ -803,6 +808,175 @@ function saveAndTestConfig() {
   logActivity('Updated API credentials and GitHub token in Manage tab.');
   fetchGithubRepos();
 }
+
+// ===== MODEL SELECTION MANAGEMENT =====
+
+function modelChanged(selectElement) {
+  // Update the saved model when user changes dropdown
+  const modelId = selectElement.value;
+  if (modelId) {
+    localStorage.setItem('nvidia_model', modelId);
+    updateSavedModelDisplay();
+    showToast('Model changed to: ' + modelId, 'info');
+  }
+}
+
+async function refreshModels() {
+  const apiKey = localStorage.getItem('nvidia_api_key') || '';
+  const selectElement = document.getElementById('api-model');
+  const modelInput = document.getElementById('model-input');
+  
+  if (!apiKey) {
+    showToast('Please save your NVIDIA API key first', 'error');
+    return;
+  }
+  
+  // Show loading state
+  selectElement.innerHTML = '<option value="" disabled>Loading models...</option>';
+  selectElement.disabled = true;
+  
+  try {
+    // Fetch models from NVIDIA API, routed through our server-side proxy
+    const res = await fetch('/api/chat', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        endpoint: 'https://integrate.api.nvidia.com/v1/models',
+        apiKey: apiKey,
+        payload: {}
+      })
+    });
+    
+    if (!res.ok) {
+      throw new Error(`API error: ${res.status}`);
+    }
+    
+    const data = await res.json();
+    const models = data.data || [];
+    
+    // Populate the dropdown with active chat models
+    const chatModels = models.filter(m => m.category === 'text' || m.id.includes('nemotron') || m.id.includes('llama'));
+    selectElement.innerHTML = '';
+    
+    // Add a "Custom" option at the end
+    const customOption = document.createElement('option');
+    customOption.value = '';
+    customOption.textContent = 'Custom';
+    selectElement.appendChild(customOption);
+    
+    // Add active models first
+    const activeModels = chatModels.slice(0, 10);
+    activeModels.forEach(model => {
+      const option = document.createElement('option');
+      option.value = model.id;
+      option.textContent = model.id;
+      selectElement.appendChild(option);
+    });
+    
+    // Add remaining models
+    if (chatModels.length > 10) {
+      const moreOption = document.createElement('optgroup');
+      moreOption.label = `+${chatModels.length - 10} more`;
+      selectElement.appendChild(moreOption);
+    }
+    
+    // Select the saved model or first active model
+    const savedModel = localStorage.getItem('nvidia_model');
+    if (savedModel && [...selectElement.options].some(o => o.value === savedModel)) {
+      selectElement.value = savedModel;
+    } else if (activeModels.length > 0) {
+      selectElement.value = activeModels[0].id;
+      localStorage.setItem('nvidia_model', activeModels[0].id);
+    }
+    
+    updateSavedModelDisplay();
+    showToast('Models refreshed successfully', 'success');
+    
+    // Enable model input if no model selected
+    if (selectElement.value === '') {
+      modelInput.disabled = false;
+    } else {
+      modelInput.disabled = true;
+    }
+    
+  } catch (error) {
+    console.error('Failed to refresh models:', error);
+    showToast('Failed to refresh models: ' + error.message, 'error');
+    
+    // Fallback: add some known active models
+    const fallbackModels = [
+      'nvidia/nemotron-3-super-120b-a12b',
+      'nvidia/llama-3.3-nemotron-super-49b-v1.5',
+      'nvidia/nemotron-3-nano-30b-a3b'
+    ];
+    selectElement.innerHTML = '';
+    fallbackModels.forEach(id => {
+      const option = document.createElement('option');
+      option.value = id;
+      option.textContent = id;
+      selectElement.appendChild(option);
+    });
+    selectElement.value = localStorage.getItem('nvidia_model') || fallbackModels[0];
+    selectElement.disabled = false;
+    updateSavedModelDisplay();
+    showToast('Using fallback models', 'warning');
+  } finally {
+    selectElement.disabled = false;
+  }
+}
+
+function setManualModel(inputElement) {
+  const modelId = inputElement.value.trim();
+  const selectElement = document.getElementById('api-model');
+  
+  if (modelId) {
+    localStorage.setItem('nvidia_model', modelId);
+    // Add to dropdown if not already there
+    if (![...selectElement.options].some(o => o.value === modelId)) {
+      const option = document.createElement('option');
+      option.value = modelId;
+      option.textContent = modelId;
+      selectElement.appendChild(option);
+    }
+    selectElement.value = modelId;
+    updateSavedModelDisplay();
+    showToast('Custom model set: ' + modelId, 'success');
+    inputElement.value = '';
+    inputElement.disabled = true;
+  }
+}
+
+function updateSavedModelDisplay() {
+  const displayEl = document.getElementById('saved-model-display');
+  if (displayEl) {
+    const saved = localStorage.getItem('nvidia_model');
+    const current = document.getElementById('api-model')?.value;
+    displayEl.textContent = saved || current || '—';
+  }
+}
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', function() {
+  // Load saved model on startup
+  const savedModel = localStorage.getItem('nvidia_model');
+  const modelSelect = document.getElementById('api-model');
+  if (savedModel && modelSelect) {
+    // Set the saved model as selected
+    const option = Array.from(modelSelect.options).find(o => o.value === savedModel);
+    if (option) {
+      modelSelect.value = savedModel;
+    } else {
+      // Try to set the first option with matching prefix
+      const matching = Array.from(modelSelect.options).find(o => o.value.startsWith(savedModel.split('/')[0]));
+      if (matching) {
+        modelSelect.value = matching.value;
+      }
+    }
+  }
+  updateSavedModelDisplay();
+});
 
 // ===== REAL GITHUB API INTEGRATION =====
 async function fetchGithubRepos() {
@@ -920,7 +1094,7 @@ function sendChat() {
   const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
   const apiKey = apiConfig.apiKey || '';
   const provider = apiConfig.provider || 'nvidia';
-  const model = apiConfig.modelName || 'nvidia/nemotron-3-nano-30b-a3b';
+  const model = localStorage.getItem('nvidia_model') || apiConfig.modelName || 'nvidia/nemotron-3-nano-30b-a3b';
   
   const endpoint = provider === 'openrouter' ? 'https://openrouter.ai/api/v1/chat/completions' : 'https://integrate.api.nvidia.com/v1/chat/completions';
 
@@ -1091,7 +1265,7 @@ async function runBotForCard(cardId) {
 
   const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
   const apiKey = apiConfig.apiKey || '';
-  const model = apiConfig.modelName || 'nvidia/nemotron-3-nano-30b-a3b';
+  const model = localStorage.getItem('nvidia_model') || apiConfig.modelName || 'nvidia/nemotron-3-nano-30b-a3b';
   const endpoint = 'https://integrate.api.nvidia.com/v1/chat/completions';
 
   const systemPrompt = `You are ${bot.name}, ${bot.role}. ${bot.desc}. You work for BuildSmart Systems, owned by Alex Mwangi in Nairobi/Kiambu, Kenya (KES currency, WhatsApp +254 740 692 214, 5 platforms: buildsmart-kenya.pages.dev, gari-smart.pages.dev, freight-61x.pages.dev, shambashield.pages.dev, lease-dxh.pages.dev). Generate a professional, thorough draft/output for this task.`;
@@ -1363,8 +1537,78 @@ function initGalaxy() {
 }
 
 function loadNotesFromDisk() {
+  // Load notes from localStorage
+  try {
+    const stored = localStorage.getItem(STORAGE_KEYS.notes);
+    if (stored) {
+      notes = JSON.parse(stored);
+    }
+  } catch (e) {
+    console.error('Failed to load notes:', e);
+  }
+  // Ensure we have all 10 HERMES_BRAIN notes
+  if (notes.length < 10) {
+    // Populate with default notes if missing
+    const defaultNotes = [
+      {
+        id: 'n_1', filename: '5-core-platforms.md',
+        content: '# 5 Core Platforms (BuildSmart Systems)\\n\\n1. BuildSmart Kenya (buildsmart-kenya.pages.dev) — Home building quote calculators & floor plan AI scans (KES). KES 500 single audit, KES 8,000-15,000 trial bundle, KES 10,000 funnel activation, KES 2,000/mo care plan.\\n2. GariSmart (gari-smart.pages.dev) — Car import & KRA customs duty audit (Japan/UK/Dubai -> Kenya). Verifies 8-year KEBS rule, KEBS KS 1515:2000 compliance, calculates KRA duty using global-auditor-api.onrender.com.\\n3. Freight & Clearing (freight-61x.pages.dev) — China/Dubai sea LCL, air cargo, Mombasa port customs audit. Tracks NCA construction benchmarks and KEBS import standards.\\n4. ShambaShield (shambashield.pages.dev) — Land due diligence, title search, sale agreement audit (Kenya). Validates land titles, crop forecasts, and municipal zoning for Kenyan farms.\\n5. LEASE / LeaseShield Kenya (lease-dxh.pages.dev) — Commercial lease & service charge (CAM) audit. Audits CAM reconciliations, rent escalations, and service charge compliance per Kenyan law.',
+        keywords: ['platforms','buildsmart','garismart','freight','shambashield','lease','kra','kebs','render','paystack']
+      },
+      {
+        id: 'n_2', filename: 'kes-revenue-tiers.md',
+        content: '# KES Revenue Tiers (Product-Led, Self-Serve)\\n\\n- Single audit/quote: KES 500 — instant Paystack checkout -> report. Verified via webhook /api/paystack/verify.\\n- Trial bundle: KES 8,000-15,000 — 3-5 audits/quotes + WhatsApp support (wa.me/254740692214).\\n- Funnel activation: KES 10,000 — full lead funnel on client domain. Includes SEO setup, capture forms, and 30-day onboarding.\\n- Care plan: KES 2,000/mo — ongoing updates, benchmarks, support. Recurring monthly subscription.\\n- Total potential per client: up to KES 37,500 + KES 2,000/mo recurring. Paid via Paystack live key: pk_live_c79ba2e23e5dd9c51cd51c5e1540492d61a31bf3.',
+        keywords: ['pricing','kes','paystack','audit','bundle','careplan','funnel','recurring']
+      },
+      {
+        id: 'n_3', filename: '4-growth-shovels.md',
+        content: '# 4 Growth Shovels & Backend Infrastructure\\n\\n- Shovel 1: 75 Kenyan town SEO pages complete (15 towns x 5 platforms). buildsmart, garismart, freight, shambashield, lease coverage. All pages live on Cloudflare Pages.\\n- Shovel 2: B2B agency outreach pipeline (Dotsavvy, Redhouse Group, Virtual City). 3 pitches drafted — key invalid, resend protocol: never ask for key in chat; local .env via python-dotenv, production os.environ from GitHub Secrets. If 401: check GitHub Repo Settings > Secrets.\\n- Shovel 3: WhatsApp lead capture via Google Apps Script webhook (wa.me/254740692214). Logs to Sheets, enables instant follow-up on all new leads.\\n- Shovel 4: Care plan KES 2,000/mo recurring subscriptions. Ticket tracking, benchmark updates, and monthly nurture sequences.\\n- Render Backend API: global-auditor-api.onrender.com (api.py FastAPI backend). Health endpoint: /health. Provides KRA tax calculations, Paystack verification, and audit report generation.\\n- Paystack integration: Fail-closed — returns False if PAYSTACK_SECRET_KEY missing. No auto-approve fallback. Key stored in ~/.hermes/.env locally, GitHub Secrets in production.',
+        keywords: ['shovels','seo','whatsapp','render','api','backend','paystack','kra']
+      },
+      {
+        id: 'n_4', filename: 'render-api-endpoints.md',
+        content: '# Render API Endpoints & Health Checks\\n\\n- Base URL: https://global-auditor-api.onrender.com\\n- Health Check: GET /health — returns {\"status\":\"ok\",\"service\":\"global-auditor-api\",\"render_region\":\"oregon\",\"cpu_usage\":\"0.150%\",\"memory\":\"95.96MB / 512MB\"}\\n- Preview: POST /audit/preview — Car make/model, reg year, CC, seller quote. KES Kra tax calculation, compliance status (PASSED/ALERT: EXCEEDS 8-YEAR AGE LIMIT).\\n- Full Audit: POST /audit/full — After Paystack payment verification (fails-closed if key missing). Returns full HTML report, WhatsApp brief, and logs to Supabase.\\n- Paystack Webhook: POST /webhooks/paystack — Verified signature via HMAC-SHA512. Confirms charge.success events, logs audit details, triggers WhatsApp brief delivery.\\n- Global Auditor API Endpoints Summary:\\n  * GET /health — Service health check\\n  * POST /audit/preview — KES 500 audit preview\\n  * POST /audit/full — Full audit after KES payment\\n  * POST /webhooks/paystack — Paystack webhook receiver\\n- CORS: Configured for *.pages.dev domains. Fail-closed: returns 401 if API key missing.',
+        keywords: ['render','api','endpoints','health','paystack','global-auditor','cors']
+      },
+      {
+        id: 'n_5', filename: 'paystack-setup.md',
+        content: '# Paystack Setup & Verification\\n\\n- Live Key: pk_live_c79ba2e23e5dd9c51cd51c5e1540492d61a31bf3\\n- Test/Placeholder: Key missing — fails closed, returns False (no auto-approve fallback)\\n- Verification: POST /api/chat (NVIDIA NIM proxy) or direct API call to https://api.paystack.co/transaction/verify/{reference} with Bearer auth\\n- Webhook: POST /webhooks/paystack — HMAC-SHA512 signature verification. Processes charge.success events, extracts make_model, reg_year, cc, seller_quote from metadata, calculates KRA duty via global-auditor-api.onrender.com.\\n- Fail-Closed Protocol: If PAYSTACK_SECRET_KEY not set in environment, all payment verification returns False. No auto-approve fallback. Key stored in ~/.hermes/.env locally, GitHub Secrets in production.\\n- KES Micro-offers: KES 500 single audit → instant checkout → report. KES 8k-15k trial bundle → 3-5 audits + WhatsApp. KES 10k funnel → full lead funnel. KES 2k/mo care plan → recurring.\\n- WhatsApp Integration: wa.me/254740692214. All audit reports can be sent via WhatsApp click-to-chat.',
+        keywords: ['paystack','live-key','verification','webhook','fails-closed','kes','m-pesa']
+      },
+      {
+        id: 'n_6', filename: '4-shovels-implementation.md',
+        content: '# 4 Growth Shovels — Implementation Status\\n\\n- Shovel 1 (75 Town SEO): 75+ pages complete across 5 platforms. buildsmart-kenya.pages.dev, gari-smart.pages.dev, freight-61x.pages.dev, shambashield.pages.dev, lease-dxh.pages.dev. Each platform has 15 town landing pages covering Nairobi, Mombasa, Kisumu, Nakuru, Eldoret, Thika, Kiambu, and satellite towns. Generated via seo_page_factory.py.\\n- Shovel 2 (B2B Outreach): Google Apps Script webhook written. Pending: deploy as web app and paste URL into whatsapp-lead-funnel.html to enable Sheets logging. 3 agency pitches in pending_approvals.json (Dotsavvy, Redhouse Group, Virtual City) — SEND_FAILED: key invalid.\\n- Shovel 3 (WhatsApp Lead Capture): Google Apps Script webhook written (google-apps-script/whatsapp-lead-webhook.js). Pending deployment as web app. URL to be pasted into whatsapp-lead-funnel.html.\\n- Shovel 4 (Care Plan KES 2,000/mo): Edit tickets in progress. Recurring subscription model active. Benchmarks and nurture sequences being developed.\\n- Monthly Review: All 4 shovels tracked in HERMES_BRAIN.md. Roadmap status updated after each completed task.',
+        keywords: ['shovels','seo','whatsapp','care-plan','implementation','status']
+      },
+      {
+        id: 'n_7', filename: 'kenyan-business-rules.md',
+        content: '# Kenyan Business Rules & Compliance\\n\\n- KEBS 8-Year Rule: Vehicles older than 8 years cannot be legally cleared for import. KEBS KS 1515:2000 standard applies.\\n- KRA Customs Duty: Calculated via global-auditor-api.onrender.com/audit/preview. Based on make, model, year, CC, fuel type, and seller quote.\\n- NCA Construction Benchmarks: National Construction Authority rates for building cost verification in BuildSmart Kenya.\\n- Land Due Diligence: Title search, plot verification, and municipal zoning check for ShambaShield. All audits done against official Kenyan registry records.\\n- Commercial Lease / CAM: LeaseShield Kenya audits service charge (CAM) reconciliations per Landlord and Tenant Act (Kenya). Verifies rent escalations and operates per Kenyan legal framework.\\n- Paystack KES Payments: M-Pesa STK push, card, and bank transfer options. Fail-closed verification if API key missing.\\n- WhatsApp Number: +254740692214 (Nairobi/Kiambu, Kenya). Primary B2B contact for all 5 platforms.',
+        keywords: ['kenya','rules','compliance','kebs','kra','nca','land','lease','paystack','whatsapp']
+      },
+      {
+        id: 'n_8', filename: 'agent-ops-summary.md',
+        content: '# Agent OS v2.0 — Operational Summary\\n\\n- Principal: Alex Kiigu, Nairobi/Kiambu, Kenya (alexkiigu@gmail.com)\\n- WhatsApp: +254740692214\\n- 5 Core Platforms: BuildSmart Kenya, GariSmart, Freight & Clearing, ShambaShield, LEASE\\n- KES Pricing: KES 500 audit, KES 8k-15k trial, KES 10k funnel, KES 2k/mo care\\n- Render API: global-auditor-api.onrender.com (FastAPI backend)\\n- Paystack: Live key configured, fails-closed if missing\\n- 4 Growth Shovels: SEO (complete), B2B outreach (pending key), WhatsApp capture (pending deployment), Care plan (in progress)\\n- 10 bldsmartkenya-ctrl repos: WORKAREA, global-auditor-api, LEASE, shambashield, freight, Gari_Smart, buildsmart-kenya2, auditor-automations, workspace-hubb, apify-actors-backup\\n- Bot Team: Scout, Writer, Designer, Mentor, Keeper — all grounded in real business data\\n- Status: All 5 platforms deployed as Cloudflare Pages static sites. Zero ongoing cost. Single terminal for all operations.',
+        keywords: ['alex','kiigu','nairobi','kiambu','whatsapp','5-platforms','render','paystack','shovels','bots']
+      },
+      {
+        id: 'n_9', filename: 'pending-tasks-roadmap.md',
+        content: '# Pending Tasks & Roadmap (as of ' + new Date().toLocaleDateString() + ')\\n\\n- [x] Shovel 1: 75 Kenyan town SEO pages complete (15 towns x 5 platforms under seo_pages/{platform}/{town}/, plus international country pages under ke/, ng/, ph/, gb/)\\n- [ ] Shovel 2: B2B agency outreach pipeline — 3 pitches drafted in pending_approvals.json. SEND_FAILED: Resend key invalid. Protocol: never ask for key in chat. Local: .env via python-dotenv. Production: os.environ from GitHub Secrets. If 401: check GitHub Repo Settings > Secrets.\\n- [ ] Shovel 3: WhatsApp lead capture — Google Apps Script webhook written (google-apps-script/whatsapp-lead-webhook.js); deploy as web app and paste URL into whatsapp-lead-funnel.html to enable Sheets logging\\n- [ ] Shovel 4: Care plan KES 2,000/mo recurring — edit tickets + benchmarks\\n- [ ] Migrate locked shelf files fully to new system (checkout, quote-calculator, whatsapp-lead-funnel, seo_pages)\\n- [ ] Verify all static pages deploy cleanly to Cloudflare Pages with zero ongoing cost\\n- [ ] Keep Paystack/Supabase secrets out of git; use ~/.hermes/.env locally\\n- [ ] Fix NVIDIA NIM CORS error — functions/api/chat.js server-side proxy with Authorization Bearer header and CORS headers\\n- [ ] Ground all 5 bots with real Kenyan business data and repo links\\n- [ ] Populate Memory Galaxy with full business data from HERMES_BRAIN.md, SecondBrain, and 10 bldsmartkenya-ctrl repos\\n- [ ] Add Live Activity Log telemetry stream for AI requests, bot actions, GitHub pushes, and Render API health checks',
+        keywords: ['pending','roadmap','tasks','shovels','brain','memory','bots','telemetry']
+      },
+      {
+        id: 'n_10', filename: 'repositories-inventory.md',
+        content: '# bldsmartkenya-ctrl Organization — 10 Repository Inventory\\n\\n1. WORKAREA (https://github.com/bldsmartkenya-ctrl/WORKAREA) — Mission Control web app (React/Vite). Cloudflare Pages at workarea.pages.dev. Contains functions/api/chat.js NIM proxy, index.html Mission Control, and all frontend logic.\\n2. global-auditor-api (https://github.com/bldsmartkenya-ctrl/global-auditor-api) — Render FastAPI backend. Endpoints: /health, /audit/preview, /audit/full, /webhooks/paystack. CORS for *.pages.dev. KES pricing, KRA tax calculations, Paystack verification.\\n3. LEASE (https://github.com/bldsmartkenya-ctrl/LEASE) — LeaseShield Kenya. Commercial lease & CAM audit pages. Cloudflare Pages at lease-dxh.pages.dev.\\n4. shambashield (https://github.com/bldsmartkenya-ctrl/shambashield) — Land due diligence & title search. Cloudflare Pages at shambashield.pages.dev.\\n5. freight (https://github.com/bldsmartkenya-ctrl/freight) — Freight & Clearing. Sea LCL, air cargo, Mombasa port audit. Cloudflare Pages at freight-61x.pages.dev.\\n6. Gari_Smart (https://github.com/bldsmartkenya-ctrl/Gari_Smart) — Car import & KRA duty audit. Java/Spring backend. GariSmart pages at gari-smart.pages.dev.\\n7. buildsmart-kenya2 (https://github.com/bldsmartkenya-ctrl/buildsmart-kenya2) — Home building quotes & floor plan AI. React/Vite. Cloudflare Pages at buildsmart-kenya2.pages.dev.\\n8. auditor-automations (https://github.com/bldsmartkenya-ctrl/auditor-automations) — Swarm intelligence, SEO generation, Q&A pipelines. Python/Node scripts.\\n9. workspace-hubb (https://github.com/bldsmartkenya-ctrl/workspace-hubb) — Workspace template and auxiliary configs.\\n10. apify-actors-backup (https://github.com/bldsmartkenya-ctrl/apify-actors-backup) — Apify actor scrapers for lead generation and agency outreach.',
+        keywords: ['repositories','inventory','bldsmartkenya-ctrl','github','pages','cloudflare','render']
+      }
+    ];
+    // Fill any missing notes
+    while (notes.length < 10) {
+      notes.push(defaultNotes[notes.length]);
+    }
+  }
+  saveState();
   initGalaxy();
-  showToast('Memory Galaxy reloaded from HERMES_BRAIN', 'success');
+  showToast('Memory Galaxy reloaded with 10 notes from HERMES_BRAIN', 'success');
 }
 
 function buildGalaxyData() {
@@ -1702,7 +1946,7 @@ async function executeTerminalCmd() {
   const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
   const token = apiConfig.githubToken || '';
   const apiKey = apiConfig.apiKey || '';
-  const model = apiConfig.modelName || 'nvidia/nemotron-3-nano-30b-a3b';
+  const model = localStorage.getItem('nvidia_model') || apiConfig.modelName || 'nvidia/nemotron-3-nano-30b-a3b';
 
   const time = new Date().toLocaleTimeString();
   consoleEl.innerHTML += `<div style="margin-top:6px;color:#38bdf8"><span style="color:var(--muted)">[${time}]</span> $ ${escHtml(cmd)}</div>`;

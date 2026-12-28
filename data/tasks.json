@@ -28,5 +28,15 @@
     "priority": "normal",
     "createdAt": "2026-12-28T21:30:11.604Z",
     "source": "Mission Control Chat"
+  },
+  {
+    "id": "task_1798494936073",
+    "title": "Research Kenyan construction cost trends for Q1 2025 and update quote calculator parameters",
+    "bot": "Scout",
+    "column": "backlog",
+    "platform": "BuildSmart Kenya",
+    "priority": "normal",
+    "createdAt": "2026-12-28T21:55:36.073Z",
+    "source": "Mission Control Chat"
   }
 ]

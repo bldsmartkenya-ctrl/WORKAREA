@@ -1,1 +1,32 @@
-{"tasks":[{"id":1,"title":"Task 1","status":"Backlog"},{"id":2,"title":"Task 2","status":"In Progress"},{"id":3,"title":"Task 3","status":"Blocked"},{"id":4,"title":"Task 4","status":"Finished"}]}
+[
+  {
+    "id": 1,
+    "title": "Task 1",
+    "status": "Backlog"
+  },
+  {
+    "id": 2,
+    "title": "Task 2",
+    "status": "In Progress"
+  },
+  {
+    "id": 3,
+    "title": "Task 3",
+    "status": "Blocked"
+  },
+  {
+    "id": 4,
+    "title": "Task 4",
+    "status": "Finished"
+  },
+  {
+    "id": "task_1798493411604",
+    "title": "Enable 5 Agents to Auto-Ingest & Cross-Reference Core Documents (SOUL.md, HERMES_BRAIN.md, PORTFOLIO.md, STATUS.md, platforms-registry.json)",
+    "bot": "Scout",
+    "column": "backlog",
+    "platform": "WORKAREA",
+    "priority": "normal",
+    "createdAt": "2026-12-28T21:30:11.604Z",
+    "source": "Mission Control Chat"
+  }
+]

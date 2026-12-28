@@ -1,1 +1,12 @@
-[]
+[
+  {
+    "id": "task_1798492887043",
+    "title": "Verify live cloud read/write access from workarea.pages.dev",
+    "bot": "Scout",
+    "column": "backlog",
+    "platform": "github",
+    "priority": "normal",
+    "createdAt": "2026-12-28T21:21:27.043Z",
+    "source": "Mission Control Chat"
+  }
+]

@@ -3,26 +3,32 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Agent OS — BuildSmart Systems Mission Control</title>
-<meta name="description" content="Autonomous agent command center for BuildSmart Systems (Alex Mwangi, Nairobi/Kiambu, Kenya). Managing 5 core KES platforms, Render API, Kanban job board, memory galaxy, and cloud terminal." />
+<title>BuildSmart OS — Agent Command Center</title>
+<meta name="description" content="Operational command center for BuildSmart Systems (Alex Mwangi, Nairobi/Kiambu, Kenya). Managing 5 core KES platforms, Render API, Kanban job board, knowledge graph, and cloud terminal." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* ===== RESET & BASE ===== */
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --bg:#07090f;--surface:#0d1120;--glass:rgba(255,255,255,.04);
-  --glass-border:rgba(255,255,255,.08);--glass-hover:rgba(255,255,255,.07);
-  --text:#e2e8f0;--muted:#64748b;--dim:#334155;
-  --accent:#6366f1;--accent-glow:rgba(99,102,241,.25);
+  --bg:#090b10;--surface:#0f131c;--glass:rgba(255,255,255,.03);
+  --glass-border:rgba(255,255,255,.08);--glass-hover:rgba(255,255,255,.06);
+  --text:#e2e8f0;--muted:#8896ab;--dim:#475569;
+  --accent:#6366f1;--accent-glow:rgba(99,102,241,.18);
   --green:#22c55e;--amber:#f59e0b;--red:#ef4444;--cyan:#06b6d4;
-  --radius:12px;--radius-sm:8px;
-  --sidebar-w:260px;--sidebar-collapsed:64px;
+  --radius:10px;--radius-sm:7px;
+  --sidebar-w:256px;--sidebar-collapsed:64px;
+  --font-sans:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,monospace;
 }
 html{font-size:15px}
-body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);height:100vh;overflow:hidden;display:flex}
-::-webkit-scrollbar{width:5px}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text);height:100vh;overflow:hidden;display:flex;-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:6px;height:6px}
 ::-webkit-scrollbar-track{background:transparent}
-::-webkit-scrollbar-thumb{background:var(--dim);border-radius:10px}
+::-webkit-scrollbar-thumb{background:rgba(148,163,184,.22);border-radius:10px}
 input,textarea,select,button{font-family:inherit;font-size:inherit;color:inherit}
+code,pre,.clock-display,.stat-value,.col-count{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
 a{color:var(--accent);text-decoration:none}
 
 /* ===== LAYOUT ===== */
@@ -190,20 +196,45 @@ a{color:var(--accent);text-decoration:none}
 .form-row input,.form-row textarea,.form-row select{flex:1;min-width:120px;padding:8px 12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:.82rem;outline:none}
 .form-row input:focus,.form-row textarea:focus{border-color:var(--accent)}
 
-/* ===== ROOM: MEMORY GALAXY ===== */
-.galaxy-container{position:relative;width:100%;height:calc(100vh - 160px);min-height:400px;border-radius:var(--radius);overflow:hidden;margin-bottom:16px}
-#galaxy-canvas{width:100%;height:100%;display:block;cursor:grab}
-#galaxy-canvas:active{cursor:grabbing}
-
-.galaxy-search{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
-.galaxy-search input{flex:1;min-width:200px;padding:10px 14px;border-radius:var(--radius);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:.85rem;outline:none}
-.galaxy-search input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(6,182,212,.15)}
+/* ===== ROOM: MEMORY GALAXY (KNOWLEDGE WORKSPACE) ===== */
+.galaxy-toolbar{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;align-items:center}
+.galaxy-search{display:flex;gap:8px;flex:1;min-width:240px;align-items:center}
+.galaxy-search input{flex:1;min-width:180px;padding:8px 12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--surface);color:var(--text);font-size:.82rem;outline:none;transition:border-color .15s}
+.galaxy-search input:focus{border-color:var(--cyan)}
+.galaxy-filters{display:flex;gap:4px;padding:3px;background:var(--surface);border:1px solid var(--glass-border);border-radius:var(--radius-sm);flex-wrap:wrap}
+.galaxy-filter-btn{padding:5px 10px;border-radius:5px;border:none;background:transparent;color:var(--muted);font-size:.74rem;font-weight:500;cursor:pointer;white-space:nowrap;transition:all .15s}
+.galaxy-filter-btn:hover{color:var(--text)}
+.galaxy-filter-btn.active{background:var(--accent-glow);color:#fff}
+.galaxy-workspace{display:grid;grid-template-columns:minmax(0,1.4fr) 390px;gap:16px;height:calc(100vh - 200px);min-height:480px}
+@media(max-width:1080px){.galaxy-workspace{grid-template-columns:1fr;height:auto}}
+.galaxy-container{position:relative;width:100%;height:100%;min-height:440px;border-radius:var(--radius);overflow:hidden;background:#0a0d14;border:1px solid var(--glass-border)}
+#galaxy-canvas{width:100%;height:100%;display:block;cursor:default}
+.galaxy-overlay-top{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;gap:8px;flex-wrap:wrap}
+.galaxy-legend{pointer-events:auto;display:flex;align-items:center;gap:10px;font-size:.72rem;color:var(--muted);background:rgba(15,19,28,.86);backdrop-filter:blur(8px);padding:5px 10px;border-radius:6px;border:1px solid var(--glass-border)}
+.galaxy-legend-item{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.galaxy-legend-swatch{width:7px;height:7px;border-radius:50%;display:inline-block}
+.galaxy-canvas-actions{pointer-events:auto;display:flex;gap:6px}
+.galaxy-overlay-bottom{position:absolute;bottom:12px;left:12px;display:flex;gap:12px;align-items:center;font-size:.72rem;color:var(--muted);background:rgba(15,19,28,.86);padding:5px 10px;border-radius:6px;border:1px solid var(--glass-border);font-variant-numeric:tabular-nums}
+.galaxy-inspector{display:flex;flex-direction:column;height:100%;min-height:440px;background:var(--surface);border:1px solid var(--glass-border);border-radius:var(--radius);overflow:hidden}
+.galaxy-doc-list-header{padding:10px 14px;border-bottom:1px solid var(--glass-border);display:flex;justify-content:space-between;align-items:center;font-size:.76rem;font-weight:600;color:var(--muted)}
+.galaxy-doc-list{max-height:195px;overflow-y:auto;border-bottom:1px solid var(--glass-border)}
+.galaxy-doc-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;cursor:pointer;border-bottom:1px solid rgba(255,255,255,.03);transition:background .12s;font-size:.78rem}
+.galaxy-doc-row:hover{background:var(--glass-hover)}
+.galaxy-doc-row.active{background:var(--accent-glow)}
+.galaxy-doc-row-title{font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:7px;min-width:0}
+.galaxy-doc-row-meta{font-size:.7rem;color:var(--muted);white-space:nowrap;flex-shrink:0}
+.galaxy-doc-viewer{flex:1;display:flex;flex-direction:column;overflow:hidden;padding:14px}
+.galaxy-doc-viewer-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px}
+.galaxy-doc-viewer-title{font-size:.92rem;font-weight:600;color:var(--text);word-break:break-word}
+.galaxy-doc-viewer-meta{font-size:.72rem;color:var(--muted);margin-bottom:10px;line-height:1.4}
+.galaxy-doc-viewer-body{flex:1;overflow-y:auto;background:rgba(9,11,16,.65);border:1px solid var(--glass-border);border-radius:var(--radius-sm);padding:12px;font-size:.78rem;line-height:1.55;color:#cbd5e1;white-space:pre-wrap;font-family:var(--font-mono)}
+.galaxy-doc-viewer-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 
 .note-editor{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;z-index:100;backdrop-filter:blur(4px)}
-.note-editor .editor-content{background:var(--surface);border:1px solid var(--glass-border);border-radius:var(--radius);padding:24px;max-width:600px;width:90%;max-height:80vh;display:flex;flex-direction:column}
+.note-editor .editor-content{background:var(--surface);border:1px solid var(--glass-border);border-radius:var(--radius);padding:24px;max-width:640px;width:92%;max-height:82vh;display:flex;flex-direction:column}
 .note-editor .editor-content h3{margin-bottom:12px;font-size:1rem}
-.note-editor .editor-content .editor-filename{font-size:.75rem;color:var(--muted);margin-bottom:8px}
-.note-editor textarea{flex:1;min-height:200px;padding:12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:.85rem;resize:vertical;outline:none;font-family:'Cascadia Code','Fira Code',monospace;line-height:1.5}
+.note-editor .editor-content .editor-filename{font-size:.75rem;color:var(--muted);margin-bottom:8px;font-family:var(--font-mono)}
+.note-editor textarea{flex:1;min-height:240px;padding:12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--bg);color:var(--text);font-size:.82rem;resize:vertical;outline:none;font-family:var(--font-mono);line-height:1.5}
 .note-editor textarea:focus{border-color:var(--cyan)}
 .note-editor .editor-actions{display:flex;gap:8px;margin-top:12px;justify-content:flex-end}
 
@@ -277,103 +308,98 @@ window.addEventListener('unhandledrejection', event => {
     <div class="sidebar-logo">B</div>
     <div class="sidebar-header-text">
       <h1>BuildSmart OS</h1>
-      <p>Mission Control v2.0</p>
+      <p>Operations Console</p>
     </div>
   </div>
   <div class="sidebar-toggle" onclick="toggleSidebar()" title="Toggle sidebar">&#9664;</div>
 
   <nav class="sidebar-nav" id="sidebar-nav">
     <div class="sidebar-item active" data-room="mission-control" onclick="switchRoom('mission-control')">
-      <span class="sidebar-icon">&#9673;</span>
+      <span class="sidebar-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>
       <div>
         <div class="sidebar-label">Mission Control</div>
-        <div class="room-desc">Home base &amp; chat</div>
+        <div class="room-desc">Command &amp; workspace chat</div>
       </div>
     </div>
     <div class="sidebar-item" data-room="job-board" onclick="switchRoom('job-board')">
-      <span class="sidebar-icon">&#9776;</span>
+      <span class="sidebar-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/><path d="M15 4v16"/></svg></span>
       <div>
         <div class="sidebar-label">Job Board</div>
-        <div class="room-desc">Kanban tasks</div>
+        <div class="room-desc">Kanban task pipeline</div>
       </div>
     </div>
     <div class="sidebar-item" data-room="bot-team" onclick="switchRoom('bot-team')">
-      <span class="sidebar-icon">&#9881;</span>
+      <span class="sidebar-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
       <div>
         <div class="sidebar-label">Bot Team</div>
-        <div class="room-desc">Grounded AI bots</div>
+        <div class="room-desc">Agents &amp; permissions</div>
       </div>
     </div>
     <div class="sidebar-item" data-room="memory-galaxy" onclick="switchRoom('memory-galaxy')">
-      <span class="sidebar-icon">&#10024;</span>
+      <span class="sidebar-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M10.8 7.2 6.2 16.8"/><path d="M13.2 7.2 17.8 16.8"/><path d="M7.5 19h9"/></svg></span>
       <div>
         <div class="sidebar-label">Memory Galaxy</div>
-        <div class="room-desc">5 platforms &amp; notes</div>
+        <div class="room-desc">Knowledge graph &amp; docs</div>
       </div>
     </div>
     <div class="sidebar-item" data-room="goal-mode" onclick="switchRoom('goal-mode')">
-      <span class="sidebar-icon">&#9873;</span>
+      <span class="sidebar-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg></span>
       <div>
         <div class="sidebar-label">Goal Mode</div>
-        <div class="room-desc">Pipeline launcher</div>
+        <div class="room-desc">Execution launcher</div>
       </div>
     </div>
 
-    <!-- NEW: Platforms & Hub -->
     <div class="sidebar-item" data-room="platforms-hub" onclick="switchRoom('platforms-hub')">
-      <span class="sidebar-icon">🏭</span>
+      <span class="sidebar-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="8" rx="2"/><rect x="2" y="13" width="20" height="8" rx="2"/><path d="M6 7h.01M6 17h.01"/></svg></span>
       <div>
         <div class="sidebar-label">Platforms &amp; Hub</div>
-        <div class="room-desc">5 customer platforms &amp; infrastructure monitor</div>
+        <div class="room-desc">5 sites &amp; Render API</div>
       </div>
     </div>
 
-    <!-- NEW: Revenue & Leads -->
     <div class="sidebar-item" data-room="revenue-leads" onclick="switchRoom('revenue-leads')">
-      <span class="sidebar-icon">💰</span>
+      <span class="sidebar-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg></span>
       <div>
         <div class="sidebar-label">Revenue &amp; Leads</div>
-        <div class="room-desc">KES pipeline &amp; automated follow-up</div>
+        <div class="room-desc">KES tiers &amp; Postgres log</div>
       </div>
     </div>
 
-    <!-- NEW: Social Studio -->
     <div class="sidebar-item" data-room="social-studio" onclick="switchRoom('social-studio')">
-      <span class="sidebar-icon">📱</span>
+      <span class="sidebar-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
       <div>
         <div class="sidebar-label">Social Studio</div>
-        <div class="room-desc">Multi-platform content &amp; automation</div>
+        <div class="room-desc">Copy &amp; GitHub queue</div>
       </div>
     </div>
 
-    <!-- NEW: Mastermind -->
     <div class="sidebar-item" data-room="mastermind" onclick="switchRoom('mastermind')">
-      <span class="sidebar-icon">🧠</span>
+      <span class="sidebar-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg></span>
       <div>
         <div class="sidebar-label">Mastermind</div>
-        <div class="room-desc">Sequential multi-bot strategy roundtable</div>
+        <div class="room-desc">Multi-agent strategy</div>
       </div>
     </div>
 
-    <!-- CLOUD TERMINAL -->    <div class="sidebar-item" data-room="cloud-terminal" onclick="switchRoom('cloud-terminal')">
-      <span class="sidebar-icon">&#128241;</span>
+    <div class="sidebar-item" data-room="cloud-terminal" onclick="switchRoom('cloud-terminal')">
+      <span class="sidebar-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg></span>
       <div>
         <div class="sidebar-label">Cloud Terminal</div>
-        <div class="room-desc">Git &amp; Render API</div>
+        <div class="room-desc">GitHub &amp; Render CLI</div>
       </div>
     </div>
     <div class="sidebar-item" data-room="manage" onclick="switchRoom('manage')">
-      <span class="sidebar-icon">&#9881;</span>
+      <span class="sidebar-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></span>
       <div>
         <div class="sidebar-label">Manage</div>
-        <div class="room-desc">API &amp; Tokens</div>
+        <div class="room-desc">API &amp; Keys</div>
       </div>
     </div>
   </nav>
 
   <div class="sidebar-footer" id="sidebar-footer">
-    <span id="sidebar-status-dot" class="pulse" style="color:var(--green)">&#9679;</span>
-    <span id="sidebar-status-text">Hermes Online</span>
+    <span id="sidebar-status-text">Alex Mwangi &middot; bldsmartkenya-ctrl</span>
   </div>
 </aside>
 
@@ -388,8 +414,8 @@ window.addEventListener('unhandledrejection', event => {
     </div>
 
     <div class="room-header">
-      <h2>&#9673; BuildSmart Systems Mission Control</h2>
-      <p>Principal: Alex Mwangi (Nairobi / Kiambu, Kenya) &bull; Currency: KES &bull; WhatsApp: +254 740 692 214</p>
+      <h2>BuildSmart Systems Mission Control</h2>
+      <p>Alex Mwangi (Nairobi / Kiambu, Kenya) &middot; Currency: KES &middot; WhatsApp: +254 740 692 214</p>
     </div>
 
     <div class="agent-pills" id="agent-pills">
@@ -412,7 +438,7 @@ window.addEventListener('unhandledrejection', event => {
 
     <div class="chat-composer" id="chat-composer">
       <div class="chat-drop-overlay" id="chat-drop-overlay">
-        <span>&#128206;</span>
+        <span>+</span>
         <span>Drop pictures or files here to attach to chat</span>
       </div>
 
@@ -421,11 +447,11 @@ window.addEventListener('unhandledrejection', event => {
       <div class="chat-attachments-bar" id="chat-attachments-bar"></div>
 
       <div class="chat-bar">
-        <button type="button" class="btn" id="chat-attach-btn" onclick="document.getElementById('chat-file-input').click()" title="Attach pictures or files">&#128206; Attach</button>
+        <button type="button" class="btn" id="chat-attach-btn" onclick="document.getElementById('chat-file-input').click()" title="Attach pictures or files">+ Attach</button>
         <div class="chat-input-wrap">
           <textarea id="chat-input" rows="1" placeholder="Ask Scout, Writer, or Hermes... Drag &amp; drop pictures/files, paste screenshots (Ctrl+V), or type here" onkeydown="handleChatKeydown(event)" oninput="autoResizeChatInput(this)"></textarea>
         </div>
-        <button class="btn btn-primary" id="chat-send-btn" onclick="sendChat()">&#9654; Send</button>
+        <button class="btn btn-primary" id="chat-send-btn" onclick="sendChat()">Send</button>
       </div>
 
       <div class="chat-hint">
@@ -445,31 +471,27 @@ window.addEventListener('unhandledrejection', event => {
     </div>
 
     <div class="quick-actions" style="margin-top:16px;">
-      <button class="btn" onclick="quickAction('what-needs-me')">&#10067; What needs me today?</button>
-      <button class="btn" onclick="quickAction('daily-brief')">&#128202; Daily Brief (5 Platforms)</button>
-      <button class="btn" onclick="quickAction('check-approvals')">&#128274; Check Paystack &amp; Git</button>
+      <button class="btn" onclick="quickAction('what-needs-me')">What needs me today?</button>
+      <button class="btn" onclick="quickAction('daily-brief')">Daily Brief (5 Platforms)</button>
+      <button class="btn" onclick="quickAction('check-approvals')">Check Paystack &amp; Git</button>
     </div>
 
     <div class="stat-cards" id="stat-cards">
       <div class="stat-card glass agents">
-        <div class="stat-icon">&#129302;</div>
         <div class="stat-value" id="stat-agents">5/5</div>
         <div class="stat-label">Bots Active</div>
       </div>
       <div class="stat-card glass tasks">
-        <div class="stat-icon">&#9881;</div>
         <div class="stat-value" id="stat-tasks">0</div>
         <div class="stat-label">Tasks in Motion</div>
       </div>
       <div class="stat-card glass blocked">
-        <div class="stat-icon">&#9888;</div>
         <div class="stat-value" id="stat-blocked">0</div>
         <div class="stat-label">Blocked / Waiting</div>
       </div>
       <div class="stat-card glass notes">
-        <div class="stat-icon">&#128218;</div>
         <div class="stat-value" id="stat-notes">0</div>
-        <div class="stat-label">Memory Galaxy Notes</div>
+        <div class="stat-label">Knowledge Docs</div>
       </div>
     </div>
     <div class="activity-log glass" style="margin-top:16px;padding:12px;border-radius:var(--radius-sm);background:var(--glass);border:1px solid var(--glass-border)">
@@ -481,7 +503,7 @@ window.addEventListener('unhandledrejection', event => {
   <!-- ROOM 2: JOB BOARD -->
   <div class="room" id="room-job-board">
     <div class="room-header">
-      <h2>&#9776; The Job Board</h2>
+      <h2>Job Board</h2>
       <p>Kanban-style task management for BuildSmart Systems operations.</p>
     </div>
 
@@ -506,7 +528,7 @@ window.addEventListener('unhandledrejection', event => {
   <!-- ROOM 3: BOT TEAM -->
   <div class="room" id="room-bot-team">
     <div class="room-header">
-      <h2>&#9881; Grounded Bot Team</h2>
+      <h2>Grounded Bot Team</h2>
       <p>Specialized AI bots grounded in BuildSmart Systems operations, KES pricing, and Nairobi municipal rules.</p>
     </div>
 
@@ -527,41 +549,71 @@ window.addEventListener('unhandledrejection', event => {
   <!-- ROOM 4: MEMORY GALAXY -->
   <div class="room" id="room-memory-galaxy">
     <div class="room-header">
-      <h2>&#10024; Memory Galaxy (HERMES_BRAIN)</h2>
-      <p>Interactive constellation of your 5 core platforms, KES pricing tiers, and Render backend architecture.</p>
+      <h2>Knowledge Base &amp; Architecture Graph</h2>
+      <p>Interactive semantic map of your live platforms, Render backend, GitHub documentation, and operational notes.</p>
     </div>
 
-    <div class="galaxy-search">
-      <input type="text" id="galaxy-search-input" placeholder="Search notes (e.g. BuildSmart, GariSmart, Paystack)..." oninput="searchGalaxy(this.value)">
-      <button class="btn btn-sm" onclick="loadNotesFromDisk()">&#128194; Reset / Reload Brain</button>
-      <button class="btn btn-sm" onclick="addNoteModal()">&#10133; New Note</button>
-    </div>
-
-    <div class="galaxy-container glass" id="galaxy-container">
-      <canvas id="galaxy-canvas"></canvas>
-    </div>
-
-    <div class="galaxy-stats" id="galaxy-stats">
-      <div class="galaxy-stat glass">
-        <span class="stat-dot" style="background:var(--cyan)"></span>
-        <span id="galaxy-note-count">0</span> notes
+    <div class="galaxy-toolbar">
+      <div class="galaxy-search">
+        <input type="text" id="galaxy-search-input" placeholder="Filter by title, repo, endpoint, or keyword..." oninput="searchGalaxy(this.value)">
       </div>
-      <div class="galaxy-stat glass">
-        <span class="stat-dot" style="background:var(--accent)"></span>
-        <span id="galaxy-link-count">0</span> links
+      <div class="galaxy-filters" id="galaxy-filters">
+        <button type="button" class="galaxy-filter-btn active" data-cat="all" onclick="filterGalaxyCategory('all', this)">All</button>
+        <button type="button" class="galaxy-filter-btn" data-cat="platforms" onclick="filterGalaxyCategory('platforms', this)">Platforms</button>
+        <button type="button" class="galaxy-filter-btn" data-cat="backend" onclick="filterGalaxyCategory('backend', this)">Backend &amp; API</button>
+        <button type="button" class="galaxy-filter-btn" data-cat="github" onclick="filterGalaxyCategory('github', this)">GitHub Docs</button>
+        <button type="button" class="galaxy-filter-btn" data-cat="operations" onclick="filterGalaxyCategory('operations', this)">Operations</button>
       </div>
+      <button type="button" class="btn btn-primary btn-sm" id="galaxy-sync-btn" onclick="syncGalaxyFromLiveSources(true)">Sync Live Docs</button>
+      <button type="button" class="btn btn-sm" onclick="loadNotesFromDisk()">Reset Core Notes</button>
+      <button type="button" class="btn btn-sm" onclick="addNoteModal()">+ New Note</button>
+    </div>
+
+    <div class="galaxy-workspace">
+      <div class="galaxy-container" id="galaxy-container">
+        <canvas id="galaxy-canvas"></canvas>
+        <div class="galaxy-overlay-top">
+          <div class="galaxy-legend">
+            <span class="galaxy-legend-item"><span class="galaxy-legend-swatch" style="background:#38bdf8"></span>Platforms</span>
+            <span class="galaxy-legend-item"><span class="galaxy-legend-swatch" style="background:#22c55e"></span>Backend</span>
+            <span class="galaxy-legend-item"><span class="galaxy-legend-swatch" style="background:#a78bfa"></span>GitHub</span>
+            <span class="galaxy-legend-item"><span class="galaxy-legend-swatch" style="background:#f59e0b"></span>Operations</span>
+          </div>
+          <div class="galaxy-canvas-actions">
+            <button type="button" class="btn btn-sm" style="background:rgba(15,19,28,.9);padding:4px 10px" onclick="recenterGalaxy()">Fit View</button>
+          </div>
+        </div>
+        <div class="galaxy-overlay-bottom" id="galaxy-stats">
+          <span><strong id="galaxy-note-count" style="color:var(--text)">0</strong> documents</span>
+          <span>&middot;</span>
+          <span><strong id="galaxy-link-count" style="color:var(--text)">0</strong> links</span>
+          <span>&middot;</span>
+          <span id="galaxy-hover-hint">Click any node to inspect &middot; Drag to arrange</span>
+        </div>
+      </div>
+
+      <aside class="galaxy-inspector" id="galaxy-inspector">
+        <div class="galaxy-doc-list-header">
+          <span>Documents</span>
+          <span id="galaxy-doc-filtered-count" style="font-family:var(--font-mono)">0 items</span>
+        </div>
+        <div class="galaxy-doc-list" id="galaxy-doc-list"></div>
+        <div class="galaxy-doc-viewer" id="galaxy-doc-viewer">
+          <div style="color:var(--muted);font-size:.8rem;margin:auto;text-align:center;padding:20px;">Select any node in the graph or document above to inspect its contents.</div>
+        </div>
+      </aside>
     </div>
   </div>
 
   <!-- ROOM 5: GOAL MODE -->
   <div class="room" id="room-goal-mode">
     <div class="room-header">
-      <h2>&#9873; Goal Mode &amp; Pipeline</h2>
+      <h2>Goal Mode &amp; Pipeline</h2>
       <p>Define your finish line. Launch autonomous goal pipelines for BuildSmart &amp; GariSmart.</p>
     </div>
 
     <div class="goal-launcher glass">
-      <h3>&#127919; Launch a New Goal</h3>
+      <h3>Launch a New Goal</h3>
       <div class="goal-steps">
         <div class="goal-step">
           <div class="goal-step-num">1</div>
@@ -626,8 +678,8 @@ window.addEventListener('unhandledrejection', event => {
   <!-- ROOM 7: PLATFORMS & HUB -->
   <div class="room" id="room-platforms-hub">
     <div class="room-header">
-      <h2>🏭 Platforms &amp; Hub</h2>
-      <p>Live Render health monitor and 5 platform action cards</p>
+      <h2>Platforms &amp; Hub</h2>
+      <p>Live Render health monitor, benchmarks, and 5 production Cloudflare Pages properties</p>
     </div>
 
     <div class="glass" style="height:calc(100vh - 180px);padding:24px;overflow:auto;position:relative;">
@@ -681,8 +733,8 @@ window.addEventListener('unhandledrejection', event => {
   <!-- ROOM 8: REVENUE & LEADS -->
   <div class="room" id="room-revenue-leads">
     <div class="room-header">
-      <h2>💰 Revenue &amp; Leads</h2>
-      <p>KES pricing tiers and lead/payment GitHub sync</p>
+      <h2>Revenue &amp; Leads</h2>
+      <p>KES pricing tiers and live Render Postgres &amp; GitHub lead synchronization</p>
     </div>
 
     <div class="glass" style="height:calc(100vh - 180px);padding:24px;overflow:auto;position:relative;">
@@ -740,8 +792,8 @@ window.addEventListener('unhandledrejection', event => {
   <!-- ROOM 9: SOCIAL STUDIO -->
   <div class="room" id="room-social-studio">
     <div class="room-header">
-      <h2>📱 Social Studio</h2>
-      <p>Multi-platform content generation and GitHub queue</p>
+      <h2>Social Studio</h2>
+      <p>Multi-platform campaign copy generation and GitHub queue synchronization</p>
     </div>
 
     <div class="glass" style="height:calc(100vh - 180px);padding:24px;overflow:auto;position:relative;">
@@ -780,8 +832,8 @@ window.addEventListener('unhandledrejection', event => {
   <!-- ROOM 10: MASTERMIND -->
   <div class="room" id="room-mastermind">
     <div class="room-header">
-      <h2>🧠 Mastermind</h2>
-      <p>Sequential multi-bot strategy roundtable</p>
+      <h2>Mastermind Strategy</h2>
+      <p>Sequential multi-agent roundtable grounded in your BuildSmart Systems context</p>
     </div>
 
     <div class="glass" style="height:calc(100vh - 180px);padding:24px;overflow:auto;position:relative;">
@@ -804,7 +856,7 @@ window.addEventListener('unhandledrejection', event => {
   <!-- ROOM 6: CLOUD TERMINAL -->
   <div class="room" id="room-cloud-terminal">
     <div class="room-header">
-      <h2>&#128241; Cloud Terminal &amp; Repositories</h2>
+      <h2>Cloud Terminal &amp; Repositories</h2>
       <p>Real GitHub API integration, live commits, NVIDIA NIM code editing, and Render health checks.</p>
     </div>
 
@@ -836,12 +888,11 @@ window.addEventListener('unhandledrejection', event => {
   <!-- ROOM 7: MANAGE -->
   <div class="room" id="room-manage">
     <div class="room-header">
-      <h2>&#9881; Manage — API &amp; Tokens</h2>
-      <p>Configure your NVIDIA NIM API key, GitHub Personal Access Token, and Paystack live keys.</p>
+      <h2>Manage &mdash; API &amp; Tokens</h2>
+      <p>Configure your NVIDIA NIM API key, GitHub Personal Access Token, and Render Admin Key.</p>
     </div>
 
     <div class="manage-container glass" id="api-connection-card">
-      <div class="manage-icon">&#128274;</div>
       <h3>API Connection &amp; Credentials</h3>
       <p>Securely saved to browser localStorage for API proxy requests, GitHub push operations, and Paystack integration.</p>
 
@@ -894,7 +945,7 @@ window.addEventListener('unhandledrejection', event => {
 <!-- ===== PROOF-OF-WORK MODAL ===== -->
 <div class="proof-modal" id="proof-modal" style="display:none">
   <div class="modal-content">
-    <h3>&#9989; Proof of Work</h3>
+    <h3>Proof of Work</h3>
     <p style="font-size:.82rem;color:var(--muted);margin-bottom:12px">What got done? Provide a short note before completing this card.</p>
     <textarea id="proof-note" placeholder="Describe what was accomplished..."></textarea>
     <div class="modal-actions">
@@ -907,7 +958,7 @@ window.addEventListener('unhandledrejection', event => {
 <!-- ===== NOTE EDITOR MODAL ===== -->
 <div class="note-editor" id="note-editor" style="display:none">
   <div class="editor-content">
-    <h3 id="editor-title">Edit Note</h3>
+    <h3 id="editor-title">Edit Document</h3>
     <div class="editor-filename" id="editor-filename"></div>
     <textarea id="editor-textarea"></textarea>
     <div class="editor-actions">
@@ -920,10 +971,16 @@ window.addEventListener('unhandledrejection', event => {
 <!-- ===== NEW NOTE MODAL ===== -->
 <div class="proof-modal" id="new-note-modal" style="display:none">
   <div class="modal-content">
-    <h3>&#10133; New Note</h3>
+    <h3>New Document</h3>
     <div style="margin-bottom:12px">
       <input type="text" id="new-note-filename" placeholder="filename.md" style="width:100%;padding:8px 12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:.85rem;outline:none;margin-bottom:8px">
-      <textarea id="new-note-content" placeholder="Write your note in Markdown..." style="width:100%;min-height:120px;padding:10px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:.85rem;resize:vertical;outline:none;font-family:monospace"></textarea>
+      <select id="new-note-category" style="width:100%;padding:8px 12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--surface);color:var(--text);font-size:.82rem;outline:none;margin-bottom:8px">
+        <option value="operations">Operations Note</option>
+        <option value="platforms">Platforms Architecture</option>
+        <option value="backend">Backend &amp; API</option>
+        <option value="github">GitHub Documentation</option>
+      </select>
+      <textarea id="new-note-content" placeholder="Write your note in Markdown..." style="width:100%;min-height:120px;padding:10px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:.85rem;resize:vertical;outline:none;font-family:var(--font-mono)"></textarea>
     </div>
     <div class="modal-actions">
       <button class="btn btn-sm" onclick="document.getElementById('new-note-modal').style.display='none'">Cancel</button>
@@ -1007,26 +1064,7 @@ function loadState() {
   }
 
   if (notes.length === 0) {
-    notes = [
-      {
-        id: 'n_1',
-        filename: '5-core-platforms.md',
-        content: '# 5 Core Platforms (BuildSmart Systems)\n\n1. BuildSmart Kenya (buildsmart-kenya.pages.dev) — Home building quote calculators & floor plan AI scans (KES)\n2. GariSmart (gari-smart.pages.dev) — Car import & KRA customs duty audit (Japan/UK/Dubai -> Kenya)\n3. Freight & Clearing (freight-61x.pages.dev) — China/Dubai sea LCL, air cargo, Mombasa port customs audit\n4. ShambaShield (shambashield.pages.dev) — Land due diligence, title search, sale agreement audit (Kenya)\n5. LEASE / LeaseShield Kenya (lease-dxh.pages.dev) — Commercial lease & service charge (CAM) audit',
-        keywords: ['platforms','buildsmart','garismart','freight','shambashield','lease']
-      },
-      {
-        id: 'n_2',
-        filename: 'kes-revenue-tiers.md',
-        content: '# KES Revenue Tiers (Product-Led, Self-Serve)\n\n- Single audit/quote: KES 500 — instant Paystack checkout -> report\n- Trial bundle: KES 8,000–15,000 — 3-5 audits/quotes + WhatsApp support\n- Funnel activation: KES 10,000 — full lead funnel on client domain\n- Care plan: KES 2,000/mo — ongoing updates, benchmarks, support\n- Total potential per client: up to KES 37,500 + KES 2,000/mo recurring',
-        keywords: ['pricing','kes','paystack','audit','bundle','careplan']
-      },
-      {
-        id: 'n_3',
-        filename: '4-growth-shovels.md',
-        content: '# 4 Growth Shovels & Backend Infrastructure\n\n- Shovel 1: 75 Kenyan town SEO pages complete (15 towns x 5 platforms)\n- Shovel 2: B2B agency outreach pipeline (Dotsavvy, Redhouse, Virtual City)\n- Shovel 3: WhatsApp lead capture via Google Apps Script (wa.me/254740692214)\n- Shovel 4: Care plan KES 2,000/mo recurring subscriptions\n- Render Backend API: global-auditor-api.onrender.com (api.py FastAPI backend)',
-        keywords: ['shovels','seo','whatsapp','render','api','backend']
-      }
-    ];
+    notes = getCoreBrainNotes();
     saveState();
   }
 
@@ -2335,106 +2373,382 @@ function removeBot(botId) {
   updateStats();
 }
 
-// ===== MEMORY GALAXY =====
+// ===== MEMORY GALAXY (KNOWLEDGE BASE & ARCHITECTURE GRAPH) =====
+const GALAXY_CATEGORY_META = {
+  platforms: { label: 'Platforms', color: '#38bdf8' },
+  backend: { label: 'Backend & API', color: '#22c55e' },
+  github: { label: 'GitHub Docs', color: '#a78bfa' },
+  operations: { label: 'Operations', color: '#f59e0b' }
+};
+
 let galaxyNodes = [];
 let galaxyLinks = [];
 let galaxyAnimFrame = null;
+let selectedGalaxyNoteId = null;
+let galaxyActiveCategory = 'all';
+let galaxySearchQuery = '';
+let galaxyHoveredNode = null;
+let galaxyDraggedNode = null;
+let galaxyDragMoved = false;
+let galaxyResizeObserver = null;
+let galaxyEventsBound = false;
+let galaxySyncInFlight = false;
+let galaxyHasAutoSynced = false;
+let galaxyViewport = { width: 720, height: 480, cx: 360, cy: 240 };
 
-function initGalaxy() {
+function inferNoteCategory(note) {
+  if (note && note.category && GALAXY_CATEGORY_META[note.category]) return note.category;
+  const f = (note?.filename || '').toLowerCase();
+  const s = (note?.source || '').toLowerCase();
+  const kw = Array.isArray(note?.keywords) ? note.keywords.join(' ').toLowerCase() : '';
+  if (s.includes('github') || f.startsWith('repo:') || f.includes('repositories') || f.includes('readme')) return 'github';
+  if (s.includes('render') || f.includes('render') || f.includes('api') || f.includes('paystack') || kw.includes('endpoint')) return 'backend';
+  if (f.includes('platform') || f.includes('registry') || kw.includes('shambashield') || kw.includes('garismart') || kw.includes('buildsmart')) return 'platforms';
+  return 'operations';
+}
+
+function getCoreBrainNotes() {
+  return [
+    {
+      id: 'n_1',
+      filename: '5-core-platforms.md',
+      category: 'platforms',
+      source: 'Core Architecture',
+      content: '# 5 Core Platforms (BuildSmart Systems)\n\n1. BuildSmart Kenya (buildsmart-kenya.pages.dev)\n   Home building quote calculators & floor plan scans (KES).\n2. GariSmart (gari-smart.pages.dev)\n   Car import & KRA customs duty audit (Japan/UK/Dubai -> Kenya).\n3. FreightCheck (freight-61x.pages.dev)\n   China/Dubai sea LCL, air cargo & Mombasa port customs audit.\n4. ShambaShield (shambashield.pages.dev)\n   Land due diligence, title search & sale agreement audit (Kenya).\n5. LeaseShield (lease-dxh.pages.dev)\n   Commercial lease & service charge (CAM) audit.',
+      keywords: ['platforms','buildsmart','garismart','freight','shambashield','lease','cloudflare']
+    },
+    {
+      id: 'n_2',
+      filename: 'kes-revenue-tiers.md',
+      category: 'operations',
+      source: 'Core Architecture',
+      content: '# KES Revenue Tiers (Self-Serve Funnel)\n\n- Single audit / quote: KES 500 -> instant Paystack checkout -> report\n- Trial bundle: KES 8,000 - KES 15,000 (3-5 audits + WhatsApp support)\n- Funnel activation: KES 10,000 (full lead funnel on client domain)\n- Care plan: KES 2,000/mo recurring (benchmarks & updates)\n- WhatsApp Business Desk: wa.me/254740692214',
+      keywords: ['pricing','kes','paystack','audit','bundle','careplan','whatsapp']
+    },
+    {
+      id: 'n_3',
+      filename: '4-growth-shovels.md',
+      category: 'operations',
+      source: 'Core Architecture',
+      content: '# 4 Growth Shovels\n\n- Shovel 1: Kenyan town SEO landing pages across all 5 platforms\n- Shovel 2: B2B agency outreach pipeline\n- Shovel 3: WhatsApp lead capture -> Render /webhook/save-lead\n- Shovel 4: KES 2,000/mo recurring care plan benchmarks\n\nConnected Backend: global-auditor-api.onrender.com',
+      keywords: ['shovels','seo','whatsapp','render','webhook','lead']
+    },
+    {
+      id: 'n_4',
+      filename: 'render-api-endpoints.md',
+      category: 'backend',
+      source: 'Core Architecture',
+      content: '# Global Auditor API (Render FastAPI)\nBase URL: https://global-auditor-api.onrender.com\n\nPublic Endpoints:\n- GET  /health — uptime, service, and runtime check\n- GET  /benchmarks — live market & tariff benchmarks\n- POST /webhook/save-lead — captures client lead to Render Postgres\n\nAdmin Endpoints (require x-admin-key):\n- GET   /admin/stats — live KPIs, recent leads & verified sales\n- PATCH /admin/leads/{id} — update lead lifecycle status\n\nFail-closed secrets stored in Render & Cloudflare environment variables.',
+      keywords: ['render','api','endpoints','health','benchmarks','postgres','webhook']
+    },
+    {
+      id: 'n_5',
+      filename: 'kenyan-compliance-rules.md',
+      category: 'backend',
+      source: 'Core Architecture',
+      content: '# Kenyan Compliance & Domain Rules\n\n- KEBS 8-Year Age Rule: Passenger vehicle imports > 8 years fail clearance.\n- KEBS KS 1515:2000 & KRA Customs Valuation tables drive GariSmart audits.\n- NCA construction benchmarks validate BuildSmart Kenya BoQ estimates.\n- Landlord & Tenant Act (Kenya) frames LeaseShield CAM reconciliations.',
+      keywords: ['kenya','kebs','kra','nca','lease','garismart','buildsmart']
+    },
+    {
+      id: 'n_6',
+      filename: 'agent-team-architecture.md',
+      category: 'operations',
+      source: 'Core Architecture',
+      content: '# BuildSmart Agent OS\nPrincipal: Alex Mwangi (Nairobi / Kiambu, Kenya)\n\nGrounded Bots:\n- Scout: Research & Town SEO\n- Writer: KES Proposals & WhatsApp follow-ups\n- Designer: Calculator & Funnel UX\n- Mentor: KES Tier Strategy & Pricing\n- Keeper: Render Health & Permission Guard\n\nServerless Proxies:\n- POST /api/chat — NVIDIA NIM & OpenRouter proxy\n- POST /api/scrape — Live URL DOM & metadata inspector',
+      keywords: ['bots','scout','writer','designer','mentor','keeper','api']
+    }
+  ];
+}
+
+function upsertGalaxyNote(incoming) {
+  const idx = notes.findIndex(n => n.id === incoming.id || n.filename === incoming.filename);
+  const normalized = {
+    ...incoming,
+    category: inferNoteCategory(incoming),
+    keywords: Array.isArray(incoming.keywords) && incoming.keywords.length > 0
+      ? incoming.keywords
+      : extractKeywords((incoming.filename || '') + ' ' + (incoming.content || ''))
+  };
+  if (idx >= 0) {
+    notes[idx] = { ...notes[idx], ...normalized };
+  } else {
+    notes.push(normalized);
+  }
+}
+
+async function initGalaxy() {
+  if (!notes || notes.length === 0) {
+    notes = getCoreBrainNotes();
+    saveState();
+  }
+  notes.forEach(n => { if (!n.category) n.category = inferNoteCategory(n); });
+
+  const container = document.getElementById('galaxy-container');
+  if (container && !galaxyResizeObserver && typeof ResizeObserver !== 'undefined') {
+    galaxyResizeObserver = new ResizeObserver(() => {
+      if (document.getElementById('room-memory-galaxy')?.classList.contains('active')) {
+        resizeGalaxyCanvas();
+      }
+    });
+    galaxyResizeObserver.observe(container);
+  }
+
   buildGalaxyData();
   drawGalaxy();
+  renderGalaxyInspector();
   updateGalaxyStats();
+
+  // Auto-hydrate live docs from workspace JSON, Render API, and public GitHub repos on first open
+  if (!galaxyHasAutoSynced) {
+    galaxyHasAutoSynced = true;
+    await syncGalaxyFromLiveSources(false);
+  }
 }
 
 function loadNotesFromDisk() {
-  // Load notes from localStorage
-  try {
-    const stored = localStorage.getItem(STORAGE_KEYS.notes);
-    if (stored) {
-      notes = JSON.parse(stored);
-    }
-  } catch (e) {
-    console.error('Failed to load notes:', e);
-  }
-  // Ensure we have all 10 HERMES_BRAIN notes
-  if (notes.length < 10) {
-    // Populate with default notes if missing
-    const defaultNotes = [
-      {
-        id: 'n_1', filename: '5-core-platforms.md',
-        content: '# 5 Core Platforms (BuildSmart Systems)\\n\\n1. BuildSmart Kenya (buildsmart-kenya.pages.dev) — Home building quote calculators & floor plan AI scans (KES). KES 500 single audit, KES 8,000-15,000 trial bundle, KES 10,000 funnel activation, KES 2,000/mo care plan.\\n2. GariSmart (gari-smart.pages.dev) — Car import & KRA customs duty audit (Japan/UK/Dubai -> Kenya). Verifies 8-year KEBS rule, KEBS KS 1515:2000 compliance, calculates KRA duty using global-auditor-api.onrender.com.\\n3. Freight & Clearing (freight-61x.pages.dev) — China/Dubai sea LCL, air cargo, Mombasa port customs audit. Tracks NCA construction benchmarks and KEBS import standards.\\n4. ShambaShield (shambashield.pages.dev) — Land due diligence, title search, sale agreement audit (Kenya). Validates land titles, crop forecasts, and municipal zoning for Kenyan farms.\\n5. LEASE / LeaseShield Kenya (lease-dxh.pages.dev) — Commercial lease & service charge (CAM) audit. Audits CAM reconciliations, rent escalations, and service charge compliance per Kenyan law.',
-        keywords: ['platforms','buildsmart','garismart','freight','shambashield','lease','kra','kebs','render','paystack']
-      },
-      {
-        id: 'n_2', filename: 'kes-revenue-tiers.md',
-        content: '# KES Revenue Tiers (Product-Led, Self-Serve)\\n\\n- Single audit/quote: KES 500 — instant Paystack checkout -> report. Verified via webhook /api/paystack/verify.\\n- Trial bundle: KES 8,000-15,000 — 3-5 audits/quotes + WhatsApp support (wa.me/254740692214).\\n- Funnel activation: KES 10,000 — full lead funnel on client domain. Includes SEO setup, capture forms, and 30-day onboarding.\\n- Care plan: KES 2,000/mo — ongoing updates, benchmarks, support. Recurring monthly subscription.\\n- Total potential per client: up to KES 37,500 + KES 2,000/mo recurring. Paid via Paystack live key: pk_live_c79ba2e23e5dd9c51cd51c5e1540492d61a31bf3.',
-        keywords: ['pricing','kes','paystack','audit','bundle','careplan','funnel','recurring']
-      },
-      {
-        id: 'n_3', filename: '4-growth-shovels.md',
-        content: '# 4 Growth Shovels & Backend Infrastructure\\n\\n- Shovel 1: 75 Kenyan town SEO pages complete (15 towns x 5 platforms). buildsmart, garismart, freight, shambashield, lease coverage. All pages live on Cloudflare Pages.\\n- Shovel 2: B2B agency outreach pipeline (Dotsavvy, Redhouse Group, Virtual City). 3 pitches drafted — key invalid, resend protocol: never ask for key in chat; local .env via python-dotenv, production os.environ from GitHub Secrets. If 401: check GitHub Repo Settings > Secrets.\\n- Shovel 3: WhatsApp lead capture via Google Apps Script webhook (wa.me/254740692214). Logs to Sheets, enables instant follow-up on all new leads.\\n- Shovel 4: Care plan KES 2,000/mo recurring subscriptions. Ticket tracking, benchmark updates, and monthly nurture sequences.\\n- Render Backend API: global-auditor-api.onrender.com (api.py FastAPI backend). Health endpoint: /health. Provides KRA tax calculations, Paystack verification, and audit report generation.\\n- Paystack integration: Fail-closed — returns False if PAYSTACK_SECRET_KEY missing. No auto-approve fallback. Key stored in ~/.hermes/.env locally, GitHub Secrets in production.',
-        keywords: ['shovels','seo','whatsapp','render','api','backend','paystack','kra']
-      },
-      {
-        id: 'n_4', filename: 'render-api-endpoints.md',
-        content: '# Render API Endpoints & Health Checks\\n\\n- Base URL: https://global-auditor-api.onrender.com\\n- Health Check: GET /health — returns {\"status\":\"ok\",\"service\":\"global-auditor-api\",\"render_region\":\"oregon\",\"cpu_usage\":\"0.150%\",\"memory\":\"95.96MB / 512MB\"}\\n- Preview: POST /audit/preview — Car make/model, reg year, CC, seller quote. KES Kra tax calculation, compliance status (PASSED/ALERT: EXCEEDS 8-YEAR AGE LIMIT).\\n- Full Audit: POST /audit/full — After Paystack payment verification (fails-closed if key missing). Returns full HTML report, WhatsApp brief, and logs to Supabase.\\n- Paystack Webhook: POST /webhooks/paystack — Verified signature via HMAC-SHA512. Confirms charge.success events, logs audit details, triggers WhatsApp brief delivery.\\n- Global Auditor API Endpoints Summary:\\n  * GET /health — Service health check\\n  * POST /audit/preview — KES 500 audit preview\\n  * POST /audit/full — Full audit after KES payment\\n  * POST /webhooks/paystack — Paystack webhook receiver\\n- CORS: Configured for *.pages.dev domains. Fail-closed: returns 401 if API key missing.',
-        keywords: ['render','api','endpoints','health','paystack','global-auditor','cors']
-      },
-      {
-        id: 'n_5', filename: 'paystack-setup.md',
-        content: '# Paystack Setup & Verification\\n\\n- Live Key: pk_live_c79ba2e23e5dd9c51cd51c5e1540492d61a31bf3\\n- Test/Placeholder: Key missing — fails closed, returns False (no auto-approve fallback)\\n- Verification: POST /api/chat (NVIDIA NIM proxy) or direct API call to https://api.paystack.co/transaction/verify/{reference} with Bearer auth\\n- Webhook: POST /webhooks/paystack — HMAC-SHA512 signature verification. Processes charge.success events, extracts make_model, reg_year, cc, seller_quote from metadata, calculates KRA duty via global-auditor-api.onrender.com.\\n- Fail-Closed Protocol: If PAYSTACK_SECRET_KEY not set in environment, all payment verification returns False. No auto-approve fallback. Key stored in ~/.hermes/.env locally, GitHub Secrets in production.\\n- KES Micro-offers: KES 500 single audit → instant checkout → report. KES 8k-15k trial bundle → 3-5 audits + WhatsApp. KES 10k funnel → full lead funnel. KES 2k/mo care plan → recurring.\\n- WhatsApp Integration: wa.me/254740692214. All audit reports can be sent via WhatsApp click-to-chat.',
-        keywords: ['paystack','live-key','verification','webhook','fails-closed','kes','m-pesa']
-      },
-      {
-        id: 'n_6', filename: '4-shovels-implementation.md',
-        content: '# 4 Growth Shovels — Implementation Status\\n\\n- Shovel 1 (75 Town SEO): 75+ pages complete across 5 platforms. buildsmart-kenya.pages.dev, gari-smart.pages.dev, freight-61x.pages.dev, shambashield.pages.dev, lease-dxh.pages.dev. Each platform has 15 town landing pages covering Nairobi, Mombasa, Kisumu, Nakuru, Eldoret, Thika, Kiambu, and satellite towns. Generated via seo_page_factory.py.\\n- Shovel 2 (B2B Outreach): Google Apps Script webhook written. Pending: deploy as web app and paste URL into whatsapp-lead-funnel.html to enable Sheets logging. 3 agency pitches in pending_approvals.json (Dotsavvy, Redhouse Group, Virtual City) — SEND_FAILED: key invalid.\\n- Shovel 3 (WhatsApp Lead Capture): Google Apps Script webhook written (google-apps-script/whatsapp-lead-webhook.js). Pending deployment as web app. URL to be pasted into whatsapp-lead-funnel.html.\\n- Shovel 4 (Care Plan KES 2,000/mo): Edit tickets in progress. Recurring subscription model active. Benchmarks and nurture sequences being developed.\\n- Monthly Review: All 4 shovels tracked in HERMES_BRAIN.md. Roadmap status updated after each completed task.',
-        keywords: ['shovels','seo','whatsapp','care-plan','implementation','status']
-      },
-      {
-        id: 'n_7', filename: 'kenyan-business-rules.md',
-        content: '# Kenyan Business Rules & Compliance\\n\\n- KEBS 8-Year Rule: Vehicles older than 8 years cannot be legally cleared for import. KEBS KS 1515:2000 standard applies.\\n- KRA Customs Duty: Calculated via global-auditor-api.onrender.com/audit/preview. Based on make, model, year, CC, fuel type, and seller quote.\\n- NCA Construction Benchmarks: National Construction Authority rates for building cost verification in BuildSmart Kenya.\\n- Land Due Diligence: Title search, plot verification, and municipal zoning check for ShambaShield. All audits done against official Kenyan registry records.\\n- Commercial Lease / CAM: LeaseShield Kenya audits service charge (CAM) reconciliations per Landlord and Tenant Act (Kenya). Verifies rent escalations and operates per Kenyan legal framework.\\n- Paystack KES Payments: M-Pesa STK push, card, and bank transfer options. Fail-closed verification if API key missing.\\n- WhatsApp Number: +254740692214 (Nairobi/Kiambu, Kenya). Primary B2B contact for all 5 platforms.',
-        keywords: ['kenya','rules','compliance','kebs','kra','nca','land','lease','paystack','whatsapp']
-      },
-      {
-        id: 'n_8', filename: 'agent-ops-summary.md',
-        content: '# Agent OS v2.0 — Operational Summary\\n\\n- Principal: Alex Mwangi, Nairobi/Kiambu, Kenya (alexkiigu@gmail.com)\\n- WhatsApp: +254740692214\\n- 5 Core Platforms: BuildSmart Kenya, GariSmart, Freight & Clearing, ShambaShield, LEASE\\n- KES Pricing: KES 500 audit, KES 8k-15k trial, KES 10k funnel, KES 2k/mo care\\n- Render API: global-auditor-api.onrender.com (FastAPI backend)\\n- Paystack: Live key configured, fails-closed if missing\\n- 4 Growth Shovels: SEO (complete), B2B outreach (pending key), WhatsApp capture (pending deployment), Care plan (in progress)\\n- 10 bldsmartkenya-ctrl repos: WORKAREA, global-auditor-api, LEASE, shambashield, freight, Gari_Smart, buildsmart-kenya2, auditor-automations, workspace-hubb, apify-actors-backup\\n- Bot Team: Scout, Writer, Designer, Mentor, Keeper — all grounded in real business data\\n- Status: All 5 platforms deployed as Cloudflare Pages static sites. Zero ongoing cost. Single terminal for all operations.',
-        keywords: ['alex','mwangi','nairobi','kiambu','whatsapp','5-platforms','render','paystack','shovels','bots']
-      },
-      {
-        id: 'n_9', filename: 'pending-tasks-roadmap.md',
-        content: '# Pending Tasks & Roadmap (as of ' + new Date().toLocaleDateString() + ')\\n\\n- [x] Shovel 1: 75 Kenyan town SEO pages complete (15 towns x 5 platforms under seo_pages/{platform}/{town}/, plus international country pages under ke/, ng/, ph/, gb/)\\n- [ ] Shovel 2: B2B agency outreach pipeline — 3 pitches drafted in pending_approvals.json. SEND_FAILED: Resend key invalid. Protocol: never ask for key in chat. Local: .env via python-dotenv. Production: os.environ from GitHub Secrets. If 401: check GitHub Repo Settings > Secrets.\\n- [ ] Shovel 3: WhatsApp lead capture — Google Apps Script webhook written (google-apps-script/whatsapp-lead-webhook.js); deploy as web app and paste URL into whatsapp-lead-funnel.html to enable Sheets logging\\n- [ ] Shovel 4: Care plan KES 2,000/mo recurring — edit tickets + benchmarks\\n- [ ] Migrate locked shelf files fully to new system (checkout, quote-calculator, whatsapp-lead-funnel, seo_pages)\\n- [ ] Verify all static pages deploy cleanly to Cloudflare Pages with zero ongoing cost\\n- [ ] Keep Paystack/Supabase secrets out of git; use ~/.hermes/.env locally\\n- [ ] Fix NVIDIA NIM CORS error — functions/api/chat.js server-side proxy with Authorization Bearer header and CORS headers\\n- [ ] Ground all 5 bots with real Kenyan business data and repo links\\n- [ ] Populate Memory Galaxy with full business data from HERMES_BRAIN.md, SecondBrain, and 10 bldsmartkenya-ctrl repos\\n- [ ] Add Live Activity Log telemetry stream for AI requests, bot actions, GitHub pushes, and Render API health checks',
-        keywords: ['pending','roadmap','tasks','shovels','brain','memory','bots','telemetry']
-      },
-      {
-        id: 'n_10', filename: 'repositories-inventory.md',
-        content: '# bldsmartkenya-ctrl Organization — 10 Repository Inventory\\n\\n1. WORKAREA (https://github.com/bldsmartkenya-ctrl/WORKAREA) — Mission Control web app (React/Vite). Cloudflare Pages at workarea.pages.dev. Contains functions/api/chat.js NIM proxy, index.html Mission Control, and all frontend logic.\\n2. global-auditor-api (https://github.com/bldsmartkenya-ctrl/global-auditor-api) — Render FastAPI backend. Endpoints: /health, /audit/preview, /audit/full, /webhooks/paystack. CORS for *.pages.dev. KES pricing, KRA tax calculations, Paystack verification.\\n3. LEASE (https://github.com/bldsmartkenya-ctrl/LEASE) — LeaseShield Kenya. Commercial lease & CAM audit pages. Cloudflare Pages at lease-dxh.pages.dev.\\n4. shambashield (https://github.com/bldsmartkenya-ctrl/shambashield) — Land due diligence & title search. Cloudflare Pages at shambashield.pages.dev.\\n5. freight (https://github.com/bldsmartkenya-ctrl/freight) — Freight & Clearing. Sea LCL, air cargo, Mombasa port audit. Cloudflare Pages at freight-61x.pages.dev.\\n6. Gari_Smart (https://github.com/bldsmartkenya-ctrl/Gari_Smart) — Car import & KRA duty audit. Java/Spring backend. GariSmart pages at gari-smart.pages.dev.\\n7. buildsmart-kenya2 (https://github.com/bldsmartkenya-ctrl/buildsmart-kenya2) — Home building quotes & floor plan AI. React/Vite. Cloudflare Pages at buildsmart-kenya2.pages.dev.\\n8. auditor-automations (https://github.com/bldsmartkenya-ctrl/auditor-automations) — Swarm intelligence, SEO generation, Q&A pipelines. Python/Node scripts.\\n9. workspace-hubb (https://github.com/bldsmartkenya-ctrl/workspace-hubb) — Workspace template and auxiliary configs.\\n10. apify-actors-backup (https://github.com/bldsmartkenya-ctrl/apify-actors-backup) — Apify actor scrapers for lead generation and agency outreach.',
-        keywords: ['repositories','inventory','bldsmartkenya-ctrl','github','pages','cloudflare','render']
-      }
-    ];
-    // Fill any missing notes
-    while (notes.length < 10) {
-      notes.push(defaultNotes[notes.length]);
-    }
-  }
+  const coreNotes = getCoreBrainNotes();
+  // Preserve user-authored custom notes & previously synced live docs while refreshing core architecture notes cleanly
+  coreNotes.forEach(cn => upsertGalaxyNote(cn));
   saveState();
-  initGalaxy();
-  showToast('Memory Galaxy reloaded with 10 notes from HERMES_BRAIN', 'success');
+  buildGalaxyData();
+  drawGalaxy();
+  renderGalaxyInspector();
+  updateGalaxyStats();
+  updateStats();
+  showToast(`Core architecture notes loaded (${notes.length} total documents)`, 'success');
+  syncGalaxyFromLiveSources(true);
+}
+
+async function syncGalaxyFromLiveSources(showFeedback = true) {
+  if (galaxySyncInFlight) return;
+  galaxySyncInFlight = true;
+  const btn = document.getElementById('galaxy-sync-btn');
+  const prevBtnText = btn ? btn.textContent : 'Sync Live Docs';
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'Syncing...';
+  }
+
+  let syncedCount = 0;
+  const syncedSources = [];
+
+  try {
+    // 1. Workspace JSON files hosted alongside this dashboard
+    const localFiles = [
+      { url: '/platforms-registry.json', id: 'live_platforms_registry', filename: 'platforms-registry.json', category: 'platforms', keywords: ['platforms','registry','buildsmart','garismart','freight','shambashield','lease','cloudflare'] },
+      { url: '/data/daily-brief.json', id: 'live_daily_brief', filename: 'data/daily-brief.json', category: 'operations', keywords: ['daily','brief','kes','paystack','platforms','priorities'] },
+      { url: '/data/social-queue.json', id: 'live_social_queue', filename: 'data/social-queue.json', category: 'operations', keywords: ['social','queue','marketing','platforms','whatsapp'] },
+      { url: '/data/tasks.json', id: 'live_tasks_queue', filename: 'data/tasks.json', category: 'operations', keywords: ['tasks','backlog','pipeline','operations'] }
+    ];
+
+    await Promise.all(localFiles.map(async (lf) => {
+      try {
+        const res = await fetch(lf.url);
+        if (!res.ok) return;
+        const json = await res.json();
+        upsertGalaxyNote({
+          id: lf.id,
+          filename: lf.filename,
+          category: lf.category,
+          source: 'Workspace Live',
+          updatedAt: new Date().toLocaleTimeString(),
+          content: `# ${lf.filename} (Live Workspace Snapshot)\n\n${JSON.stringify(json, null, 2)}`,
+          keywords: lf.keywords
+        });
+        syncedCount++;
+      } catch (e) { /* skip unavailable file */ }
+    }));
+    if (syncedCount > 0) syncedSources.push('Workspace JSON');
+
+    // 2. Render Live Backend (/health + /benchmarks)
+    let renderOk = false;
+    try {
+      const [healthRes, benchRes] = await Promise.allSettled([
+        callRenderApi('/health'),
+        callRenderApi('/benchmarks')
+      ]);
+      if (healthRes.status === 'fulfilled' && healthRes.value) {
+        upsertGalaxyNote({
+          id: 'live_render_health',
+          filename: 'render/health-live.json',
+          category: 'backend',
+          source: 'Render Live',
+          updatedAt: new Date().toLocaleTimeString(),
+          content: `# global-auditor-api.onrender.com/health\n\n${JSON.stringify(healthRes.value, null, 2)}`,
+          keywords: ['render','health','api','backend','fastapi','uptime']
+        });
+        syncedCount++;
+        renderOk = true;
+      }
+      if (benchRes.status === 'fulfilled' && benchRes.value) {
+        upsertGalaxyNote({
+          id: 'live_render_benchmarks',
+          filename: 'render/benchmarks-live.json',
+          category: 'backend',
+          source: 'Render Live',
+          updatedAt: new Date().toLocaleTimeString(),
+          content: `# global-auditor-api.onrender.com/benchmarks\n\n${JSON.stringify(benchRes.value, null, 2)}`,
+          keywords: ['render','benchmarks','api','kra','kebs','nca','kes']
+        });
+        syncedCount++;
+        renderOk = true;
+      }
+    } catch (e) { /* skip Render errors cleanly */ }
+    if (renderOk) syncedSources.push('Render API');
+
+    // 3. GitHub bldsmartkenya-ctrl live repository directory & key READMEs
+    const ghToken = getStoredGithubToken();
+    const ghHeaders = { 'Accept': 'application/vnd.github.v3+json' };
+    if (ghToken) ghHeaders['Authorization'] = `token ${ghToken}`;
+
+    try {
+      const repoRes = ghToken
+        ? await fetch('https://api.github.com/user/repos?per_page=30&sort=updated', { headers: ghHeaders })
+        : await fetch('https://api.github.com/users/bldsmartkenya-ctrl/repos?per_page=30&sort=updated', { headers: { 'Accept': 'application/vnd.github.v3+json' } });
+
+      if (repoRes.ok) {
+        const repos = await repoRes.json();
+        if (Array.isArray(repos) && repos.length > 0) {
+          const topRepos = repos.slice(0, 12);
+          upsertGalaxyNote({
+            id: 'live_github_inventory',
+            filename: 'github/bldsmartkenya-repos.md',
+            category: 'github',
+            source: 'GitHub Live',
+            updatedAt: new Date().toLocaleTimeString(),
+            content: `# bldsmartkenya-ctrl Repositories (${repos.length} found)\n\n` +
+              topRepos.map(r =>
+                `- ${r.full_name}${r.private ? ' [private]' : ''}${r.language ? ' (' + r.language + ')' : ''}\n` +
+                `  Updated: ${(r.updated_at || '').slice(0, 10)}${r.homepage ? ' | URL: ' + r.homepage : ''}\n` +
+                `  ${r.description || 'No repository description set.'}`
+              ).join('\n\n'),
+            keywords: ['github','repositories','bldsmartkenya-ctrl','workarea','cloudflare','pages']
+          });
+          syncedCount++;
+          syncedSources.push(`GitHub (${repos.length} repos)`);
+
+          // Fetch README.md for up to 5 active key repos for richer documentation graph
+          const readmeTargets = topRepos.filter(r =>
+            ['WORKAREA','global-auditor-api','Gari_Smart','LEASE','shambashield','freight','buildsmart-kenya2','auditor-automations']
+              .some(k => r.name.toLowerCase() === k.toLowerCase())
+          ).slice(0, 5);
+
+          await Promise.all(readmeTargets.map(async (r) => {
+            try {
+              const rmRes = await fetch(`https://api.github.com/repos/${r.full_name}/readme`, { headers: ghHeaders });
+              if (!rmRes.ok) return;
+              const rmJson = await rmRes.json();
+              const decoded = decodeGitHubBase64(rmJson.content || '');
+              if (!decoded.trim()) return;
+              upsertGalaxyNote({
+                id: 'live_gh_readme_' + r.name.toLowerCase().replace(/[^a-z0-9]/g, '_'),
+                filename: `repo:${r.name}/README.md`,
+                category: r.name.includes('api') ? 'backend' : 'github',
+                source: 'GitHub Live',
+                repoFullName: r.full_name,
+                updatedAt: (r.updated_at || '').slice(0, 10),
+                content: decoded.slice(0, 6000),
+                keywords: extractKeywords(r.name + ' ' + decoded)
+              });
+              syncedCount++;
+            } catch (e) { /* skip repo without README */ }
+          }));
+        }
+      }
+    } catch (e) { /* skip GitHub offline/rate-limit cleanly */ }
+
+    saveState();
+    buildGalaxyData();
+    drawGalaxy();
+    renderGalaxyInspector();
+    updateGalaxyStats();
+    updateStats();
+
+    if (showFeedback) {
+      if (syncedCount > 0) {
+        showToast(`Synced ${syncedCount} live docs (${syncedSources.join(', ')})`, 'success');
+        logActivity(`Memory Galaxy synced ${syncedCount} live docs from ${syncedSources.join(', ')}`);
+      } else {
+        showToast('Could not reach remote sources; showing local brain notes', 'warning');
+      }
+    }
+  } finally {
+    galaxySyncInFlight = false;
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = prevBtnText;
+    }
+  }
+}
+
+function getFilteredGalaxyNotes() {
+  const q = galaxySearchQuery.toLowerCase().trim();
+  return notes.filter(note => {
+    const cat = inferNoteCategory(note);
+    if (galaxyActiveCategory !== 'all' && cat !== galaxyActiveCategory) return false;
+    if (!q) return true;
+    return (note.filename && note.filename.toLowerCase().includes(q)) ||
+           (note.source && note.source.toLowerCase().includes(q)) ||
+           (note.content && note.content.toLowerCase().includes(q)) ||
+           (Array.isArray(note.keywords) && note.keywords.some(k => k.toLowerCase().includes(q)));
+  });
+}
+
+function resizeGalaxyCanvas() {
+  const canvas = document.getElementById('galaxy-canvas');
+  const container = document.getElementById('galaxy-container');
+  if (!canvas || !container) return null;
+  const rect = container.getBoundingClientRect();
+  const w = Math.max(Math.round(rect.width), container.clientWidth || 720, 320);
+  const h = Math.max(Math.round(rect.height), container.clientHeight || 480, 380);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+  }
+  galaxyViewport = { width: w, height: h, cx: w / 2, cy: h / 2, dpr };
+  return galaxyViewport;
 }
 
 function buildGalaxyData() {
-  galaxyNodes = notes.map((note, i) => {
-    const angle = (i / notes.length) * Math.PI * 2;
-    const radius = 120 + Math.random() * 60;
+  const prevPos = new Map(galaxyNodes.map(n => [n.id, { x: n.x, y: n.y, vx: n.vx, vy: n.vy }]));
+  const visibleNotes = galaxyActiveCategory === 'all'
+    ? notes
+    : notes.filter(n => inferNoteCategory(n) === galaxyActiveCategory);
+
+  const q = galaxySearchQuery.toLowerCase().trim();
+  const clusterAnchors = {
+    platforms:  { x: -135, y: -95 },
+    backend:    { x:  135, y: -95 },
+    github:     { x: -135, y:  95 },
+    operations: { x:  135, y:  95 }
+  };
+
+  galaxyNodes = visibleNotes.map((note, i) => {
+    const cat = inferNoteCategory(note);
+    const anchor = galaxyActiveCategory === 'all' ? (clusterAnchors[cat] || { x: 0, y: 0 }) : { x: 0, y: 0 };
+    const existing = prevPos.get(note.id);
+    const angle = (i * 2.39996) % (Math.PI * 2); // golden angle spiral
+    const spread = 52 + (i % 4) * 26;
+    const isMatch = q ? (
+      (note.filename && note.filename.toLowerCase().includes(q)) ||
+      (note.content && note.content.toLowerCase().includes(q)) ||
+      (note.keywords && note.keywords.some(k => k.toLowerCase().includes(q)))
+    ) : false;
+
     return {
       id: note.id,
-      note: note,
-      x: Math.cos(angle) * radius,
-      y: Math.sin(angle) * radius,
-      vx: (Math.random() - 0.5) * 0.3,
-      vy: (Math.random() - 0.5) * 0.3,
-      size: 6 + Math.min(note.content.length / 80, 8),
-      glow: 0,
-      highlighted: false
+      note,
+      category: cat,
+      color: (GALAXY_CATEGORY_META[cat] || GALAXY_CATEGORY_META.operations).color,
+      anchorX: anchor.x,
+      anchorY: anchor.y,
+      x: existing ? existing.x : anchor.x + Math.cos(angle) * spread,
+      y: existing ? existing.y : anchor.y + Math.sin(angle) * spread,
+      vx: existing ? existing.vx : 0,
+      vy: existing ? existing.vy : 0,
+      size: 6.5 + Math.min((note.content || '').length / 320, 4.5),
+      highlighted: isMatch
     };
   });
 
@@ -2445,10 +2759,93 @@ function buildGalaxyData() {
       const kw2 = galaxyNodes[j].note.keywords || [];
       const shared = kw1.filter(k => kw2.includes(k));
       if (shared.length > 0) {
-        galaxyLinks.push({ from: i, to: j, strength: shared.length });
+        galaxyLinks.push({ from: i, to: j, strength: shared.length, shared });
       }
     }
   }
+
+  // Deterministic relaxation pass so graph settles cleanly with zero overlap
+  const vp = resizeGalaxyCanvas() || galaxyViewport;
+  const maxX = Math.max(120, (vp.width / 2) - 70);
+  const maxY = Math.max(100, (vp.height / 2) - 52);
+  if (!prevPos.size || galaxyNodes.length > 0) {
+    const steps = prevPos.size ? 18 : 80;
+    for (let s = 0; s < steps; s++) {
+      stepGalaxyPhysics(maxX, maxY, 0.72);
+    }
+  }
+
+  if (!selectedGalaxyNoteId || !notes.some(n => n.id === selectedGalaxyNoteId)) {
+    const first = visibleNotes[0] || notes[0];
+    selectedGalaxyNoteId = first ? first.id : null;
+  }
+}
+
+function stepGalaxyPhysics(maxX, maxY, damping = 0.84) {
+  const n = galaxyNodes.length;
+  for (let i = 0; i < n; i++) {
+    const a = galaxyNodes[i];
+    if (a === galaxyDraggedNode) continue;
+
+    // Gentle cluster gravity toward anchor
+    a.vx += (a.anchorX - a.x) * 0.012;
+    a.vy += (a.anchorY - a.y) * 0.012;
+
+    // Repulsion between every pair so labels have breathing room
+    for (let j = i + 1; j < n; j++) {
+      const b = galaxyNodes[j];
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      const distSq = dx * dx + dy * dy + 0.01;
+      const dist = Math.sqrt(distSq);
+      const minDist = 86;
+      if (dist < minDist) {
+        const force = (minDist - dist) * 0.032 / dist;
+        const fx = dx * force;
+        const fy = dy * force;
+        if (a !== galaxyDraggedNode) { a.vx -= fx; a.vy -= fy; }
+        if (b !== galaxyDraggedNode) { b.vx += fx; b.vy += fy; }
+      }
+    }
+  }
+
+  // Spring pull along shared-keyword links
+  for (const link of galaxyLinks) {
+    const a = galaxyNodes[link.from];
+    const b = galaxyNodes[link.to];
+    if (!a || !b) continue;
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+    const ideal = 128;
+    const force = (dist - ideal) * 0.004 * Math.min(link.strength, 3) / dist;
+    if (a !== galaxyDraggedNode) { a.vx += dx * force; a.vy += dy * force; }
+    if (b !== galaxyDraggedNode) { b.vx -= dx * force; b.vy -= dy * force; }
+  }
+
+  for (const node of galaxyNodes) {
+    if (node === galaxyDraggedNode) continue;
+    node.vx *= damping;
+    node.vy *= damping;
+    node.x = Math.max(-maxX, Math.min(maxX, node.x + node.vx));
+    node.y = Math.max(-maxY, Math.min(maxY, node.y + node.vy));
+  }
+}
+
+function recenterGalaxy() {
+  galaxyNodes.forEach((node, i) => {
+    const angle = (i * 2.39996) % (Math.PI * 2);
+    const spread = 48 + (i % 4) * 26;
+    node.x = node.anchorX + Math.cos(angle) * spread;
+    node.y = node.anchorY + Math.sin(angle) * spread;
+    node.vx = 0;
+    node.vy = 0;
+  });
+  const vp = resizeGalaxyCanvas() || galaxyViewport;
+  const maxX = Math.max(120, (vp.width / 2) - 70);
+  const maxY = Math.max(100, (vp.height / 2) - 52);
+  for (let s = 0; s < 80; s++) stepGalaxyPhysics(maxX, maxY, 0.72);
+  showToast('Graph view centered', 'info');
 }
 
 function drawGalaxy() {
@@ -2456,75 +2853,193 @@ function drawGalaxy() {
   const container = document.getElementById('galaxy-container');
   if (!canvas || !container) return;
 
-  canvas.width = container.clientWidth;
-  canvas.height = container.clientHeight;
+  resizeGalaxyCanvas();
   const ctx = canvas.getContext('2d');
-  const cx = canvas.width / 2;
-  const cy = canvas.height / 2;
 
-  let time = 0;
+  if (!galaxyEventsBound) {
+    galaxyEventsBound = true;
 
-  function animate() {
-    time += 0.005;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const getCanvasPos = (e) => {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        mx: e.clientX - rect.left,
+        my: e.clientY - rect.top
+      };
+    };
 
-    galaxyNodes.forEach(node => {
-      node.x += node.vx;
-      node.y += node.vy;
-      if (Math.abs(node.x) > cx - 40) node.vx *= -1;
-      if (Math.abs(node.y) > cy - 40) node.vy *= -1;
-      node.glow = 0.3 + 0.2 * Math.sin(time * 2 + node.x * 0.01);
+    const hitTest = (mx, my) => {
+      const cx = galaxyViewport.cx;
+      const cy = galaxyViewport.cy;
+      for (let i = galaxyNodes.length - 1; i >= 0; i--) {
+        const node = galaxyNodes[i];
+        const dx = mx - (cx + node.x);
+        const dy = my - (cy + node.y);
+        if (Math.sqrt(dx * dx + dy * dy) <= node.size + 10) return node;
+      }
+      return null;
+    };
+
+    canvas.addEventListener('mousedown', (e) => {
+      const { mx, my } = getCanvasPos(e);
+      const hit = hitTest(mx, my);
+      if (hit) {
+        galaxyDraggedNode = hit;
+        galaxyDragMoved = false;
+        canvas.style.cursor = 'grabbing';
+      }
     });
 
-    ctx.strokeStyle = 'rgba(99,102,241,0.18)';
-    ctx.lineWidth = 1;
+    canvas.addEventListener('mousemove', (e) => {
+      const { mx, my } = getCanvasPos(e);
+      if (galaxyDraggedNode) {
+        galaxyDragMoved = true;
+        const maxX = Math.max(100, galaxyViewport.cx - 60);
+        const maxY = Math.max(80, galaxyViewport.cy - 44);
+        galaxyDraggedNode.x = Math.max(-maxX, Math.min(maxX, mx - galaxyViewport.cx));
+        galaxyDraggedNode.y = Math.max(-maxY, Math.min(maxY, my - galaxyViewport.cy));
+        galaxyDraggedNode.vx = 0;
+        galaxyDraggedNode.vy = 0;
+        return;
+      }
+      const hit = hitTest(mx, my);
+      galaxyHoveredNode = hit;
+      canvas.style.cursor = hit ? 'pointer' : 'default';
+      const hintEl = document.getElementById('galaxy-hover-hint');
+      if (hintEl) {
+        if (hit) {
+          const deg = galaxyLinks.filter(l => galaxyNodes[l.from] === hit || galaxyNodes[l.to] === hit).length;
+          hintEl.textContent = `${hit.note.filename} · ${deg} link${deg === 1 ? '' : 's'} · click to inspect`;
+        } else {
+          hintEl.textContent = 'Click any node to inspect · Drag to arrange';
+        }
+      }
+    });
+
+    window.addEventListener('mouseup', () => {
+      if (galaxyDraggedNode) {
+        const clickedNode = !galaxyDragMoved ? galaxyDraggedNode : null;
+        galaxyDraggedNode = null;
+        canvas.style.cursor = galaxyHoveredNode ? 'pointer' : 'default';
+        if (clickedNode) selectGalaxyNote(clickedNode.note.id);
+      }
+    });
+
+    canvas.addEventListener('mouseleave', () => {
+      galaxyHoveredNode = null;
+      if (!galaxyDraggedNode) canvas.style.cursor = 'default';
+    });
+
+    canvas.addEventListener('dblclick', (e) => {
+      const { mx, my } = getCanvasPos(e);
+      const hit = hitTest(mx, my);
+      if (hit) openNoteEditor(hit.note);
+    });
+  }
+
+  function animate() {
+    const vp = resizeGalaxyCanvas() || galaxyViewport;
+    const { width: w, height: h, cx, cy, dpr } = vp;
+    const maxX = Math.max(120, cx - 70);
+    const maxY = Math.max(100, cy - 52);
+
+    stepGalaxyPhysics(maxX, maxY, 0.84);
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    // Subtle precision blueprint dot grid
+    ctx.fillStyle = 'rgba(255,255,255,0.045)';
+    for (let gx = 24; gx < w; gx += 28) {
+      for (let gy = 24; gy < h; gy += 28) {
+        ctx.fillRect(gx, gy, 1, 1);
+      }
+    }
+
+    const activeFocusId = galaxyHoveredNode ? galaxyHoveredNode.id : selectedGalaxyNoteId;
+    const hasSearch = Boolean(galaxySearchQuery.trim());
+
+    // Edges
     galaxyLinks.forEach(link => {
       const a = galaxyNodes[link.from];
       const b = galaxyNodes[link.to];
+      if (!a || !b) return;
+      const isFocusedEdge = activeFocusId && (a.id === activeFocusId || b.id === activeFocusId);
+
       ctx.beginPath();
       ctx.moveTo(cx + a.x, cy + a.y);
       ctx.lineTo(cx + b.x, cy + b.y);
+      if (isFocusedEdge) {
+        ctx.strokeStyle = 'rgba(56,189,248,0.68)';
+        ctx.lineWidth = Math.min(2.2, 1 + link.strength * 0.35);
+      } else {
+        ctx.strokeStyle = hasSearch ? 'rgba(148,163,184,0.08)' : 'rgba(148,163,184,0.18)';
+        ctx.lineWidth = 1;
+      }
       ctx.stroke();
+
+      // Show shared keyword tag on active hovered node edges only
+      if (galaxyHoveredNode && (a === galaxyHoveredNode || b === galaxyHoveredNode) && link.shared && link.shared.length > 0) {
+        const mx = cx + (a.x + b.x) / 2;
+        const my = cy + (a.y + b.y) / 2;
+        const tag = link.shared.slice(0, 2).join(' · ');
+        ctx.font = '500 9.5px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = 'rgba(125,211,252,0.88)';
+        ctx.fillText(tag, mx, my - 3);
+      }
     });
 
+    // Nodes & crisp typography labels
     galaxyNodes.forEach(node => {
       const sx = cx + node.x;
       const sy = cy + node.y;
-      const baseSize = node.size;
-      const glowSize = baseSize + (node.highlighted ? 12 : node.glow * 4);
+      const isSelected = node.id === selectedGalaxyNoteId;
+      const isHovered = node === galaxyHoveredNode;
+      const isMatch = node.highlighted;
+      const dimmed = hasSearch && !isMatch && !isSelected && !isHovered;
 
-      if (node.highlighted) {
-        const grad = ctx.createRadialGradient(sx, sy, 0, sx, sy, glowSize + 15);
-        grad.addColorStop(0, 'rgba(6,182,212,0.5)');
-        grad.addColorStop(1, 'rgba(6,182,212,0)');
-        ctx.fillStyle = grad;
+      ctx.save();
+      ctx.globalAlpha = dimmed ? 0.24 : 1;
+
+      if (isSelected || isHovered || isMatch) {
         ctx.beginPath();
-        ctx.arc(sx, sy, glowSize + 15, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.arc(sx, sy, node.size + 6, 0, Math.PI * 2);
+        ctx.strokeStyle = isMatch ? '#38bdf8' : node.color;
+        ctx.lineWidth = 1.5;
+        ctx.globalAlpha = dimmed ? 0.2 : 0.55;
+        ctx.stroke();
+        ctx.globalAlpha = dimmed ? 0.24 : 1;
       }
 
-      const grad = ctx.createRadialGradient(sx, sy, 0, sx, sy, glowSize);
-      if (node.highlighted) {
-        grad.addColorStop(0, 'rgba(6,182,212,0.9)');
-        grad.addColorStop(1, 'rgba(6,182,212,0.2)');
-      } else {
-        grad.addColorStop(0, 'rgba(99,102,241,0.7)');
-        grad.addColorStop(1, 'rgba(99,102,241,0.1)');
-      }
-      ctx.fillStyle = grad;
+      // Crisp dark node body + colored architectural ring
       ctx.beginPath();
-      ctx.arc(sx, sy, glowSize, 0, Math.PI * 2);
+      ctx.arc(sx, sy, node.size, 0, Math.PI * 2);
+      ctx.fillStyle = '#0c111b';
+      ctx.fill();
+      ctx.lineWidth = isSelected || isHovered ? 2.4 : 1.8;
+      ctx.strokeStyle = isMatch ? '#38bdf8' : node.color;
+      ctx.stroke();
+
+      // Inner core dot
+      ctx.beginPath();
+      ctx.arc(sx, sy, Math.max(2.5, node.size * 0.36), 0, Math.PI * 2);
+      ctx.fillStyle = isMatch ? '#38bdf8' : node.color;
       ctx.fill();
 
-      ctx.fillStyle = node.highlighted ? '#06b6d4' : '#6366f1';
-      ctx.beginPath();
-      ctx.arc(sx, sy, baseSize * 0.5, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = 'rgba(226,232,240,0.9)';
-      ctx.font = '11px system-ui';
+      // Filename label with compact dark backing for razor-sharp contrast
+      const label = node.note.filename || 'untitled.md';
+      ctx.font = (isSelected || isHovered ? '600 ' : '500 ') + '11px "Plus Jakarta Sans", system-ui, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(node.note.filename, sx, sy - glowSize - 6);
+      ctx.textBaseline = 'middle';
+      const labelW = ctx.measureText(label).width + 10;
+      const ly = sy - node.size - 12;
+
+      ctx.fillStyle = isSelected ? 'rgba(30,41,59,0.92)' : 'rgba(9,11,16,0.78)';
+      ctx.fillRect(sx - labelW / 2, ly - 8, labelW, 16);
+      ctx.fillStyle = isSelected || isHovered || isMatch ? '#f8fafc' : '#cbd5e1';
+      ctx.fillText(label, sx, ly);
+
+      ctx.restore();
     });
 
     galaxyAnimFrame = requestAnimationFrame(animate);
@@ -2532,55 +3047,180 @@ function drawGalaxy() {
 
   if (galaxyAnimFrame) cancelAnimationFrame(galaxyAnimFrame);
   animate();
+}
 
-  canvas.onclick = function(e) {
-    const rect = canvas.getBoundingClientRect();
-    const mx = e.clientX - rect.left;
-    const my = e.clientY - rect.top;
-    const cx2 = canvas.width / 2;
-    const cy2 = canvas.height / 2;
-
-    for (let i = 0; i < galaxyNodes.length; i++) {
-      const node = galaxyNodes[i];
-      const dx = mx - (cx2 + node.x);
-      const dy = my - (cy2 + node.y);
-      if (Math.sqrt(dx*dx + dy*dy) < node.size + 15) {
-        openNoteEditor(node.note);
-        return;
-      }
-    }
-  };
+function filterGalaxyCategory(cat, btnEl) {
+  galaxyActiveCategory = cat || 'all';
+  document.querySelectorAll('#galaxy-filters .galaxy-filter-btn').forEach(b => b.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  buildGalaxyData();
+  renderGalaxyInspector();
+  updateGalaxyStats();
 }
 
 function searchGalaxy(query) {
-  const q = query.toLowerCase().trim();
-  if (!q) {
-    galaxyNodes.forEach(n => n.highlighted = false);
-    return;
-  }
-
+  galaxySearchQuery = query || '';
+  const q = galaxySearchQuery.toLowerCase().trim();
   galaxyNodes.forEach(node => {
+    if (!q) {
+      node.highlighted = false;
+      return;
+    }
     const note = node.note;
-    const matches = (note.filename && note.filename.toLowerCase().includes(q)) ||
-                    (note.content && note.content.toLowerCase().includes(q)) ||
-                    (note.keywords && note.keywords.some(k => k.toLowerCase().includes(q)));
-    node.highlighted = matches;
+    node.highlighted = Boolean(
+      (note.filename && note.filename.toLowerCase().includes(q)) ||
+      (note.source && note.source.toLowerCase().includes(q)) ||
+      (note.content && note.content.toLowerCase().includes(q)) ||
+      (note.keywords && note.keywords.some(k => k.toLowerCase().includes(q)))
+    );
   });
-
-  const matchCount = galaxyNodes.filter(n => n.highlighted).length;
-  showToast(`${matchCount} note(s) lit up`, 'info');
+  renderGalaxyInspector();
+  updateGalaxyStats();
 }
 
 function updateGalaxyStats() {
   const nEl = document.getElementById('galaxy-note-count');
   const lEl = document.getElementById('galaxy-link-count');
-  if (nEl) nEl.textContent = notes.length;
+  if (nEl) nEl.textContent = galaxyNodes.length;
   if (lEl) lEl.textContent = galaxyLinks.length;
+}
+
+function renderGalaxyInspector() {
+  const listEl = document.getElementById('galaxy-doc-list');
+  const viewerEl = document.getElementById('galaxy-doc-viewer');
+  const countEl = document.getElementById('galaxy-doc-filtered-count');
+  if (!listEl || !viewerEl) return;
+
+  const filtered = getFilteredGalaxyNotes();
+  if (countEl) countEl.textContent = `${filtered.length} doc${filtered.length === 1 ? '' : 's'}`;
+
+  if (filtered.length === 0) {
+    listEl.innerHTML = '<div style="padding:14px;font-size:.76rem;color:var(--muted);text-align:center;">No matching documents in this filter.</div>';
+    viewerEl.innerHTML = '<div style="color:var(--muted);font-size:.8rem;margin:auto;text-align:center;padding:20px;">Clear search or click Sync Live Docs to load workspace files.</div>';
+    return;
+  }
+
+  if (!selectedGalaxyNoteId || !filtered.some(n => n.id === selectedGalaxyNoteId)) {
+    selectedGalaxyNoteId = filtered[0].id;
+  }
+
+  listEl.innerHTML = filtered.map(note => {
+    const cat = inferNoteCategory(note);
+    const meta = GALAXY_CATEGORY_META[cat] || GALAXY_CATEGORY_META.operations;
+    const isActive = note.id === selectedGalaxyNoteId;
+    return `
+      <div class="galaxy-doc-row ${isActive ? 'active' : ''}" onclick="selectGalaxyNote('${escHtml(note.id)}')">
+        <div class="galaxy-doc-row-title">
+          <span style="width:7px;height:7px;border-radius:50%;background:${meta.color};flex-shrink:0"></span>
+          <span style="overflow:hidden;text-overflow:ellipsis">${escHtml(note.filename)}</span>
+        </div>
+        <div class="galaxy-doc-row-meta">${escHtml(note.source || meta.label)}</div>
+      </div>
+    `;
+  }).join('');
+
+  const selected = notes.find(n => n.id === selectedGalaxyNoteId) || filtered[0];
+  if (selected) {
+    const cat = inferNoteCategory(selected);
+    const meta = GALAXY_CATEGORY_META[cat] || GALAXY_CATEGORY_META.operations;
+    const nodeIdx = galaxyNodes.findIndex(gn => gn.id === selected.id);
+    const linkCount = nodeIdx >= 0
+      ? galaxyLinks.filter(l => l.from === nodeIdx || l.to === nodeIdx).length
+      : 0;
+    const kwText = Array.isArray(selected.keywords) && selected.keywords.length > 0
+      ? selected.keywords.slice(0, 6).join(', ')
+      : 'none';
+
+    viewerEl.innerHTML = `
+      <div class="galaxy-doc-viewer-head">
+        <div class="galaxy-doc-viewer-title">${escHtml(selected.filename)}</div>
+        <span style="font-size:.68rem;padding:2px 8px;border-radius:4px;border:1px solid var(--glass-border);color:${meta.color};white-space:nowrap">${escHtml(meta.label)}</span>
+      </div>
+      <div class="galaxy-doc-viewer-meta">
+        Source: ${escHtml(selected.source || 'Local')} &middot; ${linkCount} graph link${linkCount === 1 ? '' : 's'} &middot; Tags: ${escHtml(kwText)}
+      </div>
+      <div class="galaxy-doc-viewer-body">${escHtml(selected.content || '')}</div>
+      <div class="galaxy-doc-viewer-actions">
+        <button type="button" class="btn btn-primary btn-sm" onclick="openNoteEditorById('${escHtml(selected.id)}')">Edit Note</button>
+        <button type="button" class="btn btn-sm" onclick="pushNoteToGitHub('${escHtml(selected.id)}')">Push to GitHub</button>
+        <button type="button" class="btn btn-sm btn-danger" onclick="deleteGalaxyNote('${escHtml(selected.id)}')">Delete</button>
+      </div>
+    `;
+  }
+}
+
+function selectGalaxyNote(noteId) {
+  selectedGalaxyNoteId = noteId;
+  renderGalaxyInspector();
+}
+
+function openNoteEditorById(noteId) {
+  const note = notes.find(n => n.id === noteId);
+  if (note) openNoteEditor(note);
+}
+
+function deleteGalaxyNote(noteId) {
+  const target = notes.find(n => n.id === noteId);
+  if (!target) return;
+  notes = notes.filter(n => n.id !== noteId);
+  if (selectedGalaxyNoteId === noteId) {
+    selectedGalaxyNoteId = notes[0] ? notes[0].id : null;
+  }
+  saveState();
+  buildGalaxyData();
+  renderGalaxyInspector();
+  updateGalaxyStats();
+  updateStats();
+  showToast(`Deleted "${target.filename}"`, 'info');
+}
+
+async function pushNoteToGitHub(noteId) {
+  const note = notes.find(n => n.id === noteId);
+  if (!note) return;
+  const token = getStoredGithubToken();
+  if (!token) {
+    showToast('Add your GitHub Personal Access Token in Manage to push notes to WORKAREA', 'warning');
+    return;
+  }
+
+  const safeName = (note.filename || 'note.md').replace(/^repo:[^/]+\//, '').replace(/[^a-zA-Z0-9._-]/g, '-');
+  const ghPath = `brain-notes/${safeName.endsWith('.md') || safeName.endsWith('.json') ? safeName : safeName + '.md'}`;
+  const headers = { 'Accept': 'application/vnd.github.v3+json', 'Authorization': `token ${token}` };
+
+  try {
+    showToast(`Pushing ${ghPath} to GitHub...`, 'info');
+    let sha = undefined;
+    const checkRes = await fetch(`https://api.github.com/repos/bldsmartkenya-ctrl/WORKAREA/contents/${ghPath}`, { headers });
+    if (checkRes.ok) {
+      const existing = await checkRes.json();
+      sha = existing.sha;
+    }
+
+    const encoded = btoa(unescape(encodeURIComponent(note.content || '')));
+    const putRes = await fetch(`https://api.github.com/repos/bldsmartkenya-ctrl/WORKAREA/contents/${ghPath}`, {
+      method: 'PUT',
+      headers: { ...headers, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        message: `Update brain note: ${safeName}`,
+        content: encoded,
+        sha,
+        branch: 'main'
+      })
+    });
+    if (!putRes.ok) {
+      const errData = await putRes.json().catch(() => ({}));
+      throw new Error(errData.message || `HTTP ${putRes.status}`);
+    }
+    showToast(`Committed ${ghPath} to bldsmartkenya-ctrl/WORKAREA`, 'success');
+    logActivity(`Pushed Memory Galaxy doc "${ghPath}" to GitHub WORKAREA.`);
+  } catch (err) {
+    showToast(`GitHub push failed: ${err.message}`, 'error');
+  }
 }
 
 function openNoteEditor(note) {
   currentEditingNote = note;
-  document.getElementById('editor-title').textContent = 'Edit Note';
+  document.getElementById('editor-title').textContent = 'Edit Document';
   document.getElementById('editor-filename').textContent = note.filename;
   document.getElementById('editor-textarea').value = note.content;
   document.getElementById('note-editor').style.display = 'flex';
@@ -2595,42 +3235,56 @@ function saveNote() {
   if (!currentEditingNote) return;
   const content = document.getElementById('editor-textarea').value;
   currentEditingNote.content = content;
-  currentEditingNote.keywords = extractKeywords(content);
+  currentEditingNote.keywords = extractKeywords(currentEditingNote.filename + ' ' + content);
+  currentEditingNote.category = inferNoteCategory(currentEditingNote);
   saveState();
   buildGalaxyData();
+  renderGalaxyInspector();
   updateGalaxyStats();
+  updateStats();
   closeNoteEditor();
-  showToast('Note saved to HERMES_BRAIN', 'success');
+  showToast('Document saved to Memory Galaxy', 'success');
 }
 
 function addNoteModal() {
   document.getElementById('new-note-filename').value = '';
   document.getElementById('new-note-content').value = '';
+  const catEl = document.getElementById('new-note-category');
+  if (catEl) catEl.value = galaxyActiveCategory !== 'all' ? galaxyActiveCategory : 'operations';
   document.getElementById('new-note-modal').style.display = 'flex';
 }
 
 function createNote() {
   const filename = document.getElementById('new-note-filename').value.trim() || 'untitled.md';
   const content = document.getElementById('new-note-content').value.trim();
-  if (!content) { showToast('Note content is empty', 'error'); return; }
+  const catEl = document.getElementById('new-note-category');
+  const category = catEl ? catEl.value : 'operations';
+  if (!content) { showToast('Document content is empty', 'error'); return; }
 
-  notes.push({
+  const finalName = filename.endsWith('.md') || filename.endsWith('.json') ? filename : filename + '.md';
+  const created = {
     id: 'note_' + Date.now(),
-    filename: filename.endsWith('.md') ? filename : filename + '.md',
+    filename: finalName,
+    category,
+    source: 'Custom Note',
     content: content,
-    keywords: extractKeywords(content)
-  });
+    keywords: extractKeywords(finalName + ' ' + content)
+  };
+  notes.push(created);
+  selectedGalaxyNoteId = created.id;
   saveState();
   buildGalaxyData();
+  renderGalaxyInspector();
   updateGalaxyStats();
+  updateStats();
   document.getElementById('new-note-modal').style.display = 'none';
-  showToast('Note created in Memory Galaxy', 'success');
-  logActivity(`Created brain note: "${filename}"`);
+  showToast('Document created in Memory Galaxy', 'success');
+  logActivity(`Created brain document: "${finalName}"`);
 }
 
 function extractKeywords(text) {
-  const stop = new Set(['the','and','for','are','but','not','you','all','can','had','her','was','one','our','out','with','this','that','from','they','have','been','were','said','each','who','its','your','what','when','make','like','just','over','such','take','will','come','about','into','than','them','some','could','would','other','these','two','more','very','then']);
-  const words = text.toLowerCase().match(/\b[a-z]{4,}\b/g) || [];
+  const stop = new Set(['the','and','for','are','but','not','you','all','can','had','her','was','one','our','out','with','this','that','from','they','have','been','were','said','each','who','its','your','what','when','make','like','just','over','such','take','will','come','about','into','than','them','some','could','would','other','these','two','more','very','then','https','http','json','true','false','null']);
+  const words = (text || '').toLowerCase().match(/\b[a-z]{4,}\b/g) || [];
   const freq = {};
   words.forEach(w => { if (!stop.has(w)) freq[w] = (freq[w]||0)+1; });
   return Object.entries(freq).sort((a,b) => b[1]-a[1]).slice(0, 8).map(e => e[0]);

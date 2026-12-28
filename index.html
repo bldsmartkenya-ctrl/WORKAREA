@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Agent OS — BuildSmart Systems Mission Control</title>
-<meta name="description" content="Autonomous agent command center for BuildSmart Systems (Alex Mwangi, Nairobi/Kiambu, Kenya). Managing 5 core KES platforms, Render API, Kanban job board, memory galaxy, and cloud terminal." />
+<meta name="description" content="Autonomous agent command center for BuildSmart Systems (Alex Kiigu, Nairobi/Kiambu, Kenya). Managing 5 core KES platforms, Render API, Kanban job board, memory galaxy, and cloud terminal." />
 <style>
 /* ===== RESET & BASE ===== */
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -332,7 +332,7 @@ window.addEventListener('unhandledrejection', event => {
 
     <div class="room-header">
       <h2>&#9673; BuildSmart Systems Mission Control</h2>
-      <p>Principal: Alex Mwangi (Nairobi / Kiambu, Kenya) &bull; Currency: KES &bull; WhatsApp: +254 740 692 214</p>
+      <p>Principal: Alex Kiigu (Nairobi / Kiambu, Kenya) &bull; Currency: KES &bull; WhatsApp: +254 740 692 214</p>
     </div>
 
     <div class="agent-pills" id="agent-pills">
@@ -617,7 +617,7 @@ window.addEventListener('unhandledrejection', event => {
         </select>
         <button class="btn btn-sm btn-outline" onclick="refreshModels()">Refresh</button>
         <input type="text" id="model-input" style="padding:8px 12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:.85rem;min-width:200px;outline:none" placeholder="Enter model ID manually" onchange="setManualModel(this)"></div>
-        <small style="color:var(--dim);font-size:.72rem">Saved: <span id="saved-model-display">localStorage.getItem('nvidia_model') || document.getElementById('api-model').value || 'nvidia/nemotron-3-nano-30b-a3b'</span></small>
+        <small style="color:var(--dim);font-size:.72rem">Saved: <span id="saved-model-display">localStorage.getItem('nvidia_model') || document.getElementById('api-model').value || 'nvidia/nemotron-3.5-lightning-30b-a3b'</span></small>
       </div>
 
       <div>
@@ -727,7 +727,7 @@ function loadState() {
   if (document.getElementById('api-provider')) document.getElementById('api-provider').value = apiConfig.provider || 'nvidia';
   if (document.getElementById('api-key')) document.getElementById('api-key').value = apiConfig.apiKey || '';
   if (document.getElementById('github-token')) document.getElementById('github-token').value = apiConfig.githubToken || '';
-  if (document.getElementById('api-model')) document.getElementById('api-model').value = localStorage.getItem('nvidia_model') || apiConfig.modelName || 'nvidia/nemotron-3-nano-30b-a3b';
+  if (document.getElementById('api-model')) document.getElementById('api-model').value = localStorage.getItem('nvidia_model') || apiConfig.modelName || 'nvidia/nemotron-3.5-lightning-30b-a3b';
 
   if (bots.length === 0) {
     bots = DEFAULT_BOTS.map(b => ({...b, permissions:{...b.permissions}}));
@@ -787,7 +787,7 @@ function saveState() {
     provider: document.getElementById('api-provider') ? document.getElementById('api-provider').value : 'nvidia',
     apiKey: document.getElementById('api-key') ? document.getElementById('api-key').value : '',
     githubToken: document.getElementById('github-token') ? document.getElementById('github-token').value : '',
-    modelName: document.getElementById('api-model') ? document.getElementById('api-model').value : 'nvidia/nemotron-3-nano-30b-a3b'
+    modelName: document.getElementById('api-model') ? document.getElementById('api-model').value : 'nvidia/nemotron-3.5-lightning-30b-a3b'
   };
   localStorage.setItem(STORAGE_KEYS.apiConfig, JSON.stringify(apiConfig));
 }
@@ -909,7 +909,7 @@ async function refreshModels() {
     const fallbackModels = [
       'nvidia/nemotron-3-super-120b-a12b',
       'nvidia/llama-3.3-nemotron-super-49b-v1.5',
-      'nvidia/nemotron-3-nano-30b-a3b'
+      'nvidia/nemotron-3.5-lightning-30b-a3b'
     ];
     selectElement.innerHTML = '';
     fallbackModels.forEach(id => {
@@ -1046,7 +1046,7 @@ function updateClock() {
   else if (hour < 17) greeting = 'Good afternoon';
   
   const greetingEl = document.getElementById('greeting');
-  if (greetingEl) greetingEl.textContent = `${greeting}, Alex Mwangi (Principal, BuildSmart Systems). Ready to build?`;
+  if (greetingEl) greetingEl.textContent = `${greeting}, Alex Kiigu (Principal, BuildSmart Systems). Ready to build?`;
 }
 
 // ===== AGENT PILLS =====
@@ -1094,9 +1094,28 @@ function sendChat() {
   const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
   const apiKey = apiConfig.apiKey || '';
   const provider = apiConfig.provider || 'nvidia';
-  const model = localStorage.getItem('nvidia_model') || apiConfig.modelName || 'nvidia/nemotron-3-nano-30b-a3b';
+  const model = localStorage.getItem('nvidia_model') || apiConfig.modelName || 'nvidia/nemotron-3.5-lightning-30b-a3b';
   
   const endpoint = provider === 'openrouter' ? 'https://openrouter.ai/api/v1/chat/completions' : 'https://integrate.api.nvidia.com/v1/chat/completions';
+
+  // Auto-inject GitHub live context if token is saved
+  const githubToken = apiConfig.githubToken || localStorage.getItem('github-token') || '';
+  let githubContext = '';
+  if (githubToken) {
+    try {
+      const [whubRes, wareaRes] = await Promise.all([
+        fetch('https://api.github.com/repos/bldsmartkenya-ctrl/workspace-hub/commits?per_page=3', { headers: { 'Accept': 'application/vnd.github.v3+json', 'Authorization': `token ${githubToken}` } ),
+        fetch('https://api.github.com/repos/bldsmartkenya-ctrl/WORKAREA/commits?per_page=3', { headers: { 'Accept': 'application/vnd.github.v3+json', 'Authorization': `token ${githubToken}` } })
+      ]);
+      const whubData = await whubRes.json();
+      const wareaData = await wareaRes.json();
+      const whubSummary = whubData.map(c => c.sha.substring(0,7) + ': ' + c.commit.message.split('\n')[0]).join('\n');
+      const wareaSummary = wareaData.map(c => c.sha.substring(0,7) + ': ' + c.commit.message.split('\n')[0]).join('\n');
+      githubContext = '\n\n--- Live GitHub Context ---\nworkspace-hub recent commits: ' + (whubSummary || 'none') + '\nWORKAREA recent commits: ' + (wareaSummary || 'none') + '---\nEnd GitHub Context ---';
+    } catch (e) {
+      githubContext = '\n\n--- Live GitHub Context (unavailable) ---\nCould not fetch GitHub repos. Token may be invalid.\n--- End GitHub Context ---';
+    }
+  }
 
   if (!apiKey) {
     const fallback = `[${agentName}]: BuildSmart Systems query received: "${msg}". (Tip: Add your NVIDIA NIM API key in the Manage tab for live LLM completions via /api/chat).`;
@@ -1116,7 +1135,7 @@ function sendChat() {
         model,
         stream: false,
         messages: [
-          { role: 'system', content: 'You are an autonomous AI agent for BuildSmart Systems, owned by Alex Mwangi in Nairobi/Kiambu, Kenya. You manage 5 platforms (BuildSmart Kenya, GariSmart, Freight & Clearing, ShambaShield, LeaseShield), KES pricing tiers, and Render API.' },
+          { role: 'system', content: 'You are an autonomous AI agent for BuildSmart Systems, owned by Alex Kiigu in Nairobi/Kiambu, Kenya. You manage 5 platforms (BuildSmart Kenya, GariSmart, Freight & Clearing, ShambaShield, LeaseShield), KES pricing tiers, and Render API.' + githubContext },
           { role: 'user', content: msg }
         ]
       }
@@ -1265,10 +1284,10 @@ async function runBotForCard(cardId) {
 
   const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
   const apiKey = apiConfig.apiKey || '';
-  const model = localStorage.getItem('nvidia_model') || apiConfig.modelName || 'nvidia/nemotron-3-nano-30b-a3b';
+  const model = localStorage.getItem('nvidia_model') || apiConfig.modelName || 'nvidia/nemotron-3.5-lightning-30b-a3b';
   const endpoint = 'https://integrate.api.nvidia.com/v1/chat/completions';
 
-  const systemPrompt = `You are ${bot.name}, ${bot.role}. ${bot.desc}. You work for BuildSmart Systems, owned by Alex Mwangi in Nairobi/Kiambu, Kenya (KES currency, WhatsApp +254 740 692 214, 5 platforms: buildsmart-kenya.pages.dev, gari-smart.pages.dev, freight-61x.pages.dev, shambashield.pages.dev, lease-dxh.pages.dev). Generate a professional, thorough draft/output for this task.`;
+  const systemPrompt = `You are ${bot.name}, ${bot.role}. ${bot.desc}. You work for BuildSmart Systems, owned by Alex Kiigu in Nairobi/Kiambu, Kenya (KES currency, WhatsApp +254 740 692 214, 5 platforms: buildsmart-kenya.pages.dev, gari-smart.pages.dev, freight-61x.pages.dev, shambashield.pages.dev, lease-dxh.pages.dev). Generate a professional, thorough draft/output for this task.`;
   const userPrompt = `Task: ${card.title}`;
 
   let draftText = '';
@@ -1946,7 +1965,7 @@ async function executeTerminalCmd() {
   const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
   const token = apiConfig.githubToken || '';
   const apiKey = apiConfig.apiKey || '';
-  const model = localStorage.getItem('nvidia_model') || apiConfig.modelName || 'nvidia/nemotron-3-nano-30b-a3b';
+  const model = localStorage.getItem('nvidia_model') || apiConfig.modelName || 'nvidia/nemotron-3.5-lightning-30b-a3b';
 
   const time = new Date().toLocaleTimeString();
   consoleEl.innerHTML += `<div style="margin-top:6px;color:#38bdf8"><span style="color:var(--muted)">[${time}]</span> $ ${escHtml(cmd)}</div>`;

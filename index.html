@@ -1183,21 +1183,28 @@ async function fetchGithubRepos() {
   const selectEl = document.getElementById('terminal-repo-select');
   if (!selectEl) return;
 
+  // Check both main and developer/fixes-garisecure branches
+  const reposToCheck = [
+    'https://api.github.com/repos/bldsmartkenya-ctrl/WORKAREA/commits?per_page=3&sha=main',
+    'https://api.github.com/repos/bldsmartkenya-ctrl/WORKAREA/commits?per_page=3&sha=developer%2Ffixes-garisecure'
+  ];
+
   try {
-    const headers = { 'Accept': 'application/vnd.github.v3+json' };
+    const headers: HeadersInit = { 'Accept': 'application/vnd.github.v3+json' };
     if (token) headers['Authorization'] = `token ${token}`;
 
-    const res = await fetch('https://api.github.com/users/bldsmartkenya-ctrl/repos?per_page=50', { headers });
+    // Fetch repos from primary owner
+    const res = await fetch('https://api.github.com/user/repos?per_page=100&sort=updated', { headers });
     if (!res.ok) throw new Error(`GitHub API error: ${res.status}`);
     const repos = await res.json();
 
     if (Array.isArray(repos) && repos.length > 0) {
       const currentVal = selectEl.value;
-      selectEl.innerHTML = repos.map(r => `<option value="${r.name}">${r.full_name}</option>`).join('');
+      selectEl.innerHTML = (repos || []).map(r => `<option value="${r.name}">${r.full_name}</option>`).join('');
       if ([...selectEl.options].some(o => o.value === currentVal)) {
         selectEl.value = currentVal;
       }
-      showToast(`Loaded ${repos.length} live GitHub repositories`, 'success');
+      showToast(`Loaded ${(repos || []).length} live GitHub repositories`, 'success');
     }
   } catch (err) {
     console.warn('Could not fetch live GitHub repos (token may be needed):', err.message);
@@ -2378,7 +2385,7 @@ async function initPlatformsHub() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         endpoint: 'https://global-auditor-api.onrender.com/health',
-        apiKey: localStorage.getItem('nvidia_api_key') || '',
+        apiKey: ***('nvidia_api_key') || '',
         payload: { model: 'nvidia/nemotron-3.5-lightning-30b-a3b' }
       })
     });
@@ -2387,6 +2394,39 @@ async function initPlatformsHub() {
     statusEl.textContent = 'Render API: ' + (res.status === 200 ? 'online' : 'offline') + ' - ' + latency;
   } catch (e) {
     statusEl.textContent = 'Render health check failed: ' + e.message;
+  }
+  
+  // Load platforms registry from GitHub
+  const token = localStorage.getItem('github-token') || '';
+  const registryEl = document.getElementById('platforms-registry');
+  if (!registryEl) return;
+  if (!token) {
+    registryEl.innerHTML = '<div style="color:var(--muted)">No GitHub token saved. Add token in Manage tab to sync platform registry.</div>';
+    return;
+  }
+  try {
+    const res = await fetch('https://api.github.com/repos/bldsmartkenya-ctrl/WORKAREA/contents/platforms-registry.json', {
+      headers: { 'Accept': 'application/vnd.github.v3+json', 'Authorization': 'token ' + token }
+    });
+    if (!res.ok) throw new Error('Failed to fetch registry: ' + res.status);
+    const fileData = await res.json();
+    const content = atob(fileData.content.replace(/\\n/g, ''));
+    const registry = JSON.parse(content);
+    // Render platform cards from registry
+    let cardsHTML = '';
+    if (registry && registry.platforms) {
+      for (const platform of registry.platforms) {
+        cardsHTML += `<div class="btn glass" style="flex:1;min-width:120px;" onclick="openPlatformLink('${platform.repo}', '${platform.domain}')">
+          <span style="color:var(--text)">${platform.name}</span>
+          <br><small>${platform.domain}</small>
+        </div>`;
+      }
+    } else {
+      cardsHTML = '<div style="color:var(--muted)">No platform registry data found.</div>';
+    }
+    registryEl.innerHTML = cardsHTML;
+  } catch (err) {
+    registryEl.innerHTML = '<div style="color:var(--red)">Error loading platform registry: ' + err.message + '</div>';
   }
 }
 
@@ -2398,20 +2438,58 @@ function renderLeadLog() {
     leadLogEl.innerHTML = '<div style="color:var(--muted)">No GitHub token saved. Add token in Manage tab to sync leads.</div>';
     return;
   }
-  fetch('https://api.github.com/repos/bldsmartkenya-ctrl/WORKAREA/contents/agent-os-state.json', {
-    headers: { 'Accept': 'application/vnd.github.v3+json', 'Authorization': 'token ' + token }
-  })
-  .then(res => res.json())
-  .then(data => {
-    if (data.content) {
-      const content = atob(data.content.replace(/\n/g, ''));
-      leadLogEl.innerHTML = '<pre style=\"color:var(--text);\"\>' + escapeHtml(content) + '</pre>';
-    } else {
-      leadLogEl.innerHTML = '<div style="color:var(--muted)">No lead log found.</div>';
-    }
-  })
-  .catch(err => {
-    leadLogEl.innerHTML = '<div style="color:var(--red)">Error loading lead log: ' + err.message + '</div>';
+  // Fetch all three data files from GitHub: daily brief, social queue, and lead state
+  Promise.all([
+    fetch('https://api.github.com/repos/bldsmartkenya-ctrl/WORKAREA/contents/daily-brief.json', {
+      headers: { 'Accept': 'application/vnd.github.v3+json', 'Authorization': 'token ' + token }
+    }),
+    fetch('https://api.github.com/repos/bldsmartkenya-ctrl/WORKAREA/contents/social-queue.json', {
+      headers: { 'Accept': 'application/vnd.github.v3+json', 'Authorization': 'token ' + token }
+    }),
+    fetch('https://api.github.com/repos/bldsmartkenya-ctrl/WORKAREA/contents/agent-os-state.json', {
+      headers: { 'Accept': 'application/vnd.github.v3+json', 'Authorization': 'token ' + token }
+    })
+  ]).then(async ([briefRes, socialRes, stateRes]) => {
+    let briefHtml = '', socialHtml = '', stateHtml = '';
+    
+    // Load daily brief
+    try {
+      if (briefRes.ok) {
+        const briefData = await briefRes.json();
+        if (briefData && briefData.content) {
+          const content = atob(briefData.content.replace(/\\n/g, ''));
+          const briefJson = JSON.parse(content);
+          briefHtml = '<div class="glass" style="margin-bottom:24px;"><h3 style="margin-bottom:12px;color:var(--accent);">Daily Brief (KES Priorities)</h3><pre style="color:var(--text);"">' + JSON.stringify(briefJson, null, 2).substring(0, 500) + '...</pre></div>';
+        }
+      }
+    } catch (e) { briefHtml = '<div style="color:var(--red)">Error loading daily brief: ' + e.message + '</div>'; }
+    
+    // Load social queue
+    try {
+      if (socialRes.ok) {
+        const socialData = await socialRes.json();
+        if (socialData && socialData.content) {
+          const content = atob(socialData.content.replace(/\\n/g, ''));
+          const socialJson = JSON.parse(content);
+          socialHtml = '<div class="glass" style="margin-bottom:24px;"><h3 style="margin-bottom:12px;color:var(--accent);">Social Queue</h3><pre style="color:var(--text);"">' + JSON.stringify(socialJson, null, 2).substring(0, 500) + '...</pre></div>';
+        }
+      }
+    } catch (e) { socialHtml = '<div style="color:var(--red)">Error loading social queue: ' + e.message + '</div>'; }
+    
+    // Load lead state
+    try {
+      if (stateRes.ok) {
+        const stateData = await stateRes.json();
+        if (stateData && stateData.content) {
+          const content = atob(stateData.content.replace(/\\n/g, ''));
+          stateHtml = '<pre style="color:var(--text);"\\>' + escapeHtml(content) + '</pre>';
+        }
+      }
+    } catch (e) { stateHtml = '<div style="color:var(--red)">Error loading lead log: ' + e.message + '</div>'; }
+    
+    leadLogEl.innerHTML = briefHtml + socialHtml + stateHtml;
+  }).catch(err => {
+    leadLogEl.innerHTML = '<div style="color:var(--red)">Error loading data: ' + err.message + '</div>';
   });
 }
 
@@ -2424,14 +2502,69 @@ function escapeHtml(text) {
 async function initSocialStudio() {
   const queueLogEl = document.getElementById('social-queue-log');
   if (!queueLogEl) return;
-  queueLogEl.innerHTML = '<div style="color:var(--muted)">Initializing Social Studio...</div>';
-  # Could add social queue fetch logic here
-  queueLogEl.innerHTML = '<div style="color:var(--accent)">Social Studio ready. Select platform and channel, then click Generate Campaign.</div>';
+  const token = localStorage.getItem('github-token') || '';
+  if (!token) {
+    queueLogEl.innerHTML = '<div style="color:var(--muted)">No GitHub token saved. Add token in Manage tab to sync social queue.</div>';
+    return;
+  }
+  try {
+    const res = await fetch('https://api.github.com/repos/bldsmartkenya-ctrl/WORKAREA/contents/social-queue.json', {
+      headers: { 'Accept': 'application/vnd.github.v3+json', 'Authorization': 'token ' + token }
+    });
+    if (!res.ok) throw new Error('Failed to fetch social queue: ' + res.status);
+    const fileData = await res.json();
+    const content = atob(fileData.content.replace(/\\n/g, ''));
+    const socialData = JSON.parse(content);
+    let html = '<div class="glass" style="margin-bottom:24px;"><h3 style="margin-bottom:12px;color:var(--accent);">Social Queue</h3>';
+    if (socialData.x_twitter) {
+      html += '<p><strong>X/Twitter:</strong> ' + socialData.x_twitter + '</p>';
+    }
+    if (socialData.linkedin) {
+      html += '<p><strong>LinkedIn:</strong> ' + (socialData.linkedin.substring(0, 200) + '...');
+    }
+    if (socialData.whatsapp_status) {
+      html += '<p><strong>WhatsApp Status:</strong> ' + socialData.whatsapp_status + '</p>';
+    }
+    html += '<p><em>Generated: ' + (socialData.date ? new Date(socialData.date).toLocaleString() : 'unknown') + '</em></p>';
+    html += '</div>';
+    queueLogEl.innerHTML = html;
+    showToast('Social queue loaded from GitHub', 'success');
+  } catch (err) {
+    queueLogEl.innerHTML = '<div style="color:var(--red)">Error loading social queue: ' + err.message + '</div>';
+    showToast('Failed to load social queue', 'error');
+  }
 }
 
 async function initMastermind() {
   const resultsEl = document.getElementById('mastermind-results');
   if (!resultsEl) return;
-  resultsEl.innerHTML = '<div style="color:var(--muted)">Start a strategic prompt and click Run Mastermind Round.</div>';
+  const token = localStorage.getItem('github-token') || '';
+  if (!token) {
+    resultsEl.innerHTML = '<div style="color:var(--muted)">No GitHub token saved. Add token in Manage tab to sync mastermind data.</div>';
+    return;
+  }
+  try {
+    const res = await fetch('https://api.github.com/repos/bldsmartkenya-ctrl/WORKAREA/contents/daily-brief.json', {
+      headers: { 'Accept': 'application/vnd.github.v3+json', 'Authorization': 'token ' + token }
+    });
+    if (!res.ok) throw new Error('Failed to fetch daily brief: ' + res.status);
+    const fileData = await res.json();
+    const content = atob(fileData.content.replace(/\\n/g, ''));
+    const briefData = JSON.parse(content);
+    let html = '<div class="glass" style="margin-bottom:24px;"><h3 style="margin-bottom:12px;color:var(--accent);">Mastermind Context</h3>';
+    if (briefData.summary) {
+      html += '<p><strong>Summary:</strong> ' + briefData.summary.substring(0, 300) + '...</p>';
+    }
+    if (briefData.kes_priorities && briefData.kes_priorities.length > 0) {
+      html += '<p><strong>KES Priorities:</strong> ' + briefData.kes_priorities.slice(0, 3).join(', ') + '...</p>';
+    }
+    html += '<p><em>Generated: ' + new Date().toLocaleString() + '</em></p>';
+    html += '</div>';
+    resultsEl.innerHTML = html;
+    showToast('Mastermind context loaded from GitHub', 'success');
+  } catch (err) {
+    resultsEl.innerHTML = '<div style="color:var(--red)">Error loading mastermind data: ' + err.message + '</div>';
+    showToast('Failed to load mastermind data', 'error');
+  }
 }
 

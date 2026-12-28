@@ -1,0 +1,12 @@
+{
+  "title": "BuildSmart Systems Daily Brief",
+  "summary": "Welcome to BuildSmart Systems Mission Control. This brief is generated daily at 04:00 UTC / 07:00 AM EAT by the autonomous agent system. Configure your NVIDIA_API_KEY secret in GitHub to enable AI-generated daily briefs covering all 5 platforms and KES growth priorities.",
+  "kes_priorities": [
+    "KES 500 single audit - Paystack checkout integration",
+    "KES 8k-15k trial bundle - 3-5 audits + WhatsApp support",
+    "KES 10k funnel activation - Full lead funnel on client domain",
+    "KES 2k/mo care plan - Ongoing updates and support"
+  ],
+  "timestamp": "2026-12-28T00:00:00Z",
+  "generated_by": "BuildSmart Systems Autonomous Agent"
+}

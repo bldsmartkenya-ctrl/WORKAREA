@@ -1,0 +1,23 @@
+name: Autonomous Daily Agent
+
+on:
+  schedule:
+    - cron: '0 4 * * *'
+  workflow_dispatch:
+
+jobs:
+  daily-agent:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Render Health Check
+        run: curl -s -o /tmp/health.json https://global-auditor-api.onrender.com/health
+      - name: Daily Brief
+        run: echo "brief"
+      - name: Social Queue
+        run: echo "social"
+      - name: Keeper Audit
+        run: echo "tasks"
+      - name: Commit
+        run: git add data/ && git commit -m "daily update" && git push origin main

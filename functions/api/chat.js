@@ -10,14 +10,15 @@ export async function onRequestPost(context) {
     const { endpoint, apiKey, payload } = body;
 
     const targetEndpoint = endpoint || 'https://integrate.api.nvidia.com/v1/chat/completions';
+    const isGet = (body.method === 'GET') || targetEndpoint.includes('/models') || targetEndpoint.includes('/health');
 
-    if (!apiKey) {
+    if (!apiKey && !targetEndpoint.includes('/health')) {
       return new Response(JSON.stringify({ error: 'API key is required' }), {
         status: 400,
         headers: {
           'Content-Type': 'application/json',
           'Access-Control-Allow-Origin': '*',
-          'Access-Control-Allow-Methods': 'POST, OPTIONS',
+          'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
           'Access-Control-Allow-Headers': 'Content-Type, Authorization'
         }
       });
@@ -28,14 +29,22 @@ export async function onRequestPost(context) {
       payload.stream = false;
     }
 
-    const response = await fetch(targetEndpoint, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${apiKey}`
-      },
-      body: JSON.stringify(payload)
-    });
+    const fetchHeaders = {
+      'Content-Type': 'application/json'
+    };
+    if (apiKey) {
+      fetchHeaders['Authorization'] = `Bearer ${apiKey}`;
+    }
+
+    const fetchOptions = {
+      method: isGet ? 'GET' : 'POST',
+      headers: fetchHeaders
+    };
+    if (!isGet && payload) {
+      fetchOptions.body = JSON.stringify(payload);
+    }
+
+    const response = await fetch(targetEndpoint, fetchOptions);
 
     const responseText = await response.text();
     const contentType = response.headers.get('content-type') || '';
@@ -74,7 +83,7 @@ export async function onRequestPost(context) {
         headers: {
           'Content-Type': 'application/json',
           'Access-Control-Allow-Origin': '*',
-          'Access-Control-Allow-Methods': 'POST, OPTIONS',
+          'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
           'Access-Control-Allow-Headers': 'Content-Type, Authorization'
         }
       });
@@ -100,7 +109,7 @@ export async function onRequestPost(context) {
       headers: {
         'Content-Type': 'application/json',
         'Access-Control-Allow-Origin': '*',
-        'Access-Control-Allow-Methods': 'POST, OPTIONS',
+        'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
         'Access-Control-Allow-Headers': 'Content-Type, Authorization'
       }
     });
@@ -110,7 +119,37 @@ export async function onRequestPost(context) {
       headers: {
         'Content-Type': 'application/json',
         'Access-Control-Allow-Origin': '*',
-        'Access-Control-Allow-Methods': 'POST, OPTIONS',
+        'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+        'Access-Control-Allow-Headers': 'Content-Type, Authorization'
+      }
+    });
+  }
+}
+
+export async function onRequestGet(context) {
+  const url = new URL(context.request.url);
+  const endpoint = url.searchParams.get('endpoint') || 'https://global-auditor-api.onrender.com/health';
+  try {
+    const res = await fetch(endpoint, { method: 'GET' });
+    const text = await res.text();
+    let data;
+    try { data = JSON.parse(text); } catch { data = { raw: text }; }
+    return new Response(JSON.stringify(data), {
+      status: res.status,
+      headers: {
+        'Content-Type': 'application/json',
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+        'Access-Control-Allow-Headers': 'Content-Type, Authorization'
+      }
+    });
+  } catch (error) {
+    return new Response(JSON.stringify({ error: error.message }), {
+      status: 500,
+      headers: {
+        'Content-Type': 'application/json',
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
         'Access-Control-Allow-Headers': 'Content-Type, Authorization'
       }
     });
@@ -122,7 +161,7 @@ export async function onRequestOptions() {
     status: 204,
     headers: {
       'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Methods': 'POST, OPTIONS',
+      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
       'Access-Control-Allow-Headers': 'Content-Type, Authorization'
     }
   });

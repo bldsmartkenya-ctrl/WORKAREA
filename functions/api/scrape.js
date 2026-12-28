@@ -10,6 +10,13 @@
  */
 
 export async function onRequestGet(context) {
+  const corsHeaders = {
+    'Content-Type': 'application/json',
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization'
+  };
+
   try {
     const { searchParams } = new URL(context.request.url);
     const url = searchParams.get('url');
@@ -18,30 +25,33 @@ export async function onRequestGet(context) {
     if (!url) {
       return new Response(
         JSON.stringify({ error: 'Missing required parameter: url' }),
-        { status: 400, headers: { 'Content-Type': 'application/json' } }
+        { status: 400, headers: corsHeaders }
       );
     }
 
     // Fetch the live webpage server-side (bypassing CORS)
     let pageResponse;
     try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 15000);
       pageResponse = await fetch(url, {
         headers: {
           'User-Agent': 'BuildSmart-Systems-Scout/1.0 (compatible; research-bot)'
         },
-        timeout: 15000 // 15 second timeout
+        signal: controller.signal
       });
+      clearTimeout(timeoutId);
     } catch (fetchError) {
       return new Response(
         JSON.stringify({ error: `Failed to fetch URL: ${fetchError.message}` }),
-        { status: 502, headers: { 'Content-Type': 'application/json' } }
+        { status: 502, headers: corsHeaders }
       );
     }
 
     if (!pageResponse.ok) {
       return new Response(
         JSON.stringify({ error: `URL returned status ${pageResponse.status}` }),
-        { status: 502, headers: { 'Content-Type': 'application/json' } }
+        { status: 502, headers: corsHeaders }
       );
     }
 
@@ -71,7 +81,7 @@ export async function onRequestGet(context) {
     if (contentToAnalyze.length < 50) {
       return new Response(
         JSON.stringify({ error: 'Could not extract meaningful content from the URL' }),
-        { status: 400, headers: { 'Content-Type': 'application/json' } }
+        { status: 400, headers: corsHeaders }
       );
     }
 
@@ -104,11 +114,13 @@ export async function onRequestGet(context) {
 
     }
 
+    const nvidiaApiKey = context.env?.NVIDIA_API_KEY || (typeof process !== 'undefined' ? process.env?.NVIDIA_API_KEY : '') || '';
+
     // Call NVIDIA NIM
     const nimResponse = await fetch('https://integrate.api.nvidia.com/v1/chat/completions', {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${process.env.NVIDIA_API_KEY || ''}`,
+        'Authorization': `Bearer ${nvidiaApiKey}`,
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
@@ -129,7 +141,7 @@ export async function onRequestGet(context) {
       console.error('NIM API error:', errText);
       return new Response(
         JSON.stringify({ error: `NIM API error: ${nimResponse.status}` }),
-        { status: 502, headers: { 'Content-Type': 'application/json' } }
+        { status: 502, headers: corsHeaders }
       );
     }
 
@@ -157,14 +169,14 @@ export async function onRequestGet(context) {
 
     return new Response(
       JSON.stringify(structuredResult),
-      { status: 200, headers: { 'Content-Type': 'application/json' } }
+      { status: 200, headers: corsHeaders }
     );
 
   } catch (error) {
     console.error('❌ Scrape function error:', error);
     return new Response(
       JSON.stringify({ error: error.message }),
-      { status: 500, headers: { 'Content-Type': 'application/json' } }
+      { status: 500, headers: corsHeaders }
     );
   }
 }

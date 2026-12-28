@@ -7,7 +7,8 @@
  * Requires: NVIDIA_API_KEY GitHub Secret
  */
 
-import { createWriteStream } from 'fs';
+import { createWriteStream, mkdirSync, writeFileSync } from 'fs';
+import { dirname } from 'path';
 import { execSync } from 'child_process';
 import { writeFile } from 'fs/promises';
 
@@ -53,11 +54,11 @@ async function callNIM(prompt, systemMessage = '') {
 }
 
 // ===== HELPER: Save JSON to file =====
-function saveJSONFile(path, data) {
-  const dir = require('path').dirname(path);
-  require('fs').mkdirSync(dir, { recursive: true });
-  require('fs').writeFileSync(path, JSON.stringify(data, null, 2));
-  console.log(`✅ Saved: ${path}`);
+function saveJSONFile(filePath, data) {
+  const dir = dirname(filePath);
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(filePath, JSON.stringify(data, null, 2));
+  console.log(`✅ Saved: ${filePath}`);
 }
 
 // ===== 1. RENDER Health Audit & Keep-Alive =====

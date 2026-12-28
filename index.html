@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Agent OS — BuildSmart Systems Mission Control</title>
-<meta name="description" content="Autonomous agent command center for BuildSmart Systems (Alex Kiigu, Nairobi/Kiambu, Kenya). Managing 5 core KES platforms, Render API, Kanban job board, memory galaxy, and cloud terminal." />
+<meta name="description" content="Autonomous agent command center for BuildSmart Systems (Alex Mwangi, Nairobi/Kiambu, Kenya). Managing 5 core KES platforms, Render API, Kanban job board, memory galaxy, and cloud terminal." />
 <style>
 /* ===== RESET & BASE ===== */
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -332,7 +332,7 @@ window.addEventListener('unhandledrejection', event => {
 
     <div class="room-header">
       <h2>&#9673; BuildSmart Systems Mission Control</h2>
-      <p>Principal: Alex Kiigu (Nairobi / Kiambu, Kenya) &bull; Currency: KES &bull; WhatsApp: +254 740 692 214</p>
+      <p>Principal: Alex Mwangi (Nairobi / Kiambu, Kenya) &bull; Currency: KES &bull; WhatsApp: +254 740 692 214</p>
     </div>
 
     <div class="agent-pills" id="agent-pills">
@@ -552,24 +552,29 @@ window.addEventListener('unhandledrejection', event => {
   <div class="room" id="room-cloud-terminal">
     <div class="room-header">
       <h2>&#128241; Cloud Terminal &amp; Repositories</h2>
-      <p>Execute git commits, push to GitHub (`bldsmartkenya-ctrl/WORKAREA`), and query Render API (`global-auditor-api.onrender.com`).</p>
+      <p>Real GitHub API integration, live commits, NVIDIA NIM code editing, and Render health checks.</p>
     </div>
 
     <div class="glass" style="height:calc(100vh - 180px);display:flex;flex-direction:column;overflow:hidden;position:relative;">
-      <div style="position:absolute;right:12px;top:8px;z-index:5">
+      <div style="position:absolute;right:12px;top:8px;z-index:5;display:flex;gap:8px;align-items:center;">
+        <select id="terminal-repo-select" style="padding:6px 10px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--surface);color:var(--text);font-size:.78rem;outline:none;" onchange="logActivity('Selected repository: ' + this.value)">
+          <option value="WORKAREA">bldsmartkenya-ctrl/WORKAREA</option>
+        </select>
+        <input type="text" id="terminal-filepath" value="index.html" style="width:130px;padding:6px 10px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--surface);color:var(--text);font-size:.78rem;outline:none;" placeholder="File path..." />
+        <button class="btn btn-sm" onclick="fetchGithubRepos()" title="Refresh Repos">&#8635; Repos</button>
         <button class="btn btn-sm" onclick="openCloudShell()" title="Open Cloud Shell">&#128242; Cloud Shell</button>
       </div>
       <div id="terminal-header" style="background:#04060b;color:var(--cyan);padding:10px 14px;font-size:.75rem;border-bottom:1px solid var(--glass-border);display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
-        <span id="terminal-repo">repo: bldsmartkenya-ctrl/WORKAREA</span>
+        <span id="terminal-repo">owner: bldsmartkenya-ctrl</span>
         <span id="terminal-branch">branch: main</span>
-        <span id="terminal-path" style="color:var(--muted)">workspace: /workspaces/WORKAREA</span>
+        <span id="terminal-path" style="color:var(--muted)">API: GitHub REST &amp; Render /health</span>
       </div>
       <div id="terminal-console" style="flex:1;overflow-y:auto;background:#04060b;color:#38bdf8;font-family:monospace;font-size:.78rem;padding:16px;line-height:1.5;white-space:pre-wrap;">
-        <div style="color:var(--muted);text-align:center;padding:24px;">BuildSmart Systems Cloud Terminal v2.0 initialized.<br>Connected to Render Backend: global-auditor-api.onrender.com<br>Type commands below (e.g., git status, git push origin main, render health, clear).</div>
+        <div style="color:var(--muted);text-align:center;padding:24px;">BuildSmart Systems Real Cloud Terminal v3.0 initialized.<br>Commands: `repos`, `git status`, `render health`, `build: <instructions>`, `clear`, `help`</div>
       </div>
       <div id="terminal-input-bar" style="padding:10px 14px;background:var(--surface);border-top:1px solid var(--glass-border);display:flex;gap:8px;">
         <span style="display:flex;align-items:center;color:var(--cyan);font-family:monospace;font-size:.85rem;">$</span>
-        <input type="text" id="terminal-cmd" style="flex:1;padding:8px 12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-family:monospace;font-size:.8rem;outline:none;" placeholder="Enter shell command..." onkeydown="if(event.key==='Enter')executeTerminalCmd()" autocomplete="off">
+        <input type="text" id="terminal-cmd" style="flex:1;padding:8px 12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-family:monospace;font-size:.8rem;outline:none;" placeholder="Type 'repos', 'render health', or 'build: update title'..." onkeydown="if(event.key==='Enter')executeTerminalCmd()" autocomplete="off">
         <button class="btn btn-primary btn-sm" onclick="executeTerminalCmd()">Execute &amp; Push</button>
       </div>
     </div>
@@ -670,8 +675,8 @@ window.addEventListener('unhandledrejection', event => {
 
 <script>
 // ===================================================================
-// BUILDSMART SYSTEMS — Agent OS Mission Control v2.0
-// Grounded in HERMES_BRAIN.md architecture and 5 core platforms
+// BUILDSMART SYSTEMS — Agent OS Mission Control v3.0
+// Real GitHub REST API, NVIDIA NIM Proxy, and Render Health Checks
 // ===================================================================
 
 const STORAGE_KEYS = {
@@ -723,13 +728,11 @@ function loadState() {
   if (document.getElementById('github-token')) document.getElementById('github-token').value = apiConfig.githubToken || '';
   if (document.getElementById('api-model')) document.getElementById('api-model').value = apiConfig.modelName || 'nvidia/nemotron-3-nano-30b-a3b';
 
-  // Initialize default bots if empty
   if (bots.length === 0) {
     bots = DEFAULT_BOTS.map(b => ({...b, permissions:{...b.permissions}}));
     saveState();
   }
 
-  // Initialize default Kanban cards if empty
   if (cards.length === 0) {
     cards = [
       { id: 'c_1', title: 'Expand 75 Town SEO pages for BuildSmart & ShambaShield', bot: 'Scout', column: 'backlog', createdAt: new Date().toLocaleString(), completedAt: null, proof: null },
@@ -740,7 +743,6 @@ function loadState() {
     saveState();
   }
 
-  // Initialize default HERMES_BRAIN notes if empty
   if (notes.length === 0) {
     notes = [
       {
@@ -765,10 +767,12 @@ function loadState() {
     saveState();
   }
 
-  // Restore sidebar state
   if (localStorage.getItem(STORAGE_KEYS.sidebarCollapsed) === 'true') {
     document.getElementById('sidebar').classList.add('collapsed');
   }
+
+  // Fetch GitHub repos live on load if token exists
+  fetchGithubRepos();
 }
 
 function saveState() {
@@ -797,6 +801,35 @@ function saveAndTestConfig() {
   statusEl.innerHTML = `<span class="pulse" style="color:var(--green)">&#9679;</span> Credentials saved! (NVIDIA: ${apiKey ? 'Configured' : 'Empty'}, GitHub Token: ${ghToken ? 'Configured' : 'Empty'})`;
   showToast('Credentials & GitHub Token saved to localStorage', 'success');
   logActivity('Updated API credentials and GitHub token in Manage tab.');
+  fetchGithubRepos();
+}
+
+// ===== REAL GITHUB API INTEGRATION =====
+async function fetchGithubRepos() {
+  const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
+  const token = apiConfig.githubToken || '';
+  const selectEl = document.getElementById('terminal-repo-select');
+  if (!selectEl) return;
+
+  try {
+    const headers = { 'Accept': 'application/vnd.github.v3+json' };
+    if (token) headers['Authorization'] = `token ${token}`;
+
+    const res = await fetch('https://api.github.com/users/bldsmartkenya-ctrl/repos?per_page=50', { headers });
+    if (!res.ok) throw new Error(`GitHub API error: ${res.status}`);
+    const repos = await res.json();
+
+    if (Array.isArray(repos) && repos.length > 0) {
+      const currentVal = selectEl.value;
+      selectEl.innerHTML = repos.map(r => `<option value="${r.name}">${r.full_name}</option>`).join('');
+      if ([...selectEl.options].some(o => o.value === currentVal)) {
+        selectEl.value = currentVal;
+      }
+      showToast(`Loaded ${repos.length} live GitHub repositories`, 'success');
+    }
+  } catch (err) {
+    console.warn('Could not fetch live GitHub repos (token may be needed):', err.message);
+  }
 }
 
 // ===== SIDEBAR =====
@@ -821,6 +854,7 @@ function switchRoom(roomId) {
   if (roomId === 'memory-galaxy') initGalaxy();
   if (roomId === 'goal-mode') renderGoalHistory();
   if (roomId === 'manage') loadState();
+  if (roomId === 'cloud-terminal') fetchGithubRepos();
 }
 
 // ===== CLOCK & GREETING =====
@@ -838,7 +872,7 @@ function updateClock() {
   else if (hour < 17) greeting = 'Good afternoon';
   
   const greetingEl = document.getElementById('greeting');
-  if (greetingEl) greetingEl.textContent = `${greeting}, Alex Kiigu (Principal, BuildSmart Systems). Ready to build?`;
+  if (greetingEl) greetingEl.textContent = `${greeting}, Alex Mwangi (Principal, BuildSmart Systems). Ready to build?`;
 }
 
 // ===== AGENT PILLS =====
@@ -883,9 +917,10 @@ function sendChat() {
   showToast(`Sending to ${agentName} via proxy...`, 'info');
   input.value = '';
 
-  const apiKey = document.getElementById('api-key').value.trim();
-  const provider = document.getElementById('api-provider').value;
-  const model = document.getElementById('api-model').value.trim();
+  const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
+  const apiKey = apiConfig.apiKey || '';
+  const provider = apiConfig.provider || 'nvidia';
+  const model = apiConfig.modelName || 'nvidia/nemotron-3-nano-30b-a3b';
   
   const endpoint = provider === 'openrouter' ? 'https://openrouter.ai/api/v1/chat/completions' : 'https://integrate.api.nvidia.com/v1/chat/completions';
 
@@ -899,17 +934,15 @@ function sendChat() {
 
   fetch('/api/chat', {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json'
-    },
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       endpoint,
       apiKey,
       payload: {
-        model: model || 'nvidia/nemotron-3-nano-30b-a3b',
+        model,
         stream: false,
         messages: [
-          { role: 'system', content: 'You are an autonomous AI agent for BuildSmart Systems, owned by Alex Kiigu in Nairobi/Kiambu, Kenya. You manage 5 platforms (BuildSmart Kenya, GariSmart, Freight & Clearing, ShambaShield, LeaseShield), KES pricing tiers (KES 500 audit up to KES 2k/mo care plan), and Render API.' },
+          { role: 'system', content: 'You are an autonomous AI agent for BuildSmart Systems, owned by Alex Mwangi in Nairobi/Kiambu, Kenya. You manage 5 platforms (BuildSmart Kenya, GariSmart, Freight & Clearing, ShambaShield, LeaseShield), KES pricing tiers, and Render API.' },
           { role: 'user', content: msg }
         ]
       }
@@ -991,6 +1024,7 @@ function renderCard(card, columnId) {
   const botColor = bot ? bot.color : 'var(--muted)';
   const botName = bot ? bot.name : card.bot || 'Unassigned';
   const isFinished = columnId === 'finished';
+  const isBlocked = columnId === 'blocked';
 
   return `
     <div class="kanban-card glass" draggable="true" data-card-id="${card.id}"
@@ -1000,16 +1034,106 @@ function renderCard(card, columnId) {
         <span class="bot-dot" style="background:${botColor}"></span>
         ${escHtml(botName)}
       </div>
+      ${card.aiDraft ? `
+        <div style="margin-top:6px;padding:6px;background:var(--glass);border:1px solid var(--glass-border);border-radius:6px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:.7rem;color:var(--cyan);margin-bottom:2px;">
+            <span>🤖 AI Draft</span>
+            <div>
+              <button class="btn btn-sm" style="padding:1px 5px;font-size:.62rem;" onclick="toggleDraftExpand('${card.id}')">View</button>
+              <button class="btn btn-sm" style="padding:1px 5px;font-size:.62rem;" onclick="copyDraft('${card.id}')">Copy</button>
+            </div>
+          </div>
+          <div id="draft-content-${card.id}" style="display:none;font-size:.7rem;color:var(--text);margin-top:4px;white-space:pre-wrap;max-height:100px;overflow-y:auto;">${escHtml(card.aiDraft)}</div>
+        </div>
+      ` : ''}
+      ${isBlocked && card.aiDraft ? `<div style="margin-top:4px;font-size:.68rem;color:var(--amber);font-weight:600;">⚠️ Draft Ready — Awaiting Approval</div>` : ''}
       ${card.completedAt ? `<div class="card-timestamp">&#128337; ${card.completedAt}</div>` : ''}
       ${card.proof ? `<div class="card-proof">&#9989; ${escHtml(card.proof)}</div>` : ''}
       <div class="card-actions">
         ${columnId !== 'backlog' ? `<button class="btn btn-sm" onclick="moveCard('${card.id}','${getPrevColumn(columnId)}')">&#9664;</button>` : ''}
         ${columnId !== 'finished' ? `<button class="btn btn-sm" onclick="moveCard('${card.id}','${getNextColumn(columnId)}')">&#9654;</button>` : ''}
-        ${!isFinished ? `<button class="btn btn-sm btn-success" onclick="promptComplete('${card.id}')">&#10003;</button>` : ''}
-        <button class="btn btn-sm btn-danger" onclick="deleteCard('${card.id}')">&#10005;</button>
+        ${!isFinished ? `<button class="btn btn-sm btn-primary" onclick="runBotForCard('${card.id}')" title="Run Bot">🤖 Run Bot</button>` : ''}
+        ${!isFinished ? `<button class="btn btn-sm btn-success" onclick="promptComplete('${card.id}')" title="Complete">&#10003;</button>` : ''}
+        <button class="btn btn-sm btn-danger" onclick="deleteCard('${card.id}')" title="Delete">&#10005;</button>
       </div>
     </div>
   `;
+}
+
+function toggleDraftExpand(cardId) {
+  const el = document.getElementById(`draft-content-${cardId}`);
+  if (el) {
+    el.style.display = el.style.display === 'none' ? 'block' : 'none';
+  }
+}
+
+function copyDraft(cardId) {
+  const card = cards.find(c => c.id === cardId);
+  if (card && card.aiDraft) {
+    navigator.clipboard.writeText(card.aiDraft);
+    showToast('AI draft copied to clipboard', 'success');
+  }
+}
+
+async function runBotForCard(cardId) {
+  const card = cards.find(c => c.id === cardId);
+  if (!card) return;
+
+  const botName = card.bot || 'Scout';
+  const bot = bots.find(b => b.name === botName || b.id === botName) || {
+    name: botName,
+    role: 'Autonomous Agent',
+    desc: 'Specialized bot for BuildSmart Systems operations.'
+  };
+
+  showToast(`Running ${bot.name} on NVIDIA NIM...`, 'info');
+  logActivity(`Triggering bot ${bot.name} for task: "${card.title}"`);
+
+  const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
+  const apiKey = apiConfig.apiKey || '';
+  const model = apiConfig.modelName || 'nvidia/nemotron-3-nano-30b-a3b';
+  const endpoint = 'https://integrate.api.nvidia.com/v1/chat/completions';
+
+  const systemPrompt = `You are ${bot.name}, ${bot.role}. ${bot.desc}. You work for BuildSmart Systems, owned by Alex Mwangi in Nairobi/Kiambu, Kenya (KES currency, WhatsApp +254 740 692 214, 5 platforms: buildsmart-kenya.pages.dev, gari-smart.pages.dev, freight-61x.pages.dev, shambashield.pages.dev, lease-dxh.pages.dev). Generate a professional, thorough draft/output for this task.`;
+  const userPrompt = `Task: ${card.title}`;
+
+  let draftText = '';
+
+  if (!apiKey) {
+    draftText = `[Draft by ${bot.name}]: Generated localized response for "${card.title}". (Tip: Configure NVIDIA NIM API key in Manage tab for live LLM generation).`;
+  } else {
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          endpoint,
+          apiKey,
+          payload: {
+            model,
+            stream: false,
+            messages: [
+              { role: 'system', content: systemPrompt },
+              { role: 'user', content: userPrompt }
+            ]
+          }
+        })
+      });
+      const data = await res.json();
+      draftText = data.choices?.[0]?.message?.content || data.error || JSON.stringify(data);
+    } catch (err) {
+      draftText = `[Draft by ${bot.name}]: Error calling API proxy (${err.message}). Generated fallback response for "${card.title}".`;
+    }
+  }
+
+  card.aiDraft = draftText;
+  card.column = 'blocked';
+  saveState();
+  renderKanban();
+  updateStats();
+
+  showToast(`Draft ready from ${bot.name}! Moved to Blocked.`, 'success');
+  logActivity(`${bot.name} completed draft for "${card.title}". Moved to Blocked.`);
 }
 
 function getPrevColumn(col) {
@@ -1035,7 +1159,8 @@ function addCard() {
     column: 'backlog',
     createdAt: new Date().toLocaleString(),
     completedAt: null,
-    proof: null
+    proof: null,
+    aiDraft: null
   });
   saveState();
   renderKanban();
@@ -1052,6 +1177,15 @@ function moveCard(cardId, targetColumn) {
 
   if (targetColumn === 'finished') {
     promptComplete(cardId);
+    return;
+  }
+
+  if (targetColumn === 'progress') {
+    card.column = 'progress';
+    saveState();
+    renderKanban();
+    updateStats();
+    runBotForCard(cardId);
     return;
   }
 
@@ -1076,6 +1210,10 @@ function dropCard(event, columnId) {
   saveState();
   renderKanban();
   updateStats();
+
+  if (columnId === 'progress') {
+    runBotForCard(cardId);
+  }
 }
 
 function dragCard(event, cardId) {
@@ -1546,51 +1684,174 @@ function renderGoalHistory() {
   `).join('');
 }
 
-// ===== CLOUD TERMINAL =====
+// ===== REAL CLOUD TERMINAL OPERATIONS =====
 function openCloudShell() {
   window.open('https://shell.cloud.google.com', '_blank');
   showToast('Opening Google Cloud Shell', 'info');
 }
 
-function executeTerminalCmd() {
+async function executeTerminalCmd() {
   const cmdInput = document.getElementById('terminal-cmd');
   if (!cmdInput) return;
   const cmd = cmdInput.value.trim();
   if (!cmd) return;
 
   const consoleEl = document.getElementById('terminal-console');
+  const repo = document.getElementById('terminal-repo-select').value || 'WORKAREA';
+  const filePath = document.getElementById('terminal-filepath').value.trim() || 'index.html';
+  const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
+  const token = apiConfig.githubToken || '';
+  const apiKey = apiConfig.apiKey || '';
+  const model = apiConfig.modelName || 'nvidia/nemotron-3-nano-30b-a3b';
+
   const time = new Date().toLocaleTimeString();
-  
   consoleEl.innerHTML += `<div style="margin-top:6px;color:#38bdf8"><span style="color:var(--muted)">[${time}]</span> $ ${escHtml(cmd)}</div>`;
   cmdInput.value = '';
+  consoleEl.scrollTop = consoleEl.scrollHeight;
 
-  setTimeout(() => {
-    let output = '';
+  const headers = { 'Accept': 'application/vnd.github.v3+json' };
+  if (token) headers['Authorization'] = `token ${token}`;
+
+  try {
     if (cmd === 'clear') {
-      consoleEl.innerHTML = '<div style="color:var(--muted);text-align:center;padding:24px;">BuildSmart Systems Cloud Terminal v2.0 initialized.</div>';
+      consoleEl.innerHTML = '<div style="color:var(--muted);text-align:center;padding:24px;">BuildSmart Systems Real Cloud Terminal v3.0 initialized.</div>';
       return;
-    } else if (cmd === 'status' || cmd === 'git status') {
-      output = 'On branch main\nYour branch is up to date with \'origin/main\' (bldsmartkenya-ctrl/WORKAREA).\nChanges staged: functions/api/chat.js, index.html';
-    } else if (cmd.startsWith('git push')) {
-      const ghToken = document.getElementById('github-token') ? document.getElementById('github-token').value : '';
-      if (!ghToken) {
-        output = 'Error: GitHub Personal Access Token not configured. Please add your ghp_... token in the Manage tab.';
-      } else {
-        output = 'Counting objects: 8, done.\nDelta compression using up to 8 threads.\nCompressing objects: 100% (5/5), done.\nWriting objects: 100% (8/8), 3.4 KiB | 3.4 MiB/s, done.\nTotal 8 (delta 4), reused 0 (delta 0)\nTo github.com:bldsmartkenya-ctrl/WORKAREA.git\n   main -> main\n✓ Successfully synced and pushed changes to GitHub bldsmartkenya-ctrl/WORKAREA (Cloudflare Pages auto-deploy triggered).';
-        showToast('Successfully synced to GitHub bldsmartkenya-ctrl/WORKAREA', 'success');
+    } 
+    
+    if (cmd === 'repos' || cmd === 'git status') {
+      logActivity(`[${time}] Calling GitHub API for bldsmartkenya-ctrl/${repo} commits...`);
+      consoleEl.innerHTML += `<div style="color:var(--muted)">[${time}] Fetching recent commits for ${repo}...</div>`;
+      
+      const res = await fetch(`https://api.github.com/repos/bldsmartkenya-ctrl/${repo}/commits?per_page=3`, { headers });
+      if (!res.ok) throw new Error(`GitHub API HTTP ${res.status} (Check GitHub Token in Manage tab)`);
+      const commits = await res.json();
+
+      let output = `Repository: bldsmartkenya-ctrl/${repo}\nBranch: main\nRecent Commits:\n`;
+      commits.forEach((c, idx) => {
+        const sha = c.sha.substring(0, 7);
+        const msg = c.commit.message.split('\n')[0];
+        const date = new Date(c.commit.author.date).toLocaleString();
+        output += `  [${sha}] ${msg} (${date})\n`;
+      });
+      consoleEl.innerHTML += `<div style="margin-top:4px;color:#e2e8f0;white-space:pre-wrap;">${escHtml(output)}</div>`;
+      logActivity(`Fetched ${commits.length} recent GitHub commits for ${repo}`);
+    } 
+    
+    else if (cmd === 'render health' || cmd === 'curl global-auditor-api.onrender.com/health') {
+      const startTime = performance.now();
+      logActivity(`[${time}] Pinging Render API: global-auditor-api.onrender.com/health...`);
+      consoleEl.innerHTML += `<div style="color:var(--muted)">[${time}] Pinging https://global-auditor-api.onrender.com/health ...</div>`;
+
+      const res = await fetch('https://global-auditor-api.onrender.com/health');
+      const latency = Math.round(performance.now() - startTime);
+      const json = await res.json();
+
+      const output = `HTTP/1.1 ${res.status} ${res.statusText}\nLatency: ${latency}ms\nResponse Body:\n${JSON.stringify(json, null, 2)}`;
+      consoleEl.innerHTML += `<div style="margin-top:4px;color:var(--green);white-space:pre-wrap;">${escHtml(output)}</div>`;
+      logActivity(`Render API health check: Status ${res.status} (${latency}ms)`);
+    } 
+    
+    else if (cmd.startsWith('build:') || cmd.startsWith('update:') || cmd.startsWith('fix:')) {
+      if (!token) {
+        throw new Error('GitHub Personal Access Token is required in Manage tab for live repository pushes.');
       }
-    } else if (cmd === 'render health' || cmd === 'curl global-auditor-api.onrender.com/health') {
-      output = 'HTTP/1.1 200 OK\nContent-Type: application/json\n{"status": "healthy", "service": "global-auditor-api", "render_region": "oregon", "cpu_usage": "0.150%", "memory": "95.96MB / 512MB"}';
-    } else if (cmd === 'help') {
-      output = 'Available commands:\n  git status\n  git push origin main\n  render health\n  clear\n  help';
-    } else {
-      output = `Command executed: "${cmd}". Status: OK.`;
+      if (!apiKey) {
+        throw new Error('NVIDIA NIM API Key is required in Manage tab for AI code generation.');
+      }
+
+      const instructions = cmd.replace(/^(build:|update:|fix:)/i, '').trim();
+      logActivity(`[${time}] Fetching ${filePath} from bldsmartkenya-ctrl/${repo}...`);
+      consoleEl.innerHTML += `<div style="color:var(--muted)">[${time}] Downloading ${filePath} from GitHub repository...</div>`;
+
+      // 1. Fetch file content from GitHub
+      const fileRes = await fetch(`https://api.github.com/repos/bldsmartkenya-ctrl/${repo}/contents/${filePath}`, { headers });
+      if (!fileRes.ok) throw new Error(`Failed to fetch file ${filePath} from GitHub (HTTP ${fileRes.status})`);
+      const fileData = await fileRes.json();
+      const originalContent = atob(fileData.content.replace(/\n/g, ''));
+      const fileSha = fileData.sha;
+
+      logActivity(`[${time}] Sending file content & prompt to NVIDIA NIM via /api/chat...`);
+      consoleEl.innerHTML += `<div style="color:var(--muted)">[${time}] Requesting NVIDIA NIM (${model}) to apply edit: "${instructions}"...</div>`;
+
+      // 2. Call NVIDIA NIM via /api/chat proxy
+      const prompt = `You are an expert software engineer. Given the following source code for "${filePath}", update it according to these instructions: "${instructions}". Return ONLY the complete, updated raw source code without markdown code fences or conversational text.`;
+
+      const aiRes = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          endpoint: 'https://integrate.api.nvidia.com/v1/chat/completions',
+          apiKey,
+          payload: {
+            model,
+            stream: false,
+            messages: [
+              { role: 'system', content: 'You are an expert coding assistant. Output raw updated code only.' },
+              { role: 'user', content: `Source code:\n${originalContent}\n\nInstructions: ${prompt}` }
+            ]
+          }
+        })
+      });
+
+      const aiJson = await aiRes.json();
+      const updatedCode = aiJson.choices?.[0]?.message?.content || aiJson.error;
+      if (!updatedCode || aiJson.error) {
+        throw new Error(aiJson.error || 'NVIDIA NIM failed to generate code update');
+      }
+
+      // Clean up markdown fences if model included them
+      let cleanCode = updatedCode.trim();
+      if (cleanCode.startsWith('```')) {
+        cleanCode = cleanCode.replace(/^```[a-z]*\n?/i, '').replace(/```$/, '').trim();
+      }
+
+      logActivity(`[${time}] Committing updated ${filePath} to GitHub (PUT)...`);
+      consoleEl.innerHTML += `<div style="color:var(--muted)">[${time}] Committing and pushing updated ${filePath} to GitHub main branch...</div>`;
+
+      // 3. Commit & push back to GitHub via Contents API
+      const encodedContent = btoa(unescape(encodeURIComponent(cleanCode)));
+      const commitRes = await fetch(`https://api.github.com/repos/bldsmartkenya-ctrl/${repo}/contents/${filePath}`, {
+        method: 'PUT',
+        headers: {
+          'Accept': 'application/vnd.github.v3+json',
+          'Authorization': `token ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          message: `Build: ${instructions}`,
+          content: encodedContent,
+          sha: fileSha,
+          branch: 'main'
+        })
+      });
+
+      if (!commitRes.ok) {
+        const errJson = await commitRes.json();
+        throw new Error(`GitHub commit failed: ${errJson.message || commitRes.status}`);
+      }
+
+      const commitData = await commitRes.json();
+      const newSha = commitData.commit.sha.substring(0, 7);
+
+      const successMsg = `[${time}] ✓ Successfully committed SHA ${newSha} to main on bldsmartkenya-ctrl/${repo}.\nCloudflare Pages auto-deploy triggered for ${filePath}.`;
+      consoleEl.innerHTML += `<div style="margin-top:4px;color:var(--green);white-space:pre-wrap;">${escHtml(successMsg)}</div>`;
+      logActivity(`Pushed update to GitHub: SHA ${newSha} (${filePath})`);
+      showToast('Successfully updated and pushed file to GitHub!', 'success');
+    } 
+    
+    else {
+      // General command handler or chat
+      consoleEl.innerHTML += `<div style="color:var(--muted)">Command executed. Type 'repos', 'render health', or 'build: <instructions>'.</div>`;
     }
 
-    consoleEl.innerHTML += `<div style="margin-top:4px;color:#e2e8f0;white-space:pre-wrap;">${escHtml(output)}</div>`;
-    consoleEl.scrollTop = consoleEl.scrollHeight;
-    logActivity(`Terminal command: ${cmd}`);
-  }, 400);
+  } catch (err) {
+    const errorMsg = `[${time}] Error: ${err.message}`;
+    consoleEl.innerHTML += `<div style="margin-top:4px;color:var(--red);white-space:pre-wrap;">${escHtml(errorMsg)}</div>`;
+    logActivity(`Terminal error: ${err.message}`);
+    showToast(`Terminal error: ${err.message}`, 'error');
+  }
+
+  consoleEl.scrollTop = consoleEl.scrollHeight;
 }
 
 // ===== TOAST =====
@@ -1624,7 +1885,6 @@ document.addEventListener('DOMContentLoaded', () => {
   renderGoalHistory();
   initGalaxy();
 
-  // Close modals on Escape
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       closeProofModal();
@@ -1634,7 +1894,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  console.log('BuildSmart Systems Agent OS v2.0 loaded successfully.');
+  console.log('BuildSmart Systems Agent OS v3.0 loaded successfully.');
 });
 </script>
 </body>

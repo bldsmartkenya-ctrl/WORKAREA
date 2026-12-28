@@ -2,7 +2,7 @@
 Auto-saved after every completed task. Single source of truth for project status, pending tasks, and system architecture.
 
 ## Project Identity
-- Owner: Alex Kiigu (alexkiigu@gmail.com, GitHub: bldsmartkenya-ctrl), Nairobi/Kiambu, Kenya, EAT
+- Owner: Alex Mwangi (alexmwangi@gmail.com, GitHub: bldsmartkenya-ctrl), Nairobi/Kiambu, Kenya, EAT
 - WhatsApp: 254740692214 | Portfolio: https://alex-portfolio-dhn.pages.dev
 - Workspace: /workspaces/workspace-hub (branch: main, origin/main)
 - Autonomous Hub clone: /workspaces/garismart-autonomous-hub (repo eb359d2)

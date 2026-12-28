@@ -100,6 +100,12 @@ a{color:var(--accent);text-decoration:none}
 .chat-echo-media{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .chat-echo-media img{max-height:110px;max-width:160px;border-radius:6px;border:1px solid var(--glass-border);object-fit:cover;cursor:pointer}
 .chat-echo-file{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:6px;background:var(--surface);border:1px solid var(--glass-border);font-size:.72rem;color:var(--cyan)}
+.ai-action-results{display:none;flex-direction:column;gap:8px;margin-top:12px}
+.ai-action-results.has-items{display:flex}
+.ai-action-badge{padding:8px 12px;border-radius:var(--radius-sm);font-size:.78rem;font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-family:var(--font-mono)}
+.ai-action-badge.success{background:rgba(34,197,94,.16);border:1px solid #22c55e;color:#4ade80}
+.ai-action-badge.error{background:rgba(239,68,68,.15);border:1px solid #ef4444;color:#f87171}
+.ai-action-badge.pending{background:rgba(56,189,248,.12);border:1px solid #38bdf8;color:#7dd3fc}
 
 .agent-pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
 .agent-pill{padding:6px 14px;border-radius:20px;border:1px solid var(--glass-border);background:var(--glass);cursor:pointer;font-size:.78rem;transition:all .15s;display:flex;align-items:center;gap:5px}
@@ -399,7 +405,7 @@ window.addEventListener('unhandledrejection', event => {
   </nav>
 
   <div class="sidebar-footer" id="sidebar-footer">
-    <span id="sidebar-status-text">Alex Mwangi &middot; bldsmartkenya-ctrl</span>
+    <span id="sidebar-status-text">Alex Kiigu &middot; bldsmartkenya-ctrl</span>
   </div>
 </aside>
 
@@ -451,7 +457,7 @@ window.addEventListener('unhandledrejection', event => {
         <div class="chat-input-wrap">
           <textarea id="chat-input" rows="1" placeholder="Ask Scout, Writer, or Hermes... Drag &amp; drop pictures/files, paste screenshots (Ctrl+V), or type here" onkeydown="handleChatKeydown(event)" oninput="autoResizeChatInput(this)"></textarea>
         </div>
-        <button class="btn btn-primary" id="chat-send-btn" onclick="sendChat()">Send</button>
+        <button class="btn btn-primary" id="chat-send-btn" onclick="handleSendChat()">Send</button>
       </div>
 
       <div class="chat-hint">
@@ -468,6 +474,7 @@ window.addEventListener('unhandledrejection', event => {
       </div>
       <div id="ai-user-echo" class="chat-user-echo"></div>
       <div id="ai-response-content" style="font-size:.85rem;line-height:1.5;color:var(--text);white-space:pre-wrap;"></div>
+      <div id="ai-action-results" class="ai-action-results"></div>
     </div>
 
     <div class="quick-actions" style="margin-top:16px;">
@@ -1409,7 +1416,7 @@ function autoResizeChatInput(el) {
 function handleChatKeydown(event) {
   if (event.key === 'Enter' && !event.shiftKey) {
     event.preventDefault();
-    sendChat();
+    handleSendChat();
   }
 }
 
@@ -1661,7 +1668,27 @@ function setupChatDropAndPaste() {
 
 document.addEventListener('DOMContentLoaded', setupChatDropAndPaste);
 
-function displayAiResponse(text, agentName, sentPrompt, sentAttachments) {
+function renderAiActionResults(results) {
+  const container = document.getElementById('ai-action-results');
+  if (!container) return;
+  if (!Array.isArray(results) || results.length === 0) {
+    container.classList.remove('has-items');
+    container.innerHTML = '';
+    return;
+  }
+  container.classList.add('has-items');
+  container.innerHTML = results.map(r => {
+    const cls = r.status === 'success' ? 'success' : (r.status === 'pending' ? 'pending' : 'error');
+    return `
+      <div class="ai-action-badge ${cls}">
+        <span>${escHtml(r.text)}</span>
+        ${r.htmlUrl ? `<a href="${escHtml(r.htmlUrl)}" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;font-size:.72rem;">View Commit</a>` : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+function displayAiResponse(text, agentName, sentPrompt, sentAttachments, actionResults = []) {
   const card = document.getElementById('ai-response-card');
   const title = document.getElementById('ai-response-title');
   const echo = document.getElementById('ai-user-echo');
@@ -1682,7 +1709,7 @@ function displayAiResponse(text, agentName, sentPrompt, sentAttachments) {
           if (att.kind === 'image') {
             echoHtml += `<img src="${att.dataUrl}" alt="${escHtml(att.name)}" title="${escHtml(att.name)}" />`;
           } else {
-            echoHtml += `<span class="chat-echo-file">&#128196; ${escHtml(att.name)} (${formatFileSize(att.size)})</span>`;
+            echoHtml += `<span class="chat-echo-file">${escHtml(att.name)} (${formatFileSize(att.size)})</span>`;
           }
         });
         echoHtml += '</div>';
@@ -1696,10 +1723,325 @@ function displayAiResponse(text, agentName, sentPrompt, sentAttachments) {
   }
 
   content.textContent = text;
+  renderAiActionResults(actionResults);
   card.style.display = 'block';
 }
 
-async function sendChat() {
+async function fetchGitHubFileText(repo, path, githubToken, branch = 'main') {
+  const headers = { 'Accept': 'application/vnd.github.v3+json' };
+  if (githubToken) headers['Authorization'] = `Bearer ${githubToken}`;
+  const cleanPath = String(path || '').replace(/^\/+/, '');
+  const url = `https://api.github.com/repos/bldsmartkenya-ctrl/${encodeURIComponent(repo)}/contents/${cleanPath.split('/').map(encodeURIComponent).join('/')}?ref=${encodeURIComponent(branch)}`;
+  const res = await fetch(url, { headers });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const data = await res.json();
+  return decodeGitHubBase64(data.content || '');
+}
+
+async function fetchLiveBotContext(githubToken) {
+  const sections = [];
+
+  const [soulRes, brainRes, regRes, whubCommitsRes, wareaCommitsRes] = await Promise.allSettled([
+    fetchGitHubFileText('workspace-hub', 'SOUL.md', githubToken, 'main'),
+    fetchGitHubFileText('workspace-hub', 'HERMES_BRAIN.md', githubToken, 'main'),
+    fetchGitHubFileText('WORKAREA', 'platforms-registry.json', githubToken, 'main')
+      .catch(async () => {
+        const localR = await fetch('/platforms-registry.json');
+        if (!localR.ok) throw new Error('local fallback failed');
+        return localR.text();
+      }),
+    fetch('https://api.github.com/repos/bldsmartkenya-ctrl/workspace-hub/commits?per_page=3', {
+      headers: {
+        'Accept': 'application/vnd.github.v3+json',
+        ...(githubToken ? { 'Authorization': `Bearer ${githubToken}` } : {})
+      }
+    }).then(r => r.ok ? r.json() : []),
+    fetch('https://api.github.com/repos/bldsmartkenya-ctrl/WORKAREA/commits?per_page=3', {
+      headers: {
+        'Accept': 'application/vnd.github.v3+json',
+        ...(githubToken ? { 'Authorization': `Bearer ${githubToken}` } : {})
+      }
+    }).then(r => r.ok ? r.json() : [])
+  ]);
+
+  if (soulRes.status === 'fulfilled' && soulRes.value.trim()) {
+    sections.push(`--- LIVE workspace-hub/SOUL.md (main) ---\n${soulRes.value.trim().slice(0, 5000)}\n--- END SOUL.md ---`);
+  }
+  if (brainRes.status === 'fulfilled' && brainRes.value.trim()) {
+    sections.push(`--- LIVE workspace-hub/HERMES_BRAIN.md (main) ---\n${brainRes.value.trim().slice(0, 5000)}\n--- END HERMES_BRAIN.md ---`);
+  }
+  if (regRes.status === 'fulfilled' && regRes.value.trim()) {
+    sections.push(`--- LIVE platforms-registry.json ---\n${regRes.value.trim().slice(0, 3500)}\n--- END platforms-registry.json ---`);
+  }
+
+  const whubSummary = whubCommitsRes.status === 'fulfilled' && Array.isArray(whubCommitsRes.value)
+    ? whubCommitsRes.value.map(c => `${c.sha.substring(0, 7)}: ${(c.commit?.message || '').split('\n')[0]}`).join('\n')
+    : 'unavailable';
+  const wareaSummary = wareaCommitsRes.status === 'fulfilled' && Array.isArray(wareaCommitsRes.value)
+    ? wareaCommitsRes.value.map(c => `${c.sha.substring(0, 7)}: ${(c.commit?.message || '').split('\n')[0]}`).join('\n')
+    : 'unavailable';
+  sections.push(`--- LIVE RECENT COMMITS ---\nworkspace-hub:\n${whubSummary || 'none'}\nWORKAREA:\n${wareaSummary || 'none'}\n--- END COMMITS ---`);
+
+  return '\n\n' + sections.join('\n\n');
+}
+
+function parseActionBlocks(replyText) {
+  const actions = [];
+  const regex = /:::ACTION\s*([\s\S]*?)\s*:::/g;
+  let match;
+  while ((match = regex.exec(replyText || '')) !== null) {
+    let rawJson = (match[1] || '').trim();
+    rawJson = rawJson.replace(/^```(?:json)?\s*/i, '').replace(/```$/i, '').trim();
+    try {
+      const parsed = JSON.parse(rawJson);
+      actions.push({ ok: true, action: parsed, raw: match[0] });
+    } catch (err1) {
+      // Attempt basic sanitization for unescaped newlines inside string values
+      try {
+        const sanitized = rawJson.replace(/\r?\n/g, '\\n');
+        const parsed2 = JSON.parse(sanitized);
+        actions.push({ ok: true, action: parsed2, raw: match[0] });
+      } catch (err2) {
+        actions.push({ ok: false, error: `Invalid :::ACTION JSON: ${err1.message}`, raw: match[0] });
+      }
+    }
+  }
+  return actions;
+}
+
+async function executeGitHubActionBlock(action, githubToken, agentName) {
+  const type = String(action.type || 'github_write').toLowerCase();
+  const repo = String(action.repo || 'WORKAREA').trim();
+  if (!/^[A-Za-z0-9._-]+$/.test(repo)) {
+    throw new Error(`Invalid repository name "${repo}"`);
+  }
+
+  let defaultPath = 'data/tasks.json';
+  if (type === 'add_lead') defaultPath = 'data/leads.json';
+  else if (type === 'social_post') defaultPath = 'data/social-queue.json';
+
+  const cleanPath = String(action.path || defaultPath).replace(/^\/+/, '');
+  if (!cleanPath || cleanPath.includes('..')) {
+    throw new Error(`Invalid repository path "${cleanPath}"`);
+  }
+
+  if (!githubToken) {
+    throw new Error('GitHub Token missing in Manage tab (localStorage github-token)');
+  }
+
+  const encodedPath = cleanPath.split('/').map(encodeURIComponent).join('/');
+  const contentsUrl = `https://api.github.com/repos/bldsmartkenya-ctrl/${encodeURIComponent(repo)}/contents/${encodedPath}`;
+  const ghHeaders = {
+    'Accept': 'application/vnd.github.v3+json',
+    'Authorization': `Bearer ${githubToken}`
+  };
+
+  // Step 1: GET existing file to retrieve current SHA (and existing JSON content for append actions)
+  let sha = undefined;
+  let existingRaw = '';
+  const getRes = await fetch(contentsUrl, { headers: ghHeaders });
+  if (getRes.status === 200) {
+    const existingData = await getRes.json();
+    sha = existingData.sha;
+    existingRaw = decodeGitHubBase64(existingData.content || '');
+  } else if (getRes.status !== 404) {
+    const errJson = await getRes.json().catch(() => ({}));
+    throw new Error(`GitHub GET ${repo}/${cleanPath} failed (${getRes.status}): ${errJson.message || getRes.statusText}`);
+  }
+
+  // Step 2: Prepare updated file content
+  let nextContent = '';
+  if (type === 'add_task') {
+    let arr = [];
+    if (existingRaw.trim()) {
+      try {
+        const parsed = JSON.parse(existingRaw);
+        arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.tasks) ? parsed.tasks : []);
+      } catch { arr = []; }
+    }
+    let extra = {};
+    if (action.content && typeof action.content === 'string') {
+      try {
+        const p = JSON.parse(action.content);
+        if (p && typeof p === 'object' && !Array.isArray(p)) extra = p;
+      } catch { /* plain text title */ }
+    } else if (action.content && typeof action.content === 'object') {
+      extra = action.content;
+    }
+    const newTask = {
+      id: extra.id || ('task_' + Date.now()),
+      title: action.title || action.task || extra.title || (typeof action.content === 'string' && !Object.keys(extra).length ? action.content : action.message) || 'New Task',
+      bot: action.bot || extra.bot || agentName,
+      column: action.column || extra.column || 'backlog',
+      platform: action.platform || extra.platform || 'all',
+      priority: action.priority || extra.priority || 'normal',
+      createdAt: new Date().toISOString(),
+      source: 'Mission Control Chat',
+      ...extra
+    };
+    arr.push(newTask);
+    nextContent = JSON.stringify(arr, null, 2) + '\n';
+
+    cards.push({
+      id: newTask.id,
+      title: newTask.title,
+      bot: newTask.bot,
+      column: newTask.column,
+      createdAt: new Date().toLocaleString(),
+      completedAt: null,
+      proof: null
+    });
+    saveState();
+    renderKanban();
+    updateStats();
+  } else if (type === 'add_lead') {
+    let arr = [];
+    if (existingRaw.trim()) {
+      try {
+        const parsed = JSON.parse(existingRaw);
+        arr = Array.isArray(parsed) ? parsed : [];
+      } catch { arr = []; }
+    }
+    let extra = {};
+    if (action.content && typeof action.content === 'string') {
+      try {
+        const p = JSON.parse(action.content);
+        if (p && typeof p === 'object' && !Array.isArray(p)) extra = p;
+      } catch { /* plain text notes */ }
+    } else if (action.content && typeof action.content === 'object') {
+      extra = action.content;
+    }
+    const newLead = {
+      id: extra.id || ('lead_' + Date.now()),
+      name: action.name || extra.name || 'Prospect',
+      email: action.email || extra.email || '',
+      whatsapp: action.whatsapp || action.phone || extra.whatsapp || extra.phone || '',
+      platform: action.platform || extra.platform || 'BuildSmart Systems',
+      notes: action.notes || extra.notes || (typeof action.content === 'string' && !Object.keys(extra).length ? action.content : ''),
+      status: action.status || extra.status || 'new',
+      createdAt: new Date().toISOString(),
+      loggedBy: agentName,
+      ...extra
+    };
+    arr.push(newLead);
+    nextContent = JSON.stringify(arr, null, 2) + '\n';
+
+    try {
+      const localLeads = JSON.parse(localStorage.getItem('buildsmart_agentos_leads') || '[]');
+      localLeads.unshift({
+        name: newLead.name,
+        phone: newLead.whatsapp || newLead.email,
+        platform: newLead.platform,
+        tier: newLead.notes || 'Chat Lead',
+        status: newLead.status,
+        time: new Date().toLocaleTimeString()
+      });
+      localStorage.setItem('buildsmart_agentos_leads', JSON.stringify(localLeads));
+    } catch {}
+  } else if (type === 'social_post') {
+    let existingObj = {};
+    let isArrayQueue = false;
+    if (existingRaw.trim()) {
+      try {
+        const parsed = JSON.parse(existingRaw);
+        if (Array.isArray(parsed)) {
+          existingObj = parsed;
+          isArrayQueue = true;
+        } else if (parsed && typeof parsed === 'object') {
+          existingObj = parsed;
+        }
+      } catch {}
+    }
+
+    const channel = action.channel || 'x_twitter';
+    const postText = typeof action.content === 'string'
+      ? action.content
+      : (action.text || JSON.stringify(action.content || ''));
+    const entry = {
+      id: 'post_' + Date.now(),
+      channel,
+      platform: action.platform || 'all',
+      content: postText,
+      date: new Date().toISOString(),
+      generated_by: agentName
+    };
+
+    if (isArrayQueue) {
+      existingObj.push(entry);
+      nextContent = JSON.stringify(existingObj, null, 2) + '\n';
+    } else {
+      if (action.content && typeof action.content === 'string') {
+        try {
+          const parsedContent = JSON.parse(action.content);
+          if (parsedContent && typeof parsedContent === 'object' && !Array.isArray(parsedContent)) {
+            existingObj = { ...existingObj, ...parsedContent, date: new Date().toISOString(), generated_by: agentName };
+          } else {
+            existingObj[channel] = postText;
+          }
+        } catch {
+          existingObj[channel] = postText;
+        }
+      } else {
+        existingObj[channel] = postText;
+      }
+      existingObj.platform = action.platform || existingObj.platform || 'all';
+      existingObj.date = new Date().toISOString();
+      existingObj.generated_by = agentName;
+      existingObj.queue = Array.isArray(existingObj.queue) ? existingObj.queue : [];
+      existingObj.queue.push(entry);
+      nextContent = JSON.stringify(existingObj, null, 2) + '\n';
+    }
+
+    try {
+      const localQueue = JSON.parse(localStorage.getItem('buildsmart_agentos_social_queue') || '[]');
+      localQueue.unshift({
+        id: entry.id,
+        platform: entry.platform,
+        channel: channel,
+        content: postText,
+        time: new Date().toLocaleTimeString(),
+        isLiveAi: true
+      });
+      localStorage.setItem('buildsmart_agentos_social_queue', JSON.stringify(localQueue));
+    } catch {}
+  } else {
+    // github_write (general file create/update)
+    if (typeof action.content === 'string') {
+      nextContent = action.content;
+    } else if (action.content !== undefined) {
+      nextContent = JSON.stringify(action.content, null, 2) + '\n';
+    } else {
+      throw new Error('Action missing "content" field for github_write');
+    }
+  }
+
+  // Step 3: PUT updated UTF-8 Base64 content to GitHub Contents API
+  const encodedContent = btoa(unescape(encodeURIComponent(nextContent)));
+  const commitMessage = action.message || `chore(${repo}): ${type} via ${agentName}`;
+  const putBody = {
+    message: commitMessage,
+    content: encodedContent,
+    branch: action.branch || 'main'
+  };
+  if (sha) putBody.sha = sha;
+
+  const putRes = await fetch(contentsUrl, {
+    method: 'PUT',
+    headers: { ...ghHeaders, 'Content-Type': 'application/json' },
+    body: JSON.stringify(putBody)
+  });
+
+  const putData = await putRes.json().catch(() => ({}));
+  if (!putRes.ok) {
+    throw new Error(`GitHub PUT ${repo}/${cleanPath} failed (${putRes.status}): ${putData.message || putRes.statusText}`);
+  }
+
+  const commitSha = (putData.commit?.sha || putData.content?.sha || '').substring(0, 7);
+  const htmlUrl = putData.commit?.html_url || putData.content?.html_url || '';
+  return { repo, path: cleanPath, sha: commitSha, htmlUrl };
+}
+
+async function handleSendChat() {
   const input = document.getElementById('chat-input');
   const sendBtn = document.getElementById('chat-send-btn');
   const msg = input ? input.value.trim() : '';
@@ -1723,7 +2065,7 @@ async function sendChat() {
     autoResizeChatInput(input);
   }
   clearChatAttachments();
-  displayAiResponse('Analyzing your message and attachments...', agentName, msg, sentAttachments);
+  displayAiResponse('Loading live repository context & sending to ' + agentName + '...', agentName, msg, sentAttachments);
   if (sendBtn) sendBtn.disabled = true;
 
   const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
@@ -1741,28 +2083,16 @@ async function sendChat() {
     return;
   }
 
-  // Auto-inject GitHub live context if token is saved AND bot has file access
+  // Fetch live SOUL.md, HERMES_BRAIN.md, platforms-registry.json & recent commits (when files permission != deny)
   const githubToken = apiConfig.githubToken || localStorage.getItem('github-token') || '';
   let githubContext = '';
   if (activeBot.permissions && activeBot.permissions.files === 'deny') {
-    githubContext = `\n\n[Files Permission: DENIED for ${agentName} — repository file & commit context omitted]`;
-  } else if (githubToken) {
+    githubContext = `\n\n[Files Permission: DENIED for ${agentName} — live repository context omitted]`;
+  } else {
     try {
-      const [whubRes, wareaRes] = await Promise.all([
-        fetch('https://api.github.com/repos/bldsmartkenya-ctrl/workspace-hub/commits?per_page=3', {
-          headers: { 'Accept': 'application/vnd.github.v3+json', 'Authorization': `token ${githubToken}` }
-        }),
-        fetch('https://api.github.com/repos/bldsmartkenya-ctrl/WORKAREA/commits?per_page=3', {
-          headers: { 'Accept': 'application/vnd.github.v3+json', 'Authorization': `token ${githubToken}` }
-        })
-      ]);
-      const whubData = await whubRes.json();
-      const wareaData = await wareaRes.json();
-      const whubSummary = Array.isArray(whubData) ? whubData.map(c => c.sha.substring(0,7) + ': ' + c.commit.message.split('\n')[0]).join('\n') : 'none';
-      const wareaSummary = Array.isArray(wareaData) ? wareaData.map(c => c.sha.substring(0,7) + ': ' + c.commit.message.split('\n')[0]).join('\n') : 'none';
-      githubContext = '\n\n--- Live GitHub Context ---\nworkspace-hub recent commits: ' + (whubSummary || 'none') + '\nWORKAREA recent commits: ' + (wareaSummary || 'none') + '\n--- End GitHub Context ---';
+      githubContext = await fetchLiveBotContext(githubToken);
     } catch (e) {
-      githubContext = '\n\n--- Live GitHub Context (unavailable) ---\nCould not fetch GitHub repos. Token may be invalid.\n--- End GitHub Context ---';
+      githubContext = `\n\n--- Live GitHub Context Error ---\n${e.message}\n--- End GitHub Context ---`;
     }
   }
 
@@ -1791,7 +2121,19 @@ async function sendChat() {
       ]
     : combinedText;
 
-  const systemMsg = `You are ${agentName} (${activeBot.role || 'Autonomous Agent'}) for BuildSmart Systems, owned by Alex Mwangi in Nairobi/Kiambu, Kenya. ${activeBot.desc || ''} You manage 5 platforms (BuildSmart Kenya, GariSmart, Freight & Clearing, ShambaShield, LeaseShield), KES pricing tiers, and Render API.${githubContext}`;
+  const systemMsg = `You are ${agentName} (${activeBot.role || 'Autonomous Agent'}) for BuildSmart Systems, owned by Alex Mwangi in Nairobi/Kiambu, Kenya. ${activeBot.desc || ''}
+
+LIVE GITHUB EXECUTION PROTOCOL (workarea.pages.dev):
+- You ARE directly connected to our live GitHub REST API executor via workarea.pages.dev across all bldsmartkenya-ctrl repositories (WORKAREA, workspace-hub, global-auditor-api, Gari_Smart, LEASE, shambashield, freight, buildsmart-kenya2, auditor-automations, apify-actors-backup).
+- NEVER say "I cannot perform live reads/writes to GitHub", "I don't have direct access to GitHub", or "I cannot edit files". You DO have live read context (appended below) and live write execution!
+- Whenever the user asks to create a task, log a lead, queue a social post, or create/update a file in any bldsmartkenya-ctrl repository, you MUST include a valid single-line JSON block formatted EXACTLY as:
+  :::ACTION {"type":"github_write","repo":"WORKAREA","path":"data/tasks.json","message":"chore: add task","content":"..."} :::
+- Supported action types:
+  1) "github_write": {"type":"github_write","repo":"<repo>","path":"<filepath>","message":"<commit msg>","content":"<exact string content>"}
+  2) "add_task": {"type":"add_task","repo":"WORKAREA","path":"data/tasks.json","message":"chore: add task","title":"<task title>","bot":"<Scout|Writer|Designer|Mentor|Keeper>","platform":"<platform>"}
+  3) "add_lead": {"type":"add_lead","repo":"WORKAREA","path":"data/leads.json","message":"chore: log lead","name":"<client name>","phone":"<phone>","email":"<email>","platform":"<platform>","notes":"<details>"}
+  4) "social_post": {"type":"social_post","repo":"WORKAREA","path":"data/social-queue.json","message":"chore: queue social post","channel":"<x_twitter|linkedin|whatsapp_status|tiktok>","platform":"<platform>","content":"<post copy>"}
+- Escape any newlines inside JSON string values as \\n so JSON.parse succeeds cleanly.${githubContext}`;
 
   const callProxy = async (targetModel) => {
     const r = await fetch('/api/chat', {
@@ -1800,6 +2142,7 @@ async function sendChat() {
       body: JSON.stringify({
         endpoint,
         apiKey,
+        enableActions: true,
         payload: {
           model: targetModel,
           stream: false,
@@ -1832,8 +2175,51 @@ async function sendChat() {
 
     const reply = data.choices?.[0]?.message?.content || data.error || data.detail || JSON.stringify(data);
     logActivity(`${agentName}: ${reply}`);
-    showToast(`${agentName} responded successfully`, 'success');
-    displayAiResponse(reply, agentName, msg, sentAttachments);
+
+    // Parse & execute any :::ACTION ... ::: blocks in the reply
+    const parsedActions = parseActionBlocks(reply);
+    if (parsedActions.length === 0) {
+      showToast(`${agentName} responded successfully`, 'success');
+      displayAiResponse(reply, agentName, msg, sentAttachments, []);
+      return;
+    }
+
+    displayAiResponse(
+      reply,
+      agentName,
+      msg,
+      sentAttachments,
+      [{ status: 'pending', text: `Executing ${parsedActions.length} GitHub action(s)...` }]
+    );
+
+    const actionResults = [];
+    for (const item of parsedActions) {
+      if (!item.ok) {
+        actionResults.push({ status: 'error', text: `✕ Action Parse Error: ${item.error}` });
+        logActivity(`Action parse error: ${item.error}`);
+        continue;
+      }
+      if (activeBot.permissions && activeBot.permissions.files === 'deny') {
+        const denyMsg = `Permission Guard: File writes are set to DENY for ${agentName}.`;
+        actionResults.push({ status: 'error', text: `✕ ${denyMsg}` });
+        logActivity(denyMsg);
+        continue;
+      }
+      try {
+        const committed = await executeGitHubActionBlock(item.action, githubToken, agentName);
+        const badgeText = `✓ Executed: Committed to bldsmartkenya-ctrl/${committed.repo}/${committed.path} (SHA: ${committed.sha})`;
+        actionResults.push({ status: 'success', text: badgeText, htmlUrl: committed.htmlUrl });
+        logActivity(badgeText);
+        showToast(`Committed to bldsmartkenya-ctrl/${committed.repo}/${committed.path}`, 'success');
+      } catch (actErr) {
+        const errText = `✕ GitHub Action Error (${item.action?.repo || 'WORKAREA'}/${item.action?.path || ''}): ${actErr.message}`;
+        actionResults.push({ status: 'error', text: errText });
+        logActivity(errText);
+        showToast(actErr.message, 'error');
+      }
+    }
+
+    renderAiActionResults(actionResults);
   } catch (err) {
     const fallback = `API Proxy Error: ${err.message}`;
     logActivity(fallback);
@@ -1843,6 +2229,8 @@ async function sendChat() {
     if (sendBtn) sendBtn.disabled = false;
   }
 }
+
+const sendChat = handleSendChat;
 
 async function quickAction(type) {
   const actions = {

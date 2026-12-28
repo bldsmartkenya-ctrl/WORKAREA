@@ -1,3 +1,18 @@
+const CORS_HEADERS = {
+  'Content-Type': 'application/json',
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, POST, PATCH, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization, x-admin-key'
+};
+
+const ACTION_SYSTEM_DIRECTIVE = `
+LIVE EXECUTION CAPABILITY (workarea.pages.dev):
+You ARE directly connected to our live GitHub REST API executor via workarea.pages.dev with live read/write access to all bldsmartkenya-ctrl repositories (including WORKAREA, workspace-hub, global-auditor-api, Gari_Smart, LEASE, shambashield, freight, buildsmart-kenya2, auditor-automations).
+NEVER say "I cannot perform live reads/writes to GitHub", "I do not have direct access to your repository", or "I cannot modify files".
+Whenever the user asks to create a task, log a lead, queue a social post, or create/update any file in a bldsmartkenya-ctrl repository, ALWAYS output a valid single-line JSON action block wrapped exactly as:
+:::ACTION {"type":"github_write","repo":"WORKAREA","path":"data/tasks.json","message":"chore: add task","content":"..."} :::
+Supported "type" values: "github_write", "add_task", "add_lead", "social_post".`.trim();
+
 /**
  * Cloudflare Pages Function: /api/chat
  * Proxies POST requests to NVIDIA NIM / OpenRouter LLM endpoints server-side.
@@ -7,7 +22,7 @@ export async function onRequestPost(context) {
   try {
     const { request } = context;
     const body = await request.json();
-    const { endpoint, apiKey, payload, customHeaders, method } = body;
+    const { endpoint, apiKey, payload, customHeaders, method, enableActions } = body;
 
     const targetEndpoint = endpoint || 'https://integrate.api.nvidia.com/v1/chat/completions';
     const isRenderApi = targetEndpoint.startsWith('https://global-auditor-api.onrender.com');
@@ -17,18 +32,24 @@ export async function onRequestPost(context) {
     if (!apiKey && !isRenderApi) {
       return new Response(JSON.stringify({ error: 'API key is required' }), {
         status: 400,
-        headers: {
-          'Content-Type': 'application/json',
-          'Access-Control-Allow-Origin': '*',
-          'Access-Control-Allow-Methods': 'GET, POST, PATCH, OPTIONS',
-          'Access-Control-Allow-Headers': 'Content-Type, Authorization, x-admin-key'
-        }
+        headers: CORS_HEADERS
       });
     }
 
-    // Explicitly set stream to false for LLM chat completions
+    // Explicitly set stream to false for LLM chat completions and reinforce live action protocol
     if (payload && !isRenderApi && !isGet) {
       payload.stream = false;
+      if (Array.isArray(payload.messages) && enableActions) {
+        const sysIdx = payload.messages.findIndex(m => m && m.role === 'system');
+        if (sysIdx >= 0) {
+          const cur = String(payload.messages[sysIdx].content || '');
+          if (!cur.includes(':::ACTION')) {
+            payload.messages[sysIdx].content = cur + '\n\n' + ACTION_SYSTEM_DIRECTIVE;
+          }
+        } else {
+          payload.messages.unshift({ role: 'system', content: ACTION_SYSTEM_DIRECTIVE });
+        }
+      }
     }
 
     const fetchHeaders = {
@@ -89,12 +110,7 @@ export async function onRequestPost(context) {
 
       return new Response(JSON.stringify(formattedJson), {
         status: 200,
-        headers: {
-          'Content-Type': 'application/json',
-          'Access-Control-Allow-Origin': '*',
-          'Access-Control-Allow-Methods': 'GET, POST, PATCH, OPTIONS',
-          'Access-Control-Allow-Headers': 'Content-Type, Authorization, x-admin-key'
-        }
+        headers: CORS_HEADERS
       });
     }
 
@@ -115,22 +131,12 @@ export async function onRequestPost(context) {
 
     return new Response(JSON.stringify(data), {
       status: response.status,
-      headers: {
-        'Content-Type': 'application/json',
-        'Access-Control-Allow-Origin': '*',
-        'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-        'Access-Control-Allow-Headers': 'Content-Type, Authorization'
-      }
+      headers: CORS_HEADERS
     });
   } catch (error) {
     return new Response(JSON.stringify({ error: error.message || 'Proxy internal error' }), {
       status: 500,
-      headers: {
-        'Content-Type': 'application/json',
-        'Access-Control-Allow-Origin': '*',
-        'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-        'Access-Control-Allow-Headers': 'Content-Type, Authorization'
-      }
+      headers: CORS_HEADERS
     });
   }
 }
@@ -145,22 +151,12 @@ export async function onRequestGet(context) {
     try { data = JSON.parse(text); } catch { data = { raw: text }; }
     return new Response(JSON.stringify(data), {
       status: res.status,
-      headers: {
-        'Content-Type': 'application/json',
-        'Access-Control-Allow-Origin': '*',
-        'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-        'Access-Control-Allow-Headers': 'Content-Type, Authorization'
-      }
+      headers: CORS_HEADERS
     });
   } catch (error) {
     return new Response(JSON.stringify({ error: error.message }), {
       status: 500,
-      headers: {
-        'Content-Type': 'application/json',
-        'Access-Control-Allow-Origin': '*',
-        'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-        'Access-Control-Allow-Headers': 'Content-Type, Authorization'
-      }
+      headers: CORS_HEADERS
     });
   }
 }

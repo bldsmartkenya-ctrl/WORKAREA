@@ -32,7 +32,7 @@ export async function githubGitHubWrite(token: string, owner: string, repo: stri
   const encodedContent = btoa(unescape(encodeURIComponent(content)));
 
   // Build PUT payload
-  const putPayload = {
+  const putPayload: { message: string; content: string; sha?: string } = {
     message,
     content: encodedContent
   };
@@ -73,7 +73,8 @@ export async function githubGitHubRead(token: string, owner: string, repo: strin
   if (!res.ok) return null;
   const data = await res.json();
   if (data.content) {
-    return decodeURIComponent(escape(atob(data.content)));
+    const cleaned = String(data.content).replace(/\s/g, '');
+    return decodeURIComponent(escape(atob(cleaned)));
   }
   return null;
 }

@@ -1,1 +1,20 @@
-[{"id":1,"name":"Acme Construction","phone":"+254700123456","email":"info@acme.co.ke","platform":"BuildSmart Kenya"," tier":"KES 10,000","status":"Qualified"},{"id":2,"name":"Gari Import Ltd","phone":"+254700765432","email":"contact@gari.co.ke","platform":"GariSmart","tier":"KES 15,000","status":"Contacted"}]
+[
+  {
+    "id": 1,
+    "name": "Acme Construction",
+    "phone": "+254700123456",
+    "email": "info@acme.co.ke",
+    "platform": "BuildSmart Kenya",
+    "tier": "KES 10,000",
+    "status": "Qualified"
+  },
+  {
+    "id": 2,
+    "name": "Gari Import Ltd",
+    "phone": "+254700765432",
+    "email": "contact@gari.co.ke",
+    "platform": "GariSmart",
+    "tier": "KES 15,000",
+    "status": "Contacted"
+  }
+]

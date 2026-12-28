@@ -1,1 +1,14 @@
-[{"id":1,"platform":"twitter","channel":"X","content":"New buildsmart-kenya pages live! #KenyaConstruction"},{"id":2,"platform":"linkedin","channel":"LinkedIn","content":"BuildSmart Systems just launched 5 new audit services for Kenyan businesses."}]}
+[
+  {
+    "id": 1,
+    "platform": "twitter",
+    "channel": "X",
+    "content": "New buildsmart-kenya pages live! #KenyaConstruction"
+  },
+  {
+    "id": 2,
+    "platform": "linkedin",
+    "channel": "LinkedIn",
+    "content": "BuildSmart Systems just launched 5 new audit services for Kenyan businesses."
+  }
+]

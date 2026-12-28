@@ -1,0 +1,6 @@
+{
+  "name": "Agent OS — Mission Control",
+  "description": "Autonomous agent command center with Kanban job board, bot team management, memory galaxy notes, cloud terminal, and NVIDIA NIM API configuration.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

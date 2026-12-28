@@ -5,19 +5,31 @@ on:
     - cron: '0 4 * * *'
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   daily-agent:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Render Health Check
-        run: curl -s -o /tmp/health.json https://global-auditor-api.onrender.com/health
-      - name: Daily Brief
-        run: echo "brief"
-      - name: Social Queue
-        run: echo "social"
-      - name: Keeper Audit
-        run: echo "tasks"
-      - name: Commit
-        run: git add data/ && git commit -m "daily update" && git push origin main
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Run Autonomous Daily Agent
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+        run: node scripts/daily-agent.mjs
+      - name: Commit Updated Data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if git diff --staged --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore: autonomous daily agent update"
+            git push origin main
+          fi

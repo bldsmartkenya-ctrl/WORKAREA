@@ -9,18 +9,38 @@
  * and have Scout extract actionable leads or benchmark data in seconds.
  */
 
+export async function onRequestPost(context) {
+  return handleScrape(context);
+}
+
 export async function onRequestGet(context) {
+  return handleScrape(context);
+}
+
+async function handleScrape(context) {
   const corsHeaders = {
     'Content-Type': 'application/json',
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type, Authorization'
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization, x-api-key'
   };
 
   try {
     const { searchParams } = new URL(context.request.url);
-    const url = searchParams.get('url');
-    const extractPrompt = searchParams.get('extractPrompt');
+    let url = searchParams.get('url');
+    let extractPrompt = searchParams.get('extractPrompt');
+    let bodyApiKey = '';
+
+    if (context.request.method === 'POST') {
+      try {
+        const body = await context.request.json();
+        url = body.url || url;
+        extractPrompt = body.extractPrompt || extractPrompt;
+        bodyApiKey = body.apiKey || '';
+      } catch (e) {
+        // ignore invalid JSON body
+      }
+    }
 
     if (!url) {
       return new Response(
@@ -114,7 +134,24 @@ export async function onRequestGet(context) {
 
     }
 
-    const nvidiaApiKey = context.env?.NVIDIA_API_KEY || (typeof process !== 'undefined' ? process.env?.NVIDIA_API_KEY : '') || '';
+    const nvidiaApiKey =
+      context.env?.NVIDIA_API_KEY ||
+      (typeof process !== 'undefined' ? process.env?.NVIDIA_API_KEY : '') ||
+      bodyApiKey ||
+      context.request.headers.get('x-api-key') ||
+      '';
+
+    if (!nvidiaApiKey) {
+      return new Response(
+        JSON.stringify({
+          _source: url,
+          _extracted_at: new Date().toISOString(),
+          raw_text_preview: contentToAnalyze.substring(0, 1200),
+          note: 'Returned raw extracted webpage text (add NVIDIA_API_KEY to analyze with AI).'
+        }),
+        { status: 200, headers: corsHeaders }
+      );
+    }
 
     // Call NVIDIA NIM
     const nimResponse = await fetch('https://integrate.api.nvidia.com/v1/chat/completions', {

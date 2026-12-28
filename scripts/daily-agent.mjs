@@ -100,7 +100,7 @@ async function renderHealthAudit() {
 async function generateDailyBrief() {
   console.log('\n=== 2. Generate Executive Daily Brief ===');
   
-  const prompt = `You are an executive assistant for BuildSmart Systems Principal Alex Kiigu. Generate a 07:00 AM EAT Daily Brief covering our 5 platforms (BuildSmart Kenya, GariSmart, Freight & Clearing, ShambaShield, LeaseShield) and KES growth priorities. Include KES 500 single audit pricing, KES 8k-15k trial bundle, KES 10k funnel activation, and KES 2,000/mo care plan status. Output as JSON with keys: title, summary, kes_priorities (array of strings).`;
+  const prompt = `You are an executive assistant for BuildSmart Systems Principal Alex Mwangi. Generate a 07:00 AM EAT Daily Brief covering our 5 platforms (BuildSmart Kenya, GariSmart, Freight & Clearing, ShambaShield, LeaseShield) and KES growth priorities. Include KES 500 single audit pricing, KES 8k-15k trial bundle, KES 10k funnel activation, and KES 2,000/mo care plan status. Output as JSON with keys: title, summary, kes_priorities (array of strings).`;
   
   try {
     const briefText = await callNIM(prompt, 'You are BuildSmart Systems executive brief generator. Output ONLY valid JSON.');
@@ -148,7 +148,7 @@ async function generateDailyBrief() {
 async function generateSocialQueue() {
   console.log('\n=== 3. Generate Kenyan Social Media Posts ===');
   
-  const prompt = `Generate ready-to-publish Kenyan social media posts for BuildSmart Systems (Alex Kiigu) covering all 5 platforms (BuildSmart Kenya, GariSmart, Freight & Clearing, ShambaShield, LeaseShield). Posts should be optimized for: X/Twitter (280 chars max), LinkedIn (300 words max), WhatsApp Status (short update). Output as JSON with keys: x_twitter, linkedin, whatsapp_status, platform, date. Use KES currency references where appropriate.`;
+  const prompt = `Generate ready-to-publish Kenyan social media posts for BuildSmart Systems (Alex Mwangi) covering all 5 platforms (BuildSmart Kenya, GariSmart, Freight & Clearing, ShambaShield, LeaseShield). Posts should be optimized for: X/Twitter (280 chars max), LinkedIn (300 words max), WhatsApp Status (short update). Output as JSON with keys: x_twitter, linkedin, whatsapp_status, platform, date. Use KES currency references where appropriate.`;
   
   try {
     const socialText = await callNIM(prompt, 'You are BuildSmart Systems social media manager. Output ONLY valid JSON with social media posts for Kenyan audiences.');

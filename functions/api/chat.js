@@ -7,25 +7,27 @@ export async function onRequestPost(context) {
   try {
     const { request } = context;
     const body = await request.json();
-    const { endpoint, apiKey, payload } = body;
+    const { endpoint, apiKey, payload, customHeaders, method } = body;
 
     const targetEndpoint = endpoint || 'https://integrate.api.nvidia.com/v1/chat/completions';
-    const isGet = (body.method === 'GET') || targetEndpoint.includes('/models') || targetEndpoint.includes('/health');
+    const isRenderApi = targetEndpoint.startsWith('https://global-auditor-api.onrender.com');
+    const httpMethod = (method || (targetEndpoint.includes('/models') || targetEndpoint.includes('/health') ? 'GET' : 'POST')).toUpperCase();
+    const isGet = httpMethod === 'GET' || httpMethod === 'HEAD';
 
-    if (!apiKey && !targetEndpoint.includes('/health')) {
+    if (!apiKey && !isRenderApi) {
       return new Response(JSON.stringify({ error: 'API key is required' }), {
         status: 400,
         headers: {
           'Content-Type': 'application/json',
           'Access-Control-Allow-Origin': '*',
-          'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-          'Access-Control-Allow-Headers': 'Content-Type, Authorization'
+          'Access-Control-Allow-Methods': 'GET, POST, PATCH, OPTIONS',
+          'Access-Control-Allow-Headers': 'Content-Type, Authorization, x-admin-key'
         }
       });
     }
 
-    // Explicitly set stream to false
-    if (payload) {
+    // Explicitly set stream to false for LLM chat completions
+    if (payload && !isRenderApi && !isGet) {
       payload.stream = false;
     }
 
@@ -35,9 +37,16 @@ export async function onRequestPost(context) {
     if (apiKey) {
       fetchHeaders['Authorization'] = `Bearer ${apiKey}`;
     }
+    if (customHeaders && typeof customHeaders === 'object') {
+      for (const [k, v] of Object.entries(customHeaders)) {
+        if (v !== undefined && v !== null && v !== '') {
+          fetchHeaders[k] = String(v);
+        }
+      }
+    }
 
     const fetchOptions = {
-      method: isGet ? 'GET' : 'POST',
+      method: httpMethod,
       headers: fetchHeaders
     };
     if (!isGet && payload) {
@@ -83,8 +92,8 @@ export async function onRequestPost(context) {
         headers: {
           'Content-Type': 'application/json',
           'Access-Control-Allow-Origin': '*',
-          'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-          'Access-Control-Allow-Headers': 'Content-Type, Authorization'
+          'Access-Control-Allow-Methods': 'GET, POST, PATCH, OPTIONS',
+          'Access-Control-Allow-Headers': 'Content-Type, Authorization, x-admin-key'
         }
       });
     }
@@ -161,8 +170,8 @@ export async function onRequestOptions() {
     status: 204,
     headers: {
       'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type, Authorization'
+      'Access-Control-Allow-Methods': 'GET, POST, PATCH, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type, Authorization, x-admin-key'
     }
   });
 }

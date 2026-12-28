@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Agent OS — BuildSmart Systems Mission Control</title>
-<meta name="description" content="Autonomous agent command center for BuildSmart Systems (Alex Kiigu, Nairobi/Kiambu, Kenya). Managing 5 core KES platforms, Render API, Kanban job board, memory galaxy, and cloud terminal." />
+<meta name="description" content="Autonomous agent command center for BuildSmart Systems (Alex Mwangi, Nairobi/Kiambu, Kenya). Managing 5 core KES platforms, Render API, Kanban job board, memory galaxy, and cloud terminal." />
 <style>
 /* ===== RESET & BASE ===== */
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -70,11 +70,30 @@ a{color:var(--accent);text-decoration:none}
 .clock-display{font-size:2.2rem;font-weight:800;letter-spacing:2px;font-variant-numeric:tabular-nums;background:linear-gradient(135deg,#e2e8f0,#94a3b8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
 .greeting-text{font-size:1.1rem;color:var(--muted)}
 
-.chat-bar{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.chat-composer{position:relative;border-radius:var(--radius);border:1px solid var(--glass-border);background:var(--glass);padding:10px;margin-bottom:16px;transition:border-color .2s,box-shadow .2s,background .2s}
+.chat-composer.drag-over{border-color:var(--cyan);background:rgba(6,182,212,.08);box-shadow:0 0 0 3px rgba(6,182,212,.22)}
+.chat-drop-overlay{display:none;position:absolute;inset:0;border-radius:var(--radius);background:rgba(7,9,15,.84);backdrop-filter:blur(6px);z-index:15;align-items:center;justify-content:center;gap:10px;border:2px dashed var(--cyan);color:var(--cyan);font-size:.92rem;font-weight:600;pointer-events:none}
+.chat-composer.drag-over .chat-drop-overlay{display:flex}
+.chat-attachments-bar{display:none;flex-wrap:wrap;gap:8px;padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--glass-border)}
+.chat-attachments-bar.has-items{display:flex}
+.attachment-chip{position:relative;display:flex;align-items:center;gap:8px;padding:6px 28px 6px 8px;border-radius:var(--radius-sm);background:var(--surface);border:1px solid var(--glass-border);max-width:220px;animation:fadeIn .18s}
+.attachment-thumb{width:40px;height:40px;border-radius:6px;object-fit:cover;flex-shrink:0;border:1px solid var(--glass-border);cursor:pointer}
+.attachment-file-badge{width:40px;height:40px;border-radius:6px;background:var(--accent-glow);border:1px solid var(--accent);color:#c7d2fe;display:flex;align-items:center;justify-content:center;font-size:.62rem;font-weight:700;text-transform:uppercase;flex-shrink:0}
+.attachment-meta{overflow:hidden;min-width:0}
+.attachment-name{font-size:.75rem;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.attachment-size{font-size:.65rem;color:var(--muted)}
+.attachment-remove{position:absolute;top:4px;right:4px;width:18px;height:18px;border-radius:50%;border:none;background:rgba(255,255,255,.08);color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.7rem;line-height:1}
+.attachment-remove:hover{background:var(--red);color:#fff}
+.chat-bar{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
 .chat-input-wrap{flex:1;min-width:200px;position:relative}
-.chat-input-wrap input{width:100%;padding:12px 16px;border-radius:var(--radius);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:.9rem;outline:none;transition:border .2s}
-.chat-input-wrap input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
-.chat-input-wrap input::placeholder{color:var(--muted)}
+.chat-input-wrap input,.chat-input-wrap textarea{width:100%;padding:10px 14px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:rgba(13,17,32,.6);color:var(--text);font-size:.9rem;outline:none;transition:border .2s;resize:none;min-height:42px;max-height:160px;line-height:1.4;display:block}
+.chat-input-wrap input:focus,.chat-input-wrap textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+.chat-input-wrap input::placeholder,.chat-input-wrap textarea::placeholder{color:var(--muted)}
+.chat-hint{font-size:.68rem;color:var(--muted);margin-top:6px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.chat-user-echo{margin-bottom:12px;padding:10px 12px;border-radius:var(--radius-sm);background:var(--glass);border:1px solid var(--glass-border);display:none}
+.chat-echo-media{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chat-echo-media img{max-height:110px;max-width:160px;border-radius:6px;border:1px solid var(--glass-border);object-fit:cover;cursor:pointer}
+.chat-echo-file{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:6px;background:var(--surface);border:1px solid var(--glass-border);font-size:.72rem;color:var(--cyan)}
 
 .agent-pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
 .agent-pill{padding:6px 14px;border-radius:20px;border:1px solid var(--glass-border);background:var(--glass);cursor:pointer;font-size:.78rem;transition:all .15s;display:flex;align-items:center;gap:5px}
@@ -370,7 +389,7 @@ window.addEventListener('unhandledrejection', event => {
 
     <div class="room-header">
       <h2>&#9673; BuildSmart Systems Mission Control</h2>
-      <p>Principal: Alex Kiigu (Nairobi / Kiambu, Kenya) &bull; Currency: KES &bull; WhatsApp: +254 740 692 214</p>
+      <p>Principal: Alex Mwangi (Nairobi / Kiambu, Kenya) &bull; Currency: KES &bull; WhatsApp: +254 740 692 214</p>
     </div>
 
     <div class="agent-pills" id="agent-pills">
@@ -391,19 +410,37 @@ window.addEventListener('unhandledrejection', event => {
       </div>
     </div>
 
-    <div class="chat-bar">
-      <div class="chat-input-wrap">
-        <input type="text" id="chat-input" placeholder="Ask Scout, Writer, or Hermes about platforms, KES pricing, or Render API..." onkeydown="if(event.key==='Enter')sendChat()">
+    <div class="chat-composer" id="chat-composer">
+      <div class="chat-drop-overlay" id="chat-drop-overlay">
+        <span>&#128206;</span>
+        <span>Drop pictures or files here to attach to chat</span>
       </div>
-      <button class="btn btn-primary" onclick="sendChat()">&#9654; Send</button>
+
+      <input type="file" id="chat-file-input" multiple accept="image/*,.txt,.md,.json,.csv,.js,.ts,.tsx,.jsx,.py,.html,.css,.xml,.yaml,.yml,.log,.sql,.sh,.env,.pdf,.doc,.docx" style="display:none" onchange="handleChatFileSelect(this.files); this.value='';">
+
+      <div class="chat-attachments-bar" id="chat-attachments-bar"></div>
+
+      <div class="chat-bar">
+        <button type="button" class="btn" id="chat-attach-btn" onclick="document.getElementById('chat-file-input').click()" title="Attach pictures or files">&#128206; Attach</button>
+        <div class="chat-input-wrap">
+          <textarea id="chat-input" rows="1" placeholder="Ask Scout, Writer, or Hermes... Drag &amp; drop pictures/files, paste screenshots (Ctrl+V), or type here" onkeydown="handleChatKeydown(event)" oninput="autoResizeChatInput(this)"></textarea>
+        </div>
+        <button class="btn btn-primary" id="chat-send-btn" onclick="sendChat()">&#9654; Send</button>
+      </div>
+
+      <div class="chat-hint">
+        <span>Drag &amp; drop images/files anywhere here &bull; Paste screenshots with Ctrl+V</span>
+        <span id="chat-attachment-count" style="color:var(--cyan)"></span>
+      </div>
     </div>
 
     <!-- AI Response Card -->
     <div id="ai-response-card" class="glass" style="margin-top:16px;padding:16px;border-radius:var(--radius-sm);display:none;background:var(--surface);border:1px solid var(--glass-border);">
-      <div style="font-size:.78rem;color:var(--cyan);margin-bottom:6px;font-weight:600;display:flex;align-items:center;justify-content:space-between;">
+      <div style="font-size:.78rem;color:var(--cyan);margin-bottom:8px;font-weight:600;display:flex;align-items:center;justify-content:space-between;">
         <span id="ai-response-title">AI Assistant Response</span>
         <button class="btn btn-sm" onclick="document.getElementById('ai-response-card').style.display='none'" style="padding:2px 6px;font-size:.65rem;">Dismiss</button>
       </div>
+      <div id="ai-user-echo" class="chat-user-echo"></div>
       <div id="ai-response-content" style="font-size:.85rem;line-height:1.5;color:var(--text);white-space:pre-wrap;"></div>
     </div>
 
@@ -604,7 +641,7 @@ window.addEventListener('unhandledrejection', event => {
       <!-- 5 Platform Action Cards -->
       <div class="quick-actions" id="platforms-registry" style="flex-wrap:wrap;gap:12px;">
         <!-- BuildSmart Kenya -->
-        <div class="btn glass" style="flex:1;min-width:120px;" onclick="openPlatformLink('buildsmart-kenya-ctrl/buildsmart-kenya', 'pages.dev')">
+        <div class="btn glass" style="flex:1;min-width:120px;" onclick="openPlatformLink('bldsmartkenya-ctrl/buildsmart-kenya2', 'pages.dev')">
           <span style="color:var(--text)">BuildSmart Kenya</span>
           <br><small>buildsmart-kenya.pages.dev</small>
         </div>
@@ -628,6 +665,15 @@ window.addEventListener('unhandledrejection', event => {
           <span style="color:var(--text)">LeaseShield</span>
           <br><small>lease-dxh.pages.dev</small>
         </div>
+      </div>
+
+      <!-- Live Render Benchmarks -->
+      <div class="glass" style="background:var(--surface);border:1px solid var(--glass-border);border-radius:var(--radius);padding:16px;margin-top:24px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap;">
+          <h3 style="color:var(--accent);margin:0;">Live Render Benchmarks (<span style="font-family:monospace;font-size:.8rem;">GET /benchmarks</span>)</h3>
+          <button class="btn btn-sm" onclick="loadRenderBenchmarks()">Refresh Benchmarks</button>
+        </div>
+        <div id="render-benchmarks-box" style="color:var(--muted);font-size:.78rem;line-height:1.5;max-height:240px;overflow:auto;">Click Refresh Benchmarks or open this tab to load live benchmark data.</div>
       </div>
     </div>
   </div>
@@ -663,17 +709,21 @@ window.addEventListener('unhandledrejection', event => {
       </div>
 
       <div style="margin-bottom:24px;">
-        <h3 style="margin-bottom:12px;color:var(--accent);">Lead &amp; Payment Log (GitHub Synced)</h3>
-        <div id="lead-log" style="background:var(--surface);padding:12px;border-radius:var(--radius);height:150px;overflow:auto;color:var(--text);font-size:0.78rem;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px;flex-wrap:wrap;">
+          <h3 style="color:var(--accent);margin:0;">Live Render &amp; Lead Log</h3>
+          <button class="btn btn-sm" onclick="renderLeadLog()">&#8635; Refresh Live Stats</button>
+        </div>
+        <div id="lead-log" style="background:var(--surface);padding:12px;border-radius:var(--radius);min-height:180px;max-height:360px;overflow:auto;color:var(--text);font-size:0.78rem;">
           Loading lead log...
         </div>
       </div>
 
       <div style="background:var(--surface);padding:12px;border-radius:var(--radius);margin-top:24px;">
-        <h4 style="margin-bottom:8px;color:var(--muted);">Add New Lead</h4>
+        <h4 style="margin-bottom:8px;color:var(--muted);">Add New Lead (Saves to Render Postgres + Local + GitHub)</h4>
         <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
-          <input type="text" id="lead-name" placeholder="Lead name" style="flex:1;padding:6px 10px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);outline:none;">
-          <input type="tel" id="lead-phone" placeholder="Phone" style="flex:1;padding:6px 10px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);outline:none;min-width:120px;">
+          <input type="text" id="lead-name" placeholder="Lead name" style="flex:1;min-width:140px;padding:6px 10px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);outline:none;">
+          <input type="tel" id="lead-phone" placeholder="WhatsApp / Phone" style="flex:1;min-width:130px;padding:6px 10px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);outline:none;">
+          <input type="email" id="lead-email" placeholder="Email (optional)" style="flex:1;min-width:150px;padding:6px 10px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);outline:none;">
           <select id="lead-platform" style="padding:6px 10px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);outline:none;">
             <option value="BuildSmart Kenya">BuildSmart Kenya</option>
             <option value="GariSmart">GariSmart</option>
@@ -718,10 +768,10 @@ window.addEventListener('unhandledrejection', event => {
       <div style="background:var(--surface);padding:16px;border-radius:var(--radius);margin-top:24px;">
         <h3 style="margin-bottom:8px;color:var(--accent);">Generate Campaign</h3>
         <button class="btn btn-primary" onclick="generateCampaign()">Generate Campaign</button>
-        <p style="color:var(--muted);font-size:0.78rem;margin-top:8px;">Posts saved to social_queue.json in WORKAREA GitHub repo</p>
+        <p style="color:var(--muted);font-size:0.78rem;margin-top:8px;">Drafts saved locally &amp; synced to <code style="color:var(--cyan);">data/social-queue.json</code> when GitHub PAT is set. Share manually or via WhatsApp (no X/LinkedIn/TikTok OAuth APIs attached).</p>
       </div>
 
-      <div id="social-queue-log" style="margin-top:24px;background:var(--surface);padding:12px;border-radius:var(--radius);height:150px;overflow:auto;color:var(--text);font-size:0.78rem;">
+      <div id="social-queue-log" style="margin-top:24px;background:var(--surface);padding:12px;border-radius:var(--radius);min-height:180px;max-height:360px;overflow:auto;color:var(--text);font-size:0.78rem;">
         Queue log will appear here
       </div>
     </div>
@@ -773,11 +823,11 @@ window.addEventListener('unhandledrejection', event => {
         <span id="terminal-path" style="color:var(--muted)">API: GitHub REST &amp; Render /health</span>
       </div>
       <div id="terminal-console" style="flex:1;overflow-y:auto;background:#04060b;color:#38bdf8;font-family:monospace;font-size:.78rem;padding:16px;line-height:1.5;white-space:pre-wrap;">
-        <div style="color:var(--muted);text-align:center;padding:24px;">BuildSmart Systems Real Cloud Terminal v3.0 initialized.<br>Commands: `repos`, `git status`, `render health`, `build: <instructions>`, `clear`, `help`</div>
+        <div style="color:var(--muted);text-align:center;padding:24px;">BuildSmart Systems Real Cloud Terminal v3.0 initialized.<br>Commands: <code>repos</code>, <code>git status</code>, <code>render health</code>, <code>render benchmarks</code>, <code>inspect: &lt;url&gt;</code>, <code>build: &lt;instructions&gt;</code>, <code>clear</code>, <code>help</code></div>
       </div>
       <div id="terminal-input-bar" style="padding:10px 14px;background:var(--surface);border-top:1px solid var(--glass-border);display:flex;gap:8px;">
         <span style="display:flex;align-items:center;color:var(--cyan);font-family:monospace;font-size:.85rem;">$</span>
-        <input type="text" id="terminal-cmd" style="flex:1;padding:8px 12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-family:monospace;font-size:.8rem;outline:none;" placeholder="Type 'repos', 'render health', or 'build: update title'..." onkeydown="if(event.key==='Enter')executeTerminalCmd()" autocomplete="off">
+        <input type="text" id="terminal-cmd" style="flex:1;padding:8px 12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-family:monospace;font-size:.8rem;outline:none;" placeholder="Type 'repos', 'render health', 'inspect: https://...', or 'build: ...'" onkeydown="if(event.key==='Enter')executeTerminalCmd()" autocomplete="off">
         <button class="btn btn-primary btn-sm" onclick="executeTerminalCmd()">Execute &amp; Push</button>
       </div>
     </div>
@@ -811,6 +861,11 @@ window.addEventListener('unhandledrejection', event => {
       <div style="margin-bottom:16px">
         <label style="display:block;font-size:.82rem;color:var(--muted);margin-bottom:6px">GitHub Personal Access Token (for bldsmartkenya-ctrl)</label>
         <input type="password" id="github-token" placeholder="ghp_..." style="width:100%;padding:10px 12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:.85rem;outline:none" />
+      </div>
+
+      <div style="margin-bottom:16px">
+        <label style="display:block;font-size:.82rem;color:var(--muted);margin-bottom:6px">Render Backend Admin Key (optional, for <code style="color:var(--cyan)">/admin/stats</code> &amp; lead status)</label>
+        <input type="password" id="render-admin-key" placeholder="ADMIN_KEY configured on global-auditor-api.onrender.com" style="width:100%;padding:10px 12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:.85rem;outline:none" />
       </div>
 
       <div style="margin-bottom:20px">
@@ -929,9 +984,11 @@ function loadState() {
   const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
   const resolvedApiKey = apiConfig.apiKey || localStorage.getItem('nvidia_api_key') || '';
   const resolvedGhToken = apiConfig.githubToken || localStorage.getItem('github-token') || '';
+  const resolvedRenderKey = apiConfig.renderAdminKey || localStorage.getItem('render_admin_key') || '';
   if (document.getElementById('api-provider')) document.getElementById('api-provider').value = apiConfig.provider || 'nvidia';
   if (document.getElementById('api-key')) document.getElementById('api-key').value = resolvedApiKey;
   if (document.getElementById('github-token')) document.getElementById('github-token').value = resolvedGhToken;
+  if (document.getElementById('render-admin-key')) document.getElementById('render-admin-key').value = resolvedRenderKey;
   if (document.getElementById('api-model')) document.getElementById('api-model').value = localStorage.getItem('nvidia_model') || apiConfig.modelName || 'nvidia/nemotron-3.5-lightning-30b-a3b';
 
   if (bots.length === 0) {
@@ -992,6 +1049,7 @@ function saveState() {
     provider: document.getElementById('api-provider') ? document.getElementById('api-provider').value : 'nvidia',
     apiKey: document.getElementById('api-key') ? document.getElementById('api-key').value.trim() : '',
     githubToken: document.getElementById('github-token') ? document.getElementById('github-token').value.trim() : '',
+    renderAdminKey: document.getElementById('render-admin-key') ? document.getElementById('render-admin-key').value.trim() : '',
     modelName: document.getElementById('api-model') ? document.getElementById('api-model').value : 'nvidia/nemotron-3.5-lightning-30b-a3b'
   };
   localStorage.setItem(STORAGE_KEYS.apiConfig, JSON.stringify(apiConfig));
@@ -999,12 +1057,15 @@ function saveState() {
   else localStorage.removeItem('nvidia_api_key');
   if (apiConfig.githubToken) localStorage.setItem('github-token', apiConfig.githubToken);
   else localStorage.removeItem('github-token');
+  if (apiConfig.renderAdminKey) localStorage.setItem('render_admin_key', apiConfig.renderAdminKey);
+  else localStorage.removeItem('render_admin_key');
 }
 
 function saveAndTestConfig() {
   saveState();
   const apiKey = document.getElementById('api-key').value.trim();
   const ghToken = document.getElementById('github-token').value.trim();
+  const renderKey = document.getElementById('render-admin-key') ? document.getElementById('render-admin-key').value.trim() : '';
   const modelSelect = document.getElementById('api-model');
   const nvidiaModel = modelSelect ? modelSelect.value : '';
   // Save the selected model to localStorage
@@ -1012,9 +1073,9 @@ function saveAndTestConfig() {
   const statusEl = document.getElementById('connection-status');
   
   statusEl.className = 'manage-status online';
-  statusEl.innerHTML = `<span class="pulse" style="color:var(--green)">&#9679;</span> Credentials saved! (NVIDIA: ${apiKey ? 'Configured' : 'Empty'}, GitHub Token: ${ghToken ? 'Configured' : 'Empty'})`;
-  showToast('Credentials & GitHub Token saved to localStorage', 'success');
-  logActivity('Updated API credentials and GitHub token in Manage tab.');
+  statusEl.innerHTML = `<span class="pulse" style="color:var(--green)">&#9679;</span> Credentials saved! (NVIDIA: ${apiKey ? 'Configured' : 'Empty'}, GitHub: ${ghToken ? 'Configured' : 'Empty'}, Render Admin: ${renderKey ? 'Configured' : 'Empty'})`;
+  showToast('Credentials saved to localStorage', 'success');
+  logActivity('Updated API credentials, GitHub token, and Render Admin key in Manage tab.');
   fetchGithubRepos();
 }
 
@@ -1190,36 +1251,35 @@ document.addEventListener('DOMContentLoaded', function() {
 
 // ===== REAL GITHUB API INTEGRATION =====
 async function fetchGithubRepos() {
-  const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
-  const token = apiConfig.githubToken || '';
+  const token = getStoredGithubToken();
   const selectEl = document.getElementById('terminal-repo-select');
   if (!selectEl) return;
-
-  // Check both main and developer/fixes-garisecure branches
-  const reposToCheck = [
-    'https://api.github.com/repos/bldsmartkenya-ctrl/WORKAREA/commits?per_page=3&sha=main',
-    'https://api.github.com/repos/bldsmartkenya-ctrl/WORKAREA/commits?per_page=3&sha=developer%2Ffixes-garisecure'
-  ];
 
   try {
     const headers = { 'Accept': 'application/vnd.github.v3+json' };
     if (token) headers['Authorization'] = `token ${token}`;
 
-    // Fetch repos from primary owner
-    const res = await fetch('https://api.github.com/user/repos?per_page=100&sort=updated', { headers });
+    // If token is present fetch authenticated user repos (includes private); otherwise fetch public org/user repos
+    let res = token
+      ? await fetch('https://api.github.com/user/repos?per_page=100&sort=updated', { headers })
+      : await fetch('https://api.github.com/users/bldsmartkenya-ctrl/repos?per_page=100&sort=updated', { headers: { 'Accept': 'application/vnd.github.v3+json' } });
+
+    if (!res.ok && token) {
+      res = await fetch('https://api.github.com/users/bldsmartkenya-ctrl/repos?per_page=100&sort=updated', { headers: { 'Accept': 'application/vnd.github.v3+json' } });
+    }
     if (!res.ok) throw new Error(`GitHub API error: ${res.status}`);
     const repos = await res.json();
 
     if (Array.isArray(repos) && repos.length > 0) {
       const currentVal = selectEl.value;
-      selectEl.innerHTML = (repos || []).map(r => `<option value="${r.name}">${r.full_name}</option>`).join('');
+      selectEl.innerHTML = repos.map(r => `<option value="${escHtml(r.name)}">${escHtml(r.full_name)}${r.private ? ' (private)' : ''}</option>`).join('');
       if ([...selectEl.options].some(o => o.value === currentVal)) {
         selectEl.value = currentVal;
       }
-      showToast(`Loaded ${(repos || []).length} live GitHub repositories`, 'success');
+      showToast(`Loaded ${repos.length} live GitHub repositories`, 'success');
     }
   } catch (err) {
-    console.warn('Could not fetch live GitHub repos (token may be needed):', err.message);
+    console.warn('Could not fetch live GitHub repos:', err.message);
   }
 }
 
@@ -1267,7 +1327,7 @@ function updateClock() {
   else if (hour < 17) greeting = 'Good afternoon';
   
   const greetingEl = document.getElementById('greeting');
-  if (greetingEl) greetingEl.textContent = `${greeting}, Alex Kiigu (Principal, BuildSmart Systems). Ready to build?`;
+  if (greetingEl) greetingEl.textContent = `${greeting}, Alex Mwangi`;
 }
 
 // ===== AGENT PILLS =====
@@ -1291,38 +1351,364 @@ function logActivity(text) {
   logEl.innerHTML = `<div><span style="color:var(--muted)">[${time}]</span> ${escHtml(text)}</div>` + logEl.innerHTML;
 }
 
-function displayAiResponse(text, agentName) {
+// ===== CHAT ATTACHMENTS (IMAGES & FILES) =====
+let chatAttachments = [];
+const MAX_CHAT_ATTACHMENTS = 10;
+const MAX_TEXT_FILE_CHARS = 60000;
+
+function formatFileSize(bytes) {
+  if (!bytes || bytes < 1024) return (bytes || 0) + ' B';
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+  return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+}
+
+function autoResizeChatInput(el) {
+  if (!el) return;
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 160) + 'px';
+}
+
+function handleChatKeydown(event) {
+  if (event.key === 'Enter' && !event.shiftKey) {
+    event.preventDefault();
+    sendChat();
+  }
+}
+
+function isTextLikeFile(file) {
+  const type = (file.type || '').toLowerCase();
+  const name = (file.name || '').toLowerCase();
+  if (type.startsWith('text/') || type === 'application/json' || type === 'application/javascript' || type === 'application/xml' || type === 'image/svg+xml') {
+    return true;
+  }
+  return /\.(txt|md|markdown|json|csv|tsv|js|mjs|cjs|ts|tsx|jsx|py|html|htm|css|scss|xml|yaml|yml|toml|ini|conf|log|sql|sh|bash|env|gitignore|svg|php|rb|go|rs|java|c|cpp|h)$/i.test(name);
+}
+
+function compressImageToDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Failed to read image'));
+    reader.onload = () => {
+      const originalDataUrl = reader.result;
+      const img = new Image();
+      img.onerror = () => resolve(originalDataUrl);
+      img.onload = () => {
+        const maxDim = 1600;
+        let { width, height } = img;
+        if (width <= maxDim && height <= maxDim && file.size <= 900 * 1024) {
+          resolve(originalDataUrl);
+          return;
+        }
+        const scale = Math.min(1, maxDim / Math.max(width, height));
+        const w = Math.max(1, Math.round(width * scale));
+        const h = Math.max(1, Math.round(height * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        const outType = file.type === 'image/png' && file.size < 600 * 1024 ? 'image/png' : 'image/jpeg';
+        resolve(canvas.toDataURL(outType, 0.85));
+      };
+      img.src = originalDataUrl;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function readFileAsTextAsync(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Failed to read file'));
+    reader.onload = () => resolve(String(reader.result || ''));
+    reader.readAsText(file);
+  });
+}
+
+function extractReadableBinaryText(buffer) {
+  try {
+    const bytes = new Uint8Array(buffer.slice(0, 200000));
+    const decoder = new TextDecoder('utf-8', { fatal: false });
+    const raw = decoder.decode(bytes);
+    const printable = raw.match(/[A-Za-z0-9\s.,:;!?'"()\-_\/@#$%&*+=]{6,}/g) || [];
+    const joined = printable.join(' ').replace(/\s+/g, ' ').trim();
+    return joined.slice(0, 8000);
+  } catch (e) {
+    return '';
+  }
+}
+
+function readFileAsBufferAsync(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Failed to read binary file'));
+    reader.onload = () => resolve(reader.result);
+    reader.readAsArrayBuffer(file);
+  });
+}
+
+async function handleChatFileSelect(fileList) {
+  if (!fileList || fileList.length === 0) return;
+  const incoming = Array.from(fileList);
+
+  for (const file of incoming) {
+    if (chatAttachments.length >= MAX_CHAT_ATTACHMENTS) {
+      showToast(`Maximum ${MAX_CHAT_ATTACHMENTS} attachments per message`, 'warning');
+      break;
+    }
+
+    const id = 'att_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+    const isImg = (file.type || '').startsWith('image/') && file.type !== 'image/svg+xml';
+
+    try {
+      if (isImg) {
+        const dataUrl = await compressImageToDataUrl(file);
+        chatAttachments.push({
+          id,
+          kind: 'image',
+          name: file.name || 'image.png',
+          mime: file.type || 'image/png',
+          size: file.size,
+          dataUrl
+        });
+      } else if (isTextLikeFile(file)) {
+        let text = await readFileAsTextAsync(file);
+        let truncated = false;
+        if (text.length > MAX_TEXT_FILE_CHARS) {
+          text = text.slice(0, MAX_TEXT_FILE_CHARS) + '\n\n...[truncated for length]';
+          truncated = true;
+        }
+        const ext = (file.name.split('.').pop() || 'TXT').slice(0, 4).toUpperCase();
+        chatAttachments.push({
+          id,
+          kind: 'text',
+          ext,
+          name: file.name || 'file.txt',
+          mime: file.type || 'text/plain',
+          size: file.size,
+          textContent: text,
+          truncated
+        });
+      } else {
+        const buf = await readFileAsBufferAsync(file);
+        const extracted = extractReadableBinaryText(buf);
+        const ext = (file.name.split('.').pop() || 'FILE').slice(0, 4).toUpperCase();
+        chatAttachments.push({
+          id,
+          kind: 'binary',
+          ext,
+          name: file.name || 'attachment',
+          mime: file.type || 'application/octet-stream',
+          size: file.size,
+          textContent: extracted
+            ? `[Binary file ${file.name} (${formatFileSize(file.size)}) - extracted readable text snippet:]\n${extracted}`
+            : `[Binary file attached: ${file.name}, type: ${file.type || 'unknown'}, size: ${formatFileSize(file.size)}]`
+        });
+      }
+    } catch (err) {
+      showToast(`Could not attach ${file.name}: ${err.message}`, 'error');
+    }
+  }
+
+  renderChatAttachments();
+}
+
+function removeChatAttachment(id) {
+  chatAttachments = chatAttachments.filter(a => a.id !== id);
+  renderChatAttachments();
+}
+
+function clearChatAttachments() {
+  chatAttachments = [];
+  renderChatAttachments();
+}
+
+function renderChatAttachments() {
+  const bar = document.getElementById('chat-attachments-bar');
+  const countEl = document.getElementById('chat-attachment-count');
+  if (!bar) return;
+
+  if (chatAttachments.length === 0) {
+    bar.classList.remove('has-items');
+    bar.innerHTML = '';
+    if (countEl) countEl.textContent = '';
+    return;
+  }
+
+  bar.classList.add('has-items');
+  if (countEl) {
+    countEl.textContent = `${chatAttachments.length} attachment${chatAttachments.length > 1 ? 's' : ''} ready`;
+  }
+
+  bar.innerHTML = chatAttachments.map(att => {
+    const preview = att.kind === 'image'
+      ? `<img class="attachment-thumb" src="${att.dataUrl}" alt="${escHtml(att.name)}" title="${escHtml(att.name)}" />`
+      : `<div class="attachment-file-badge">${escHtml(att.ext || 'FILE')}</div>`;
+    return `
+      <div class="attachment-chip" title="${escHtml(att.name)} (${formatFileSize(att.size)})">
+        ${preview}
+        <div class="attachment-meta">
+          <div class="attachment-name">${escHtml(att.name)}</div>
+          <div class="attachment-size">${formatFileSize(att.size)}</div>
+        </div>
+        <button type="button" class="attachment-remove" onclick="removeChatAttachment('${att.id}')" title="Remove">&times;</button>
+      </div>
+    `;
+  }).join('');
+}
+
+function setupChatDropAndPaste() {
+  const composer = document.getElementById('chat-composer');
+  const room = document.getElementById('room-mission-control');
+  const input = document.getElementById('chat-input');
+  if (!composer || !room) return;
+
+  let dragDepth = 0;
+  const hasFiles = (e) => e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files');
+
+  const onDragEnter = (e) => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    dragDepth++;
+    composer.classList.add('drag-over');
+  };
+
+  const onDragOver = (e) => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'copy';
+    composer.classList.add('drag-over');
+  };
+
+  const onDragLeave = (e) => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (dragDepth === 0) composer.classList.remove('drag-over');
+  };
+
+  const onDrop = (e) => {
+    if (!e.dataTransfer || !e.dataTransfer.files || e.dataTransfer.files.length === 0) return;
+    e.preventDefault();
+    dragDepth = 0;
+    composer.classList.remove('drag-over');
+    handleChatFileSelect(e.dataTransfer.files);
+    showToast(`Attached ${e.dataTransfer.files.length} file(s) to chat`, 'success');
+  };
+
+  room.addEventListener('dragenter', onDragEnter);
+  room.addEventListener('dragover', onDragOver);
+  room.addEventListener('dragleave', onDragLeave);
+  room.addEventListener('drop', onDrop);
+
+  if (input) {
+    input.addEventListener('paste', (e) => {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      const pastedFiles = [];
+      for (const item of items) {
+        if (item.kind === 'file') {
+          const f = item.getAsFile();
+          if (f) pastedFiles.push(f);
+        }
+      }
+      if (pastedFiles.length > 0) {
+        e.preventDefault();
+        handleChatFileSelect(pastedFiles);
+        showToast(`Pasted ${pastedFiles.length} attachment(s)`, 'success');
+      }
+    });
+  }
+}
+
+document.addEventListener('DOMContentLoaded', setupChatDropAndPaste);
+
+function displayAiResponse(text, agentName, sentPrompt, sentAttachments) {
   const card = document.getElementById('ai-response-card');
   const title = document.getElementById('ai-response-title');
+  const echo = document.getElementById('ai-user-echo');
   const content = document.getElementById('ai-response-content');
-  if (card && title && content) {
-    title.textContent = `${agentName} Response (NVIDIA NIM via /api/chat Proxy)`;
-    content.textContent = text;
-    card.style.display = 'block';
+  if (!card || !title || !content) return;
+
+  title.textContent = `${agentName} Response (NVIDIA NIM via /api/chat Proxy)`;
+
+  if (echo) {
+    if (sentPrompt || (sentAttachments && sentAttachments.length > 0)) {
+      let echoHtml = '';
+      if (sentPrompt) {
+        echoHtml += `<div style="font-size:.8rem;color:var(--text);white-space:pre-wrap;"><strong style="color:var(--accent)">You:</strong> ${escHtml(sentPrompt)}</div>`;
+      }
+      if (sentAttachments && sentAttachments.length > 0) {
+        echoHtml += '<div class="chat-echo-media">';
+        sentAttachments.forEach(att => {
+          if (att.kind === 'image') {
+            echoHtml += `<img src="${att.dataUrl}" alt="${escHtml(att.name)}" title="${escHtml(att.name)}" />`;
+          } else {
+            echoHtml += `<span class="chat-echo-file">&#128196; ${escHtml(att.name)} (${formatFileSize(att.size)})</span>`;
+          }
+        });
+        echoHtml += '</div>';
+      }
+      echo.innerHTML = echoHtml;
+      echo.style.display = 'block';
+    } else {
+      echo.style.display = 'none';
+      echo.innerHTML = '';
+    }
   }
+
+  content.textContent = text;
+  card.style.display = 'block';
 }
 
 async function sendChat() {
   const input = document.getElementById('chat-input');
-  const msg = input.value.trim();
-  if (!msg) return;
+  const sendBtn = document.getElementById('chat-send-btn');
+  const msg = input ? input.value.trim() : '';
+  if (!msg && chatAttachments.length === 0) return;
 
-  const agentName = selectedAgent.charAt(0).toUpperCase() + selectedAgent.slice(1);
-  logActivity(`Prompt to ${agentName}: "${msg}"`);
-  showToast(`Sending to ${agentName} via proxy...`, 'info');
-  input.value = '';
+  const sentAttachments = [...chatAttachments];
+  const activeBot = bots.find(b => b.id === selectedAgent || b.name.toLowerCase() === selectedAgent.toLowerCase()) || bots[0] || {
+    id: selectedAgent,
+    name: selectedAgent.charAt(0).toUpperCase() + selectedAgent.slice(1),
+    role: 'Autonomous Agent',
+    desc: 'BuildSmart Systems agent.',
+    permissions: { files: 'allow', external: 'ask' }
+  };
+  const agentName = activeBot.name || (selectedAgent.charAt(0).toUpperCase() + selectedAgent.slice(1));
+  const attachSummary = sentAttachments.length > 0 ? ` [+${sentAttachments.length} attachment(s): ${sentAttachments.map(a => a.name).join(', ')}]` : '';
+  logActivity(`Prompt to ${agentName}: "${msg || '(attachments only)'}"${attachSummary}`);
+  showToast(`Sending to ${agentName}...`, 'info');
+
+  if (input) {
+    input.value = '';
+    autoResizeChatInput(input);
+  }
+  clearChatAttachments();
+  displayAiResponse('Analyzing your message and attachments...', agentName, msg, sentAttachments);
+  if (sendBtn) sendBtn.disabled = true;
 
   const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
-  const apiKey = apiConfig.apiKey || '';
+  const apiKey = apiConfig.apiKey || localStorage.getItem('nvidia_api_key') || '';
   const provider = apiConfig.provider || 'nvidia';
   const model = localStorage.getItem('nvidia_model') || apiConfig.modelName || 'nvidia/nemotron-3.5-lightning-30b-a3b';
-  
   const endpoint = provider === 'openrouter' ? 'https://openrouter.ai/api/v1/chat/completions' : 'https://integrate.api.nvidia.com/v1/chat/completions';
 
-  // Auto-inject GitHub live context if token is saved
+  if (activeBot.permissions && activeBot.permissions.external === 'deny') {
+    if (sendBtn) sendBtn.disabled = false;
+    const deniedMsg = `[${agentName} — Permission Guard]: External API calls are set to DENY for ${agentName} in Bot Team. Switch "${agentName}" External permission to Ask or Allow in the Bot Team tab to send prompts to external LLM APIs.`;
+    logActivity(deniedMsg);
+    showToast(`${agentName} external access is set to Deny`, 'warning');
+    displayAiResponse(deniedMsg, agentName, msg, sentAttachments);
+    return;
+  }
+
+  // Auto-inject GitHub live context if token is saved AND bot has file access
   const githubToken = apiConfig.githubToken || localStorage.getItem('github-token') || '';
   let githubContext = '';
-  if (githubToken) {
+  if (activeBot.permissions && activeBot.permissions.files === 'deny') {
+    githubContext = `\n\n[Files Permission: DENIED for ${agentName} — repository file & commit context omitted]`;
+  } else if (githubToken) {
     try {
       const [whubRes, wareaRes] = await Promise.all([
         fetch('https://api.github.com/repos/bldsmartkenya-ctrl/workspace-hub/commits?per_page=3', {
@@ -1336,70 +1722,240 @@ async function sendChat() {
       const wareaData = await wareaRes.json();
       const whubSummary = Array.isArray(whubData) ? whubData.map(c => c.sha.substring(0,7) + ': ' + c.commit.message.split('\n')[0]).join('\n') : 'none';
       const wareaSummary = Array.isArray(wareaData) ? wareaData.map(c => c.sha.substring(0,7) + ': ' + c.commit.message.split('\n')[0]).join('\n') : 'none';
-      githubContext = '\n\n--- Live GitHub Context ---\nworkspace-hub recent commits: ' + (whubSummary || 'none') + '\nWORKAREA recent commits: ' + (wareaSummary || 'none') + '---\nEnd GitHub Context ---';
+      githubContext = '\n\n--- Live GitHub Context ---\nworkspace-hub recent commits: ' + (whubSummary || 'none') + '\nWORKAREA recent commits: ' + (wareaSummary || 'none') + '\n--- End GitHub Context ---';
     } catch (e) {
       githubContext = '\n\n--- Live GitHub Context (unavailable) ---\nCould not fetch GitHub repos. Token may be invalid.\n--- End GitHub Context ---';
     }
   }
 
+  // Build text prompt including any attached text/binary files
+  const fileBlocks = sentAttachments
+    .filter(a => a.kind !== 'image')
+    .map(a => `\n\n--- Attached File: ${a.name} (${formatFileSize(a.size)}) ---\n${a.textContent || ''}\n--- End of ${a.name} ---`)
+    .join('');
+
+  const imageAttachments = sentAttachments.filter(a => a.kind === 'image');
+  const combinedText = (msg || (imageAttachments.length > 0 ? 'Please analyze the attached picture(s).' : 'Please analyze the attached file(s).')) + fileBlocks;
+
   if (!apiKey) {
-    const fallback = `[${agentName}]: BuildSmart Systems query received: "${msg}". (Tip: Add your NVIDIA NIM API key in the Manage tab for live LLM completions via /api/chat).`;
+    if (sendBtn) sendBtn.disabled = false;
+    const fallback = `[${agentName}]: Received "${msg || '(attachments)'}"${attachSummary}. (Tip: Add your NVIDIA NIM API key in the Manage tab for live AI analysis via /api/chat).`;
     logActivity(fallback);
-    showToast(fallback, 'success');
-    displayAiResponse(fallback, agentName);
+    showToast('Processed locally (add API key in Manage for live AI)', 'info');
+    displayAiResponse(fallback, agentName, msg, sentAttachments);
     return;
   }
 
-  fetch('/api/chat', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      endpoint,
-      apiKey,
-      payload: {
-        model,
-        stream: false,
-        messages: [
-          { role: 'system', content: 'You are an autonomous AI agent for BuildSmart Systems, owned by Alex Kiigu in Nairobi/Kiambu, Kenya. You manage 5 platforms (BuildSmart Kenya, GariSmart, Freight & Clearing, ShambaShield, LeaseShield), KES pricing tiers, and Render API.' + githubContext },
-          { role: 'user', content: msg }
-        ]
+  const userContent = imageAttachments.length > 0
+    ? [
+        { type: 'text', text: combinedText },
+        ...imageAttachments.map(img => ({ type: 'image_url', image_url: { url: img.dataUrl } }))
+      ]
+    : combinedText;
+
+  const systemMsg = `You are ${agentName} (${activeBot.role || 'Autonomous Agent'}) for BuildSmart Systems, owned by Alex Mwangi in Nairobi/Kiambu, Kenya. ${activeBot.desc || ''} You manage 5 platforms (BuildSmart Kenya, GariSmart, Freight & Clearing, ShambaShield, LeaseShield), KES pricing tiers, and Render API.${githubContext}`;
+
+  const callProxy = async (targetModel) => {
+    const r = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        endpoint,
+        apiKey,
+        payload: {
+          model: targetModel,
+          stream: false,
+          messages: [
+            { role: 'system', content: systemMsg },
+            { role: 'user', content: userContent }
+          ]
+        }
+      })
+    });
+    const raw = await r.text();
+    let data;
+    try { data = JSON.parse(raw); } catch { throw new Error(`/api/chat proxy unavailable here (HTTP ${r.status} — requires Cloudflare Pages deployment).`); }
+    return { status: r.status, data };
+  };
+
+  try {
+    let { status, data } = await callProxy(model);
+
+    // If images were attached and the current text-only model rejects image_url, auto-retry with a vision model
+    if (imageAttachments.length > 0 && (status >= 400 || data.error) && !data.choices?.[0]?.message?.content) {
+      const visionModel = provider === 'openrouter' ? 'openai/gpt-4o-mini' : 'meta/llama-3.2-90b-vision-instruct';
+      if (model !== visionModel) {
+        logActivity(`Model ${model} rejected image input; retrying with vision model ${visionModel}...`);
+        const retry = await callProxy(visionModel);
+        status = retry.status;
+        data = retry.data;
       }
-    })
-  })
-  .then(r => r.json())
-  .then(data => {
-    const reply = data.choices?.[0]?.message?.content || data.error || JSON.stringify(data);
+    }
+
+    const reply = data.choices?.[0]?.message?.content || data.error || data.detail || JSON.stringify(data);
     logActivity(`${agentName}: ${reply}`);
     showToast(`${agentName} responded successfully`, 'success');
-    displayAiResponse(reply, agentName);
-  })
-  .catch(err => {
-    const fallback = `API Proxy Error: ${err.message}. Processed BuildSmart query locally.`;
+    displayAiResponse(reply, agentName, msg, sentAttachments);
+  } catch (err) {
+    const fallback = `API Proxy Error: ${err.message}`;
     logActivity(fallback);
     showToast(fallback, 'error');
-    displayAiResponse(fallback, agentName);
-  });
+    displayAiResponse(fallback, agentName, msg, sentAttachments);
+  } finally {
+    if (sendBtn) sendBtn.disabled = false;
+  }
 }
 
-function quickAction(type) {
+async function quickAction(type) {
   const actions = {
-    'what-needs-me': 'Scanning active tasks, blocked items, and Render API status...',
-    'daily-brief': 'Generating BuildSmart Daily Brief: 5 platforms, KES revenue, & 4 shovels...',
-    'check-approvals': 'Checking Paystack webhook status and GitHub repo push readiness...'
+    'what-needs-me': 'Checking live tasks, blocked drafts, Render health & admin KPIs...',
+    'daily-brief': 'Loading live Daily Brief, Render health & benchmarks...',
+    'check-approvals': 'Checking blocked drafts, Render API, GitHub commits & backend status...'
   };
   logActivity(`Quick action: ${type}`);
-  showToast(actions[type] || 'Processing...', 'info');
+  showToast(actions[type] || 'Checking live systems...', 'info');
+  displayAiResponse(actions[type] || 'Running live diagnostics...', 'System Check');
 
-  const inProgress = cards.filter(c => c.column === 'progress').length;
-  const blocked = cards.filter(c => c.column === 'blocked').length;
-  const pendingNotes = notes.length;
+  const inProgressCards = cards.filter(c => c.column === 'progress');
+  const blockedCards = cards.filter(c => c.column === 'blocked');
+  const draftsAwaiting = blockedCards.filter(c => c.aiDraft);
+  const backlogCards = cards.filter(c => c.column === 'backlog');
 
-  setTimeout(() => {
-    const res = `BuildSmart Status: ${inProgress} task(s) in motion, ${blocked} blocked, ${pendingNotes} brain notes active. Render API: global-auditor-api.onrender.com online.`;
-    logActivity(res);
-    showToast(res, 'success');
-    displayAiResponse(res, 'Brief Assistant');
-  }, 700);
+  const adminKey = getStoredRenderAdminKey();
+  const ghToken = getStoredGithubToken();
+  const apiKey = getStoredNvidiaKey();
+
+  // Real Render health check
+  let renderHealthLine = 'Render API: unreachable';
+  try {
+    const t0 = performance.now();
+    const health = await callRenderApi('/health');
+    const ms = Math.round(performance.now() - t0);
+    renderHealthLine = `Render API: ${health.status || 'ok'} (${health.service || 'global-auditor-api'}, ${ms}ms)`;
+  } catch (e) {
+    renderHealthLine = `Render API: error (${e.message})`;
+  }
+
+  // Optional Render /admin/stats if ADMIN_KEY is configured
+  let statsSummary = '';
+  if (adminKey) {
+    try {
+      const stats = await callRenderApi('/admin/stats', { headers: { 'x-admin-key': adminKey } });
+      if (stats && stats.kpis) {
+        statsSummary = `Postgres KPIs -> Audits: ${stats.kpis.audits_total ?? 0} (${stats.kpis.audits_7d ?? 0} in 7d) | Leads: ${stats.kpis.leads_new ?? 0} new / ${stats.kpis.leads_total ?? 0} total | Sales: ${stats.kpis.sales_count ?? 0} ($${stats.kpis.revenue_all_usd ?? 0})`;
+      }
+    } catch (e) {
+      statsSummary = `Postgres KPIs -> unavailable (${e.message})`;
+    }
+  } else {
+    statsSummary = 'Postgres KPIs -> Add Render ADMIN_KEY in Manage tab to fetch /admin/stats';
+  }
+
+  let reportLines = [];
+
+  if (type === 'what-needs-me') {
+    reportLines.push(`WHAT NEEDS YOUR ATTENTION (${new Date().toLocaleTimeString()})`);
+    reportLines.push(`• Job Board: ${inProgressCards.length} in progress, ${blockedCards.length} blocked (${draftsAwaiting.length} AI draft(s) awaiting approval), ${backlogCards.length} in backlog, ${notes.length} brain notes.`);
+    if (draftsAwaiting.length > 0) {
+      reportLines.push(`• Drafts ready to review: ${draftsAwaiting.map(c => `"${c.title}"`).join('; ')}`);
+    }
+    reportLines.push(`• ${renderHealthLine}`);
+    reportLines.push(`• ${statsSummary}`);
+  } else if (type === 'daily-brief') {
+    reportLines.push(`BUILDSMART LIVE BRIEF (${new Date().toLocaleDateString()})`);
+    reportLines.push(`• ${renderHealthLine}`);
+    try {
+      const bench = await callRenderApi('/benchmarks');
+      const benchKeys = bench && typeof bench === 'object' ? Object.keys(bench) : [];
+      reportLines.push(`• Render Benchmarks: ${benchKeys.length > 0 ? benchKeys.join(', ') : 'loaded'}`);
+    } catch (e) {
+      reportLines.push(`• Render Benchmarks: unavailable (${e.message})`);
+    }
+    reportLines.push(`• ${statsSummary}`);
+    try {
+      let briefData = null;
+      if (ghToken) {
+        const ghRes = await fetch('https://api.github.com/repos/bldsmartkenya-ctrl/WORKAREA/contents/data/daily-brief.json', {
+          headers: { 'Accept': 'application/vnd.github.v3+json', 'Authorization': 'token ' + ghToken }
+        }).catch(() => null);
+        if (ghRes && ghRes.ok) {
+          const fd = await ghRes.json();
+          if (fd.content) briefData = JSON.parse(decodeGitHubBase64(fd.content));
+        }
+      }
+      if (!briefData) {
+        const lr = await fetch('/data/daily-brief.json').catch(() => null);
+        if (lr && lr.ok) briefData = await lr.json();
+      }
+      if (briefData) {
+        if (briefData.summary) reportLines.push(`• Saved Brief (${briefData.date || 'repo'}): ${briefData.summary}`);
+        if (Array.isArray(briefData.kes_priorities) && briefData.kes_priorities.length) {
+          reportLines.push(`• KES Priorities: ${briefData.kes_priorities.join(' | ')}`);
+        }
+      }
+    } catch (e) {
+      reportLines.push(`• Saved daily-brief.json: error (${e.message})`);
+    }
+  } else {
+    reportLines.push(`APPROVALS & INFRASTRUCTURE CHECK (${new Date().toLocaleTimeString()})`);
+    reportLines.push(`• Blocked Cards: ${blockedCards.length} total, ${draftsAwaiting.length} with AI drafts waiting.`);
+    reportLines.push(`• ${renderHealthLine}`);
+    reportLines.push(`• ${statsSummary}`);
+    if (ghToken) {
+      try {
+        const cRes = await fetch('https://api.github.com/repos/bldsmartkenya-ctrl/WORKAREA/commits?per_page=3', {
+          headers: { 'Accept': 'application/vnd.github.v3+json', 'Authorization': 'token ' + ghToken }
+        });
+        if (cRes.ok) {
+          const commits = await cRes.json();
+          if (Array.isArray(commits) && commits.length > 0) {
+            reportLines.push(`• WORKAREA latest commit: [${commits[0].sha.substring(0,7)}] ${(commits[0].commit?.message || '').split('\n')[0]}`);
+          }
+        } else {
+          reportLines.push(`• GitHub WORKAREA commits: HTTP ${cRes.status}`);
+        }
+      } catch (e) {
+        reportLines.push(`• GitHub WORKAREA commits: ${e.message}`);
+      }
+    } else {
+      reportLines.push(`• GitHub Push Readiness: Add GitHub PAT in Manage tab to inspect/push WORKAREA commits.`);
+    }
+    reportLines.push(`• Note: Paystack webhook secret & Resend key are server-side env vars on Render (verified indirectly via /admin/stats sales & health).`);
+  }
+
+  let finalReport = reportLines.join('\n');
+
+  if (apiKey && type === 'daily-brief') {
+    try {
+      const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
+      const model = localStorage.getItem('nvidia_model') || apiConfig.modelName || 'nvidia/nemotron-3.5-lightning-30b-a3b';
+      const aiRes = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          endpoint: 'https://integrate.api.nvidia.com/v1/chat/completions',
+          apiKey,
+          payload: {
+            model,
+            stream: false,
+            messages: [
+              { role: 'system', content: 'You are Brief Assistant for Alex Mwangi (BuildSmart Systems, Nairobi/Kiambu, Kenya). Summarize ONLY the verified live facts provided below into 4 crisp, actionable bullets. Do not invent any metrics.' },
+              { role: 'user', content: finalReport }
+            ]
+          }
+        })
+      });
+      if (aiRes.ok && (aiRes.headers.get('content-type') || '').includes('application/json')) {
+        const aiData = await aiRes.json();
+        const aiText = aiData.choices?.[0]?.message?.content;
+        if (aiText) finalReport += '\n\nAI Action Summary:\n' + aiText;
+      }
+    } catch (e) { /* keep deterministic live facts */ }
+  }
+
+  logActivity(`Quick action (${type}) completed.`);
+  showToast('Live system check complete', 'success');
+  displayAiResponse(finalReport, 'System Check');
 }
 
 // ===== STATS =====
@@ -1501,24 +2057,32 @@ async function runBotForCard(cardId) {
   const bot = bots.find(b => b.name === botName || b.id === botName) || {
     name: botName,
     role: 'Autonomous Agent',
-    desc: 'Specialized bot for BuildSmart Systems operations.'
+    desc: 'Specialized bot for BuildSmart Systems operations.',
+    permissions: { files: 'allow', external: 'ask' }
   };
+
+  if (bot.permissions && bot.permissions.external === 'deny') {
+    const blockedMsg = `External API access is set to DENY for ${bot.name} in Bot Team permissions. Change it to Ask or Allow to run this task.`;
+    showToast(blockedMsg, 'warning');
+    logActivity(`Blocked Run Bot on "${card.title}": ${bot.name} external=deny.`);
+    return;
+  }
 
   showToast(`Running ${bot.name} on NVIDIA NIM...`, 'info');
   logActivity(`Triggering bot ${bot.name} for task: "${card.title}"`);
 
   const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
-  const apiKey = apiConfig.apiKey || '';
+  const apiKey = getStoredNvidiaKey();
   const model = localStorage.getItem('nvidia_model') || apiConfig.modelName || 'nvidia/nemotron-3.5-lightning-30b-a3b';
   const endpoint = 'https://integrate.api.nvidia.com/v1/chat/completions';
 
-  const systemPrompt = `You are ${bot.name}, ${bot.role}. ${bot.desc}. You work for BuildSmart Systems, owned by Alex Kiigu in Nairobi/Kiambu, Kenya (KES currency, WhatsApp +254 740 692 214, 5 platforms: buildsmart-kenya.pages.dev, gari-smart.pages.dev, freight-61x.pages.dev, shambashield.pages.dev, lease-dxh.pages.dev). Generate a professional, thorough draft/output for this task.`;
+  const systemPrompt = `You are ${bot.name}, ${bot.role}. ${bot.desc}. You work for BuildSmart Systems, owned by Alex Mwangi in Nairobi/Kiambu, Kenya (KES currency, WhatsApp +254 740 692 214, 5 platforms: buildsmart-kenya.pages.dev, gari-smart.pages.dev, freight-61x.pages.dev, shambashield.pages.dev, lease-dxh.pages.dev). Generate a professional, thorough draft/output for this task.`;
   const userPrompt = `Task: ${card.title}`;
 
   let draftText = '';
 
   if (!apiKey) {
-    draftText = `[Draft by ${bot.name}]: Generated localized response for "${card.title}". (Tip: Configure NVIDIA NIM API key in Manage tab for live LLM generation).`;
+    draftText = `[Offline Notice — No NVIDIA Key]: Could not execute "${card.title}" via ${bot.name}. Add your NVIDIA NIM API key in the Manage tab for live generation.`;
   } else {
     try {
       const res = await fetch('/api/chat', {
@@ -1537,10 +2101,12 @@ async function runBotForCard(cardId) {
           }
         })
       });
-      const data = await res.json();
+      const raw = await res.text();
+      let data;
+      try { data = JSON.parse(raw); } catch { throw new Error(`/api/chat returned non-JSON (HTTP ${res.status})`); }
       draftText = data.choices?.[0]?.message?.content || data.error || JSON.stringify(data);
     } catch (err) {
-      draftText = `[Draft by ${bot.name}]: Error calling API proxy (${err.message}). Generated fallback response for "${card.title}".`;
+      draftText = `[Error running ${bot.name}]: ${err.message}`;
     }
   }
 
@@ -1551,7 +2117,7 @@ async function runBotForCard(cardId) {
   updateStats();
 
   showToast(`Draft ready from ${bot.name}! Moved to Blocked.`, 'success');
-  logActivity(`${bot.name} completed draft for "${card.title}". Moved to Blocked.`);
+  logActivity(`${bot.name} finished draft for "${card.title}". Moved to Blocked.`);
 }
 
 function getPrevColumn(col) {
@@ -1831,8 +2397,8 @@ function loadNotesFromDisk() {
       },
       {
         id: 'n_8', filename: 'agent-ops-summary.md',
-        content: '# Agent OS v2.0 — Operational Summary\\n\\n- Principal: Alex Kiigu, Nairobi/Kiambu, Kenya (alexkiigu@gmail.com)\\n- WhatsApp: +254740692214\\n- 5 Core Platforms: BuildSmart Kenya, GariSmart, Freight & Clearing, ShambaShield, LEASE\\n- KES Pricing: KES 500 audit, KES 8k-15k trial, KES 10k funnel, KES 2k/mo care\\n- Render API: global-auditor-api.onrender.com (FastAPI backend)\\n- Paystack: Live key configured, fails-closed if missing\\n- 4 Growth Shovels: SEO (complete), B2B outreach (pending key), WhatsApp capture (pending deployment), Care plan (in progress)\\n- 10 bldsmartkenya-ctrl repos: WORKAREA, global-auditor-api, LEASE, shambashield, freight, Gari_Smart, buildsmart-kenya2, auditor-automations, workspace-hubb, apify-actors-backup\\n- Bot Team: Scout, Writer, Designer, Mentor, Keeper — all grounded in real business data\\n- Status: All 5 platforms deployed as Cloudflare Pages static sites. Zero ongoing cost. Single terminal for all operations.',
-        keywords: ['alex','kiigu','nairobi','kiambu','whatsapp','5-platforms','render','paystack','shovels','bots']
+        content: '# Agent OS v2.0 — Operational Summary\\n\\n- Principal: Alex Mwangi, Nairobi/Kiambu, Kenya (alexkiigu@gmail.com)\\n- WhatsApp: +254740692214\\n- 5 Core Platforms: BuildSmart Kenya, GariSmart, Freight & Clearing, ShambaShield, LEASE\\n- KES Pricing: KES 500 audit, KES 8k-15k trial, KES 10k funnel, KES 2k/mo care\\n- Render API: global-auditor-api.onrender.com (FastAPI backend)\\n- Paystack: Live key configured, fails-closed if missing\\n- 4 Growth Shovels: SEO (complete), B2B outreach (pending key), WhatsApp capture (pending deployment), Care plan (in progress)\\n- 10 bldsmartkenya-ctrl repos: WORKAREA, global-auditor-api, LEASE, shambashield, freight, Gari_Smart, buildsmart-kenya2, auditor-automations, workspace-hubb, apify-actors-backup\\n- Bot Team: Scout, Writer, Designer, Mentor, Keeper — all grounded in real business data\\n- Status: All 5 platforms deployed as Cloudflare Pages static sites. Zero ongoing cost. Single terminal for all operations.',
+        keywords: ['alex','mwangi','nairobi','kiambu','whatsapp','5-platforms','render','paystack','shovels','bots']
       },
       {
         id: 'n_9', filename: 'pending-tasks-roadmap.md',
@@ -2071,10 +2637,10 @@ function extractKeywords(text) {
 }
 
 // ===== GOAL MODE =====
-function launchGoal() {
+async function launchGoal() {
   const title = document.getElementById('goal-title').value.trim();
   const finish = document.getElementById('goal-finish').value.trim();
-  const bot = document.getElementById('goal-bot').value;
+  const botIdOrName = document.getElementById('goal-bot').value;
   const deadline = document.getElementById('goal-deadline').value;
 
   if (!title || !finish) {
@@ -2082,9 +2648,17 @@ function launchGoal() {
     return;
   }
 
+  const botObj = bots.find(b => b.id === botIdOrName || b.name.toLowerCase() === botIdOrName.toLowerCase()) || {
+    id: botIdOrName,
+    name: botIdOrName,
+    role: 'Autonomous Agent',
+    desc: 'BuildSmart Systems specialized agent.',
+    permissions: { files: 'allow', external: 'ask' }
+  };
+
   const goal = {
     id: 'goal_' + Date.now(),
-    title, finish, bot, deadline,
+    title, finish, bot: botObj.name, deadline,
     status: 'in_progress',
     startedAt: new Date().toLocaleString(),
     completedAt: null,
@@ -2100,74 +2674,118 @@ function launchGoal() {
   const labelEl = document.getElementById('goal-progress-label');
   const outputEl = document.getElementById('goal-progress-output');
 
-  labelEl.textContent = `Launching Goal: ${title}`;
-  fillEl.style.width = '0%';
-  pctEl.textContent = '0%';
-  outputEl.textContent = 'Initializing autonomous pipeline...';
+  const setProgress = (pct, label, out) => {
+    fillEl.style.width = pct + '%';
+    pctEl.textContent = pct + '%';
+    labelEl.textContent = label;
+    outputEl.textContent = out;
+  };
 
-  const steps = [
-    { pct: 25, label: 'Analyzing BuildSmart architecture...', output: `Parsing finish line: "${finish}"` },
-    { pct: 55, label: `Executing via agent ${bot}...`, output: `Agent ${bot} deployed tasks across Cloudflare & Render API.` },
-    { pct: 85, label: 'Verifying Paystack & KES revenue tiers...', output: 'Validating zero-cost hosting and webhook endpoints...' },
-    { pct: 100, label: 'Goal achieved successfully!', output: `Goal "${title}" successfully delivered by ${bot}.` }
-  ];
+  setProgress(20, `Checking Render API & ${botObj.name} permissions...`, `Pinging global-auditor-api.onrender.com/health...`);
 
-  let stepIdx = 0;
-  const interval = setInterval(() => {
-    if (stepIdx >= steps.length) {
-      clearInterval(interval);
-      goal.status = 'completed';
-      goal.completedAt = new Date().toLocaleString();
-      goal.output = `Goal "${title}" achieved. Outcome: ${finish}`;
-      saveState();
-      renderGoalHistory();
+  let healthNote = 'Render API unreachable';
+  try {
+    const h = await callRenderApi('/health');
+    healthNote = `Render API ${h.status || 'ok'} (${h.service || 'global-auditor-api'})`;
+  } catch (e) {
+    healthNote = `Render API check failed: ${e.message}`;
+  }
 
-      document.getElementById('goal-title').value = '';
-      document.getElementById('goal-finish').value = '';
-      document.getElementById('goal-deadline').value = '';
+  const apiKey = getStoredNvidiaKey();
+  const externalDenied = botObj.permissions && botObj.permissions.external === 'deny';
 
-      cards.push({
-        id: 'card_' + Date.now(),
-        title: '🎯 ' + title,
-        bot: bot,
-        column: 'finished',
-        createdAt: new Date().toLocaleString(),
-        completedAt: new Date().toLocaleString(),
-        proof: goal.output,
-        goalId: goal.id
+  let draftText = '';
+  let executedViaAi = false;
+
+  if (externalDenied) {
+    setProgress(100, 'Queued without external execution', `${healthNote}. External access is set to DENY for ${botObj.name}. Card added to Backlog.`);
+  } else if (!apiKey) {
+    setProgress(100, 'Queued in Backlog (NVIDIA key needed)', `${healthNote}. No NVIDIA NIM API key configured in Manage tab. Card added to Backlog.`);
+  } else {
+    setProgress(55, `Executing goal via ${botObj.name} (NVIDIA NIM)...`, `${healthNote}. Generating deliverable for "${finish}"...`);
+    try {
+      const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
+      const model = localStorage.getItem('nvidia_model') || apiConfig.modelName || 'nvidia/nemotron-3.5-lightning-30b-a3b';
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          endpoint: 'https://integrate.api.nvidia.com/v1/chat/completions',
+          apiKey,
+          payload: {
+            model,
+            stream: false,
+            messages: [
+              { role: 'system', content: `You are ${botObj.name} (${botObj.role}) for BuildSmart Systems (Alex Mwangi, Nairobi/Kiambu, Kenya). ${botObj.desc} Live system status: ${healthNote}. Produce a concrete, ready-to-execute action plan and deliverable draft.` },
+              { role: 'user', content: `Goal: ${title}\nFinish Line: ${finish}${deadline ? '\nDeadline: ' + deadline : ''}` }
+            ]
+          }
+        })
       });
-      saveState();
-      updateStats();
-
-      showToast(`Goal "${title}" completed!`, 'success');
-      logActivity(`Goal completed: "${title}" via ${bot}`);
-      return;
+      const raw = await res.text();
+      let data;
+      try { data = JSON.parse(raw); } catch { throw new Error(`/api/chat returned non-JSON (HTTP ${res.status})`); }
+      draftText = data.choices?.[0]?.message?.content || '';
+      if (!draftText) throw new Error(data.error || 'Empty AI response');
+      executedViaAi = true;
+      setProgress(100, `Deliverable ready — awaiting approval in Blocked`, `${healthNote}. Generated ${draftText.length} chars via ${botObj.name}.`);
+    } catch (err) {
+      setProgress(100, 'Queued in Backlog (AI call failed)', `${healthNote}. AI call error: ${err.message}. Card added to Backlog.`);
+      draftText = '';
     }
+  }
 
-    const step = steps[stepIdx];
-    fillEl.style.width = step.pct + '%';
-    pctEl.textContent = step.pct + '%';
-    labelEl.textContent = step.label;
-    outputEl.textContent = step.output;
-    stepIdx++;
-  }, 500);
+  goal.status = executedViaAi ? 'completed' : 'queued';
+  goal.completedAt = new Date().toLocaleString();
+  goal.output = executedViaAi
+    ? `${healthNote} | Draft generated via ${botObj.name} and moved to Blocked for approval.`
+    : `${healthNote} | Queued in Backlog (${externalDenied ? botObj.name + ' external=deny' : !apiKey ? 'add NVIDIA API key in Manage' : 'AI proxy unavailable'}).`;
+
+  cards.push({
+    id: 'card_' + Date.now(),
+    title: '🎯 ' + title,
+    bot: botObj.name,
+    column: executedViaAi ? 'blocked' : 'backlog',
+    createdAt: new Date().toLocaleString(),
+    completedAt: null,
+    proof: null,
+    aiDraft: executedViaAi ? draftText : null,
+    goalId: goal.id
+  });
+
+  saveState();
+  renderKanban();
+  renderGoalHistory();
+  updateStats();
+
+  document.getElementById('goal-title').value = '';
+  document.getElementById('goal-finish').value = '';
+  document.getElementById('goal-deadline').value = '';
+
+  if (executedViaAi) {
+    showToast(`Goal draft ready from ${botObj.name}! Moved to Blocked.`, 'success');
+    logActivity(`Goal executed: "${title}" via ${botObj.name} -> Blocked draft`);
+  } else {
+    showToast(`Goal queued in Backlog (live AI not executed)`, 'warning');
+    logActivity(`Goal queued in Backlog: "${title}" (${goal.output})`);
+  }
 }
 
 function renderGoalHistory() {
   const list = document.getElementById('goal-log-list');
   if (!list) return;
-  const completed = goals.filter(g => g.status === 'completed');
+  const recent = goals.filter(g => g.status === 'completed' || g.status === 'queued');
 
-  if (completed.length === 0) {
-    list.innerHTML = '<p style="color:var(--muted);font-size:.82rem">No goals completed yet.</p>';
+  if (recent.length === 0) {
+    list.innerHTML = '<p style="color:var(--muted);font-size:.82rem">No goals launched yet.</p>';
     return;
   }
 
-  list.innerHTML = completed.reverse().map(g => `
+  list.innerHTML = [...recent].reverse().map(g => `
     <div class="goal-log-item glass">
-      <div class="goal-log-title">${escHtml(g.title)}</div>
+      <div class="goal-log-title">${escHtml(g.title)} <span style="font-size:.7rem;color:${g.status === 'completed' ? 'var(--green)' : 'var(--amber)'};">[${escHtml(g.status)}]</span></div>
       <div class="goal-log-output">${escHtml(g.output || '')}</div>
-      <div class="goal-log-time">&#128337; ${g.completedAt} &bull; Agent: ${g.bot}</div>
+      <div class="goal-log-time">&#128337; ${escHtml(g.completedAt || g.startedAt || '')} &bull; Agent: ${escHtml(g.bot)}</div>
     </div>
   `).join('');
 }
@@ -2204,17 +2822,32 @@ async function executeTerminalCmd() {
     if (cmd === 'clear') {
       consoleEl.innerHTML = '<div style="color:var(--muted);text-align:center;padding:24px;">BuildSmart Systems Real Cloud Terminal v3.0 initialized.</div>';
       return;
-    } 
-    
+    }
+
+    if (cmd === 'help') {
+      const helpText = [
+        'Available Real Commands:',
+        '  repos                   -> Fetch latest commits from selected bldsmartkenya-ctrl repo',
+        '  git status              -> Same as repos',
+        '  render health           -> Live check of https://global-auditor-api.onrender.com/health',
+        '  render benchmarks       -> Live check of https://global-auditor-api.onrender.com/benchmarks',
+        '  inspect: <url>          -> Run /api/scrape competitor/website audit on <url>',
+        '  build: <instructions>   -> Fetch file from GitHub, edit via NVIDIA NIM, and PUT commit to main',
+        '  clear                   -> Clear terminal output'
+      ].join('\n');
+      consoleEl.innerHTML += `<div style="margin-top:4px;color:#e2e8f0;white-space:pre-wrap;">${escHtml(helpText)}</div>`;
+      return;
+    }
+
     if (cmd === 'repos' || cmd === 'git status') {
       logActivity(`[${time}] Calling GitHub API for bldsmartkenya-ctrl/${repo} commits...`);
-      consoleEl.innerHTML += `<div style="color:var(--muted)">[${time}] Fetching recent commits for ${repo}...</div>`;
+      consoleEl.innerHTML += `<div style="color:var(--muted)">[${time}] Fetching recent commits for ${escHtml(repo)}...</div>`;
       
-      const res = await fetch(`https://api.github.com/repos/bldsmartkenya-ctrl/${repo}/commits?per_page=3`, { headers });
-      if (!res.ok) throw new Error(`GitHub API HTTP ${res.status} (Check GitHub Token in Manage tab)`);
+      const res = await fetch(`https://api.github.com/repos/bldsmartkenya-ctrl/${repo}/commits?per_page=5`, { headers });
+      if (!res.ok) throw new Error(`GitHub API HTTP ${res.status} (Private repos require GitHub PAT in Manage tab)`);
       const commits = await res.json();
 
-      let output = `Repository: bldsmartkenya-ctrl/${repo}\nBranch: main\nRecent Commits:\n`;
+      let output = `Repository: bldsmartkenya-ctrl/${repo}\nRecent Commits:\n`;
       if (Array.isArray(commits)) {
         commits.forEach((c) => {
           const sha = (c.sha || '').substring(0, 7);
@@ -2232,16 +2865,49 @@ async function executeTerminalCmd() {
       logActivity(`[${time}] Pinging Render API: global-auditor-api.onrender.com/health...`);
       consoleEl.innerHTML += `<div style="color:var(--muted)">[${time}] Pinging https://global-auditor-api.onrender.com/health ...</div>`;
 
-      const res = await fetch('https://global-auditor-api.onrender.com/health');
+      const json = await callRenderApi('/health');
       const latency = Math.round(performance.now() - startTime);
-      const json = await res.json();
 
-      const output = `HTTP/1.1 ${res.status} ${res.statusText}\nLatency: ${latency}ms\nResponse Body:\n${JSON.stringify(json, null, 2)}`;
+      const output = `HTTP 200 OK\nLatency: ${latency}ms\nResponse Body:\n${JSON.stringify(json, null, 2)}`;
       consoleEl.innerHTML += `<div style="margin-top:4px;color:var(--green);white-space:pre-wrap;">${escHtml(output)}</div>`;
-      logActivity(`Render API health check: Status ${res.status} (${latency}ms)`);
-    } 
+      logActivity(`Render API health check: OK (${latency}ms)`);
+    }
+
+    else if (cmd === 'render benchmarks' || cmd === 'benchmarks') {
+      const startTime = performance.now();
+      consoleEl.innerHTML += `<div style="color:var(--muted)">[${time}] Fetching https://global-auditor-api.onrender.com/benchmarks ...</div>`;
+      const json = await callRenderApi('/benchmarks');
+      const latency = Math.round(performance.now() - startTime);
+      const output = `HTTP 200 OK (${latency}ms)\n${JSON.stringify(json, null, 2).substring(0, 3000)}`;
+      consoleEl.innerHTML += `<div style="margin-top:4px;color:var(--green);white-space:pre-wrap;">${escHtml(output)}</div>`;
+      logActivity(`Fetched live Render benchmarks (${latency}ms)`);
+    }
+
+    else if (cmd.toLowerCase().startsWith('inspect:') || cmd.toLowerCase().startsWith('scrape:')) {
+      const activeBot = bots.find(b => b.id === selectedAgent);
+      if (activeBot?.permissions?.external === 'deny') {
+        throw new Error(`External access is set to DENY for active bot ${activeBot.name} in Bot Team.`);
+      }
+      const targetUrl = cmd.replace(/^(inspect:|scrape:)/i, '').trim();
+      if (!targetUrl) throw new Error('Provide a URL, e.g. inspect: https://buildsmart-kenya.pages.dev');
+      consoleEl.innerHTML += `<div style="color:var(--muted)">[${time}] Running /api/scrape on ${escHtml(targetUrl)} ...</div>`;
+      const sRes = await fetch('/api/scrape', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: targetUrl, apiKey })
+      });
+      const raw = await sRes.text();
+      let sJson;
+      try { sJson = JSON.parse(raw); } catch { throw new Error(`/api/scrape returned non-JSON (HTTP ${sRes.status} — requires Cloudflare Pages deployment).`); }
+      consoleEl.innerHTML += `<div style="margin-top:4px;color:#e2e8f0;white-space:pre-wrap;">${escHtml(JSON.stringify(sJson, null, 2))}</div>`;
+      logActivity(`Inspected URL via /api/scrape: ${targetUrl}`);
+    }
     
     else if (cmd.startsWith('build:') || cmd.startsWith('update:') || cmd.startsWith('fix:')) {
+      const activeBot = bots.find(b => b.id === selectedAgent);
+      if (activeBot?.permissions?.external === 'deny' || activeBot?.permissions?.files === 'deny') {
+        throw new Error(`Active bot ${activeBot.name} has files/external permission set to DENY in Bot Team.`);
+      }
       if (!token) {
         throw new Error('GitHub Personal Access Token is required in Manage tab for live repository pushes.');
       }
@@ -2251,7 +2917,7 @@ async function executeTerminalCmd() {
 
       const instructions = cmd.replace(/^(build:|update:|fix:)/i, '').trim();
       logActivity(`[${time}] Fetching ${filePath} from bldsmartkenya-ctrl/${repo}...`);
-      consoleEl.innerHTML += `<div style="color:var(--muted)">[${time}] Downloading ${filePath} from GitHub repository...</div>`;
+      consoleEl.innerHTML += `<div style="color:var(--muted)">[${time}] Downloading ${escHtml(filePath)} from GitHub repository...</div>`;
 
       // 1. Fetch file content from GitHub
       const fileRes = await fetch(`https://api.github.com/repos/bldsmartkenya-ctrl/${repo}/contents/${filePath}`, { headers });
@@ -2261,7 +2927,7 @@ async function executeTerminalCmd() {
       const fileSha = fileData.sha;
 
       logActivity(`[${time}] Sending file content & prompt to NVIDIA NIM via /api/chat...`);
-      consoleEl.innerHTML += `<div style="color:var(--muted)">[${time}] Requesting NVIDIA NIM (${model}) to apply edit: "${instructions}"...</div>`;
+      consoleEl.innerHTML += `<div style="color:var(--muted)">[${time}] Requesting NVIDIA NIM (${escHtml(model)}) to apply edit: "${escHtml(instructions)}"...</div>`;
 
       // 2. Call NVIDIA NIM via /api/chat proxy
       const prompt = `You are an expert software engineer. Given the following source code for "${filePath}", update it according to these instructions: "${instructions}". Return ONLY the complete, updated raw source code without markdown code fences or conversational text.`;
@@ -2283,7 +2949,9 @@ async function executeTerminalCmd() {
         })
       });
 
-      const aiJson = await aiRes.json();
+      const aiRaw = await aiRes.text();
+      let aiJson;
+      try { aiJson = JSON.parse(aiRaw); } catch { throw new Error(`/api/chat returned non-JSON (HTTP ${aiRes.status})`); }
       const updatedCode = aiJson.choices?.[0]?.message?.content || aiJson.error;
       if (!updatedCode || aiJson.error) {
         throw new Error(aiJson.error || 'NVIDIA NIM failed to generate code update');
@@ -2296,7 +2964,7 @@ async function executeTerminalCmd() {
       }
 
       logActivity(`[${time}] Committing updated ${filePath} to GitHub (PUT)...`);
-      consoleEl.innerHTML += `<div style="color:var(--muted)">[${time}] Committing and pushing updated ${filePath} to GitHub main branch...</div>`;
+      consoleEl.innerHTML += `<div style="color:var(--muted)">[${time}] Committing and pushing updated ${escHtml(filePath)} to GitHub main branch...</div>`;
 
       // 3. Commit & push back to GitHub via Contents API
       const encodedContent = btoa(unescape(encodeURIComponent(cleanCode)));
@@ -2330,8 +2998,7 @@ async function executeTerminalCmd() {
     } 
     
     else {
-      // General command handler or chat
-      consoleEl.innerHTML += `<div style="color:var(--muted)">Command executed. Type 'repos', 'render health', or 'build: <instructions>'.</div>`;
+      consoleEl.innerHTML += `<div style="color:var(--muted)">Unknown command. Type 'help', 'repos', 'render health', 'render benchmarks', 'inspect: &lt;url&gt;', or 'build: &lt;instructions&gt;'.</div>`;
     }
 
   } catch (err) {
@@ -2409,8 +3076,78 @@ function getStoredNvidiaKey() {
   return apiConfig.apiKey || localStorage.getItem('nvidia_api_key') || '';
 }
 
+function getStoredRenderAdminKey() {
+  const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
+  return apiConfig.renderAdminKey || localStorage.getItem('render_admin_key') || '';
+}
+
+async function callRenderApi(path, options = {}) {
+  const url = `https://global-auditor-api.onrender.com${path}`;
+  const method = (options.method || 'GET').toUpperCase();
+  const customHeaders = options.headers || {};
+  const payload = options.body;
+
+  // 1. Try direct fetch first (works on *.pages.dev and public endpoints)
+  try {
+    const directHeaders = { ...customHeaders };
+    if (payload && method !== 'GET') directHeaders['Content-Type'] = 'application/json';
+    const res = await fetch(url, {
+      method,
+      headers: directHeaders,
+      body: payload && method !== 'GET' ? JSON.stringify(payload) : undefined
+    });
+    const text = await res.text();
+    let data;
+    try { data = JSON.parse(text); } catch { data = { raw: text }; }
+    if (!res.ok) throw new Error(data.detail || data.error || `HTTP ${res.status}`);
+    return data;
+  } catch (directErr) {
+    // 2. Fallback through /api/chat Cloudflare proxy (bypasses browser CORS on x-admin-key/custom origins)
+    const proxyRes = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        endpoint: url,
+        method,
+        payload,
+        customHeaders
+      })
+    });
+    const raw = await proxyRes.text();
+    let data;
+    try { data = JSON.parse(raw); } catch {
+      throw directErr;
+    }
+    if (!proxyRes.ok) {
+      throw new Error(data.detail || data.error || directErr.message || `HTTP ${proxyRes.status}`);
+    }
+    return data;
+  }
+}
+
+async function loadRenderBenchmarks() {
+  const box = document.getElementById('render-benchmarks-box');
+  if (!box) return;
+  box.innerHTML = '<span style="color:var(--amber);">Loading live benchmarks from Render...</span>';
+  try {
+    const data = await callRenderApi('/benchmarks');
+    if (data && typeof data === 'object') {
+      const entries = Object.entries(data);
+      box.innerHTML = `
+        <div style="color:var(--green);margin-bottom:8px;">Loaded ${entries.length} benchmark section(s) from global-auditor-api.onrender.com/benchmarks</div>
+        <pre style="white-space:pre-wrap;color:var(--text);font-size:.72rem;background:var(--glass);padding:10px;border-radius:6px;border:1px solid var(--glass-border);">${escHtml(JSON.stringify(data, null, 2))}</pre>
+      `;
+    } else {
+      box.innerHTML = `<pre style="white-space:pre-wrap;color:var(--text);font-size:.72rem;">${escHtml(JSON.stringify(data, null, 2))}</pre>`;
+    }
+  } catch (err) {
+    box.innerHTML = `<span style="color:var(--red);">Could not load /benchmarks: ${escHtml(err.message)}</span>`;
+  }
+}
+
 async function initPlatformsHub() {
   checkRenderHealth();
+  loadRenderBenchmarks();
 
   const token = getStoredGithubToken();
   const registryEl = document.getElementById('platforms-registry');
@@ -2452,6 +3189,25 @@ async function initPlatformsHub() {
   }
 }
 
+async function updateRenderLeadStatus(leadId, newStatus) {
+  const adminKey = getStoredRenderAdminKey();
+  if (!adminKey) {
+    showToast('Render Admin Key required in Manage tab to update lead status', 'error');
+    return;
+  }
+  try {
+    await callRenderApi(`/admin/leads/${encodeURIComponent(leadId)}`, {
+      method: 'PATCH',
+      headers: { 'x-admin-key': adminKey },
+      body: { status: newStatus }
+    });
+    showToast(`Lead #${leadId} marked "${newStatus}" in Render Postgres`, 'success');
+    logActivity(`Updated Render lead #${leadId} status -> ${newStatus}`);
+  } catch (err) {
+    showToast(`Failed to update lead: ${err.message}`, 'error');
+  }
+}
+
 async function renderLeadLog() {
   const leadLogEl = document.getElementById('lead-log');
   if (!leadLogEl) return;
@@ -2462,15 +3218,74 @@ async function renderLeadLog() {
   } catch (e) { localLeads = []; }
 
   let htmlParts = [];
+  const adminKey = getStoredRenderAdminKey();
+
+  if (adminKey) {
+    try {
+      const stats = await callRenderApi('/admin/stats', {
+        headers: { 'x-admin-key': adminKey }
+      });
+      const kpis = stats.kpis || {};
+      const recentLeads = Array.isArray(stats.recent_leads) ? stats.recent_leads : [];
+      const recentSales = Array.isArray(stats.recent_sales) ? stats.recent_sales : [];
+
+      htmlParts.push(`
+        <div style="margin-bottom:14px;padding:10px;background:var(--glass);border:1px solid var(--green);border-radius:6px;">
+          <div style="color:var(--green);font-weight:600;margin-bottom:6px;">Live Render Postgres (/admin/stats)</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;font-size:.74rem;">
+            <div><strong>Audits:</strong> ${escHtml(String(kpis.audits_total ?? 0))} (${escHtml(String(kpis.audits_7d ?? 0))} / 7d)</div>
+            <div><strong>Sales:</strong> ${escHtml(String(kpis.sales_count ?? 0))} ($${escHtml(String(kpis.revenue_all_usd ?? 0))})</div>
+            <div><strong>Leads:</strong> ${escHtml(String(kpis.leads_new ?? 0))} new / ${escHtml(String(kpis.leads_total ?? 0))} total</div>
+            <div><strong>API Keys:</strong> ${escHtml(String(kpis.active_keys ?? 0))}</div>
+          </div>
+        </div>
+      `);
+
+      if (recentLeads.length > 0) {
+        const statuses = ['new', 'drafted', 'posted', 'closed', 'ignored'];
+        htmlParts.push(`
+          <div style="margin-bottom:12px;">
+            <div style="color:var(--cyan);font-weight:600;margin-bottom:6px;">Live Postgres Leads (${recentLeads.length})</div>
+            ${recentLeads.map(l => `
+              <div style="padding:6px 8px;margin-bottom:4px;background:var(--glass);border:1px solid var(--glass-border);border-radius:6px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+                <span><strong>#${escHtml(String(l.id ?? ''))}</strong> ${escHtml(l.email || l.whatsapp || 'unknown')} &bull; <span style="color:var(--cyan);">${escHtml(l.niche || l.site || '')}</span></span>
+                <select onchange="updateRenderLeadStatus('${escHtml(String(l.id ?? ''))}', this.value)" style="padding:2px 6px;border-radius:4px;border:1px solid var(--glass-border);background:var(--surface);color:var(--text);font-size:.72rem;">
+                  ${statuses.map(st => `<option value="${st}" ${l.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+                </select>
+              </div>
+            `).join('')}
+          </div>
+        `);
+      }
+
+      if (recentSales.length > 0) {
+        htmlParts.push(`
+          <div style="margin-bottom:12px;">
+            <div style="color:var(--green);font-weight:600;margin-bottom:6px;">Recent Verified Sales (${recentSales.length})</div>
+            ${recentSales.slice(0, 8).map(s => `
+              <div style="padding:5px 8px;margin-bottom:4px;background:var(--glass);border:1px solid var(--glass-border);border-radius:6px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+                <span>${escHtml(s.email || s.reference || 'Sale')} (${escHtml(s.niche || '')})</span>
+                <span style="color:var(--green);">${escHtml(String(s.currency || 'USD'))} ${escHtml(String(s.amount ?? s.amount_usd ?? ''))}</span>
+              </div>
+            `).join('')}
+          </div>
+        `);
+      }
+    } catch (statsErr) {
+      htmlParts.push(`<div style="margin-bottom:10px;padding:8px;border:1px solid var(--red);border-radius:6px;color:var(--red);">Render /admin/stats error: ${escHtml(statsErr.message)}</div>`);
+    }
+  } else {
+    htmlParts.push(`<div style="margin-bottom:10px;padding:8px;background:var(--glass);border:1px solid var(--amber);border-radius:6px;color:var(--amber);font-size:.74rem;">Live Render Postgres KPIs &amp; lead statuses require your <strong>Render Admin Key</strong> in the Manage tab. New leads submitted below still save directly to <code>POST /webhook/save-lead</code>.</div>`);
+  }
 
   if (localLeads.length > 0) {
     htmlParts.push(`
       <div style="margin-bottom:12px;">
-        <div style="color:var(--cyan);font-weight:600;margin-bottom:6px;">Captured Leads (${localLeads.length})</div>
+        <div style="color:var(--cyan);font-weight:600;margin-bottom:6px;">Browser-Captured Leads (${localLeads.length})</div>
         ${localLeads.map(l => `
           <div style="padding:6px 8px;margin-bottom:4px;background:var(--glass);border:1px solid var(--glass-border);border-radius:6px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
-            <span><strong>${escHtml(l.name)}</strong> &bull; ${escHtml(l.phone)}</span>
-            <span style="color:var(--green);">${escHtml(l.platform)} &bull; ${escHtml(l.tier || '')}</span>
+            <span><strong>${escHtml(l.name)}</strong> &bull; ${escHtml(l.phone || l.email || '')}${l.renderLeadId ? ' &bull; Render #' + escHtml(String(l.renderLeadId)) : ''}</span>
+            <span style="color:var(--green);">${escHtml(l.platform)} &bull; ${escHtml(l.status || '')}</span>
           </div>
         `).join('')}
       </div>
@@ -2480,63 +3295,83 @@ async function renderLeadLog() {
   const token = getStoredGithubToken();
   try {
     let briefJson = null;
-    let socialJson = null;
     let stateText = '';
 
     if (token) {
       const headers = { 'Accept': 'application/vnd.github.v3+json', 'Authorization': 'token ' + token };
-      const [briefRes, socialRes, stateRes] = await Promise.all([
+      const [briefRes, stateRes] = await Promise.all([
         fetch('https://api.github.com/repos/bldsmartkenya-ctrl/WORKAREA/contents/data/daily-brief.json', { headers }).catch(() => null),
-        fetch('https://api.github.com/repos/bldsmartkenya-ctrl/WORKAREA/contents/data/social-queue.json', { headers }).catch(() => null),
         fetch('https://api.github.com/repos/bldsmartkenya-ctrl/WORKAREA/contents/agent-os-state.json', { headers }).catch(() => null)
       ]);
       if (briefRes && briefRes.ok) {
         const d = await briefRes.json();
         if (d.content) briefJson = JSON.parse(decodeGitHubBase64(d.content));
       }
-      if (socialRes && socialRes.ok) {
-        const d = await socialRes.json();
-        if (d.content) socialJson = JSON.parse(decodeGitHubBase64(d.content));
-      }
       if (stateRes && stateRes.ok) {
         const d = await stateRes.json();
         if (d.content) stateText = decodeGitHubBase64(d.content);
       }
     } else {
-      const [briefRes, socialRes] = await Promise.all([
-        fetch('/data/daily-brief.json').catch(() => null),
-        fetch('/data/social-queue.json').catch(() => null)
-      ]);
+      const briefRes = await fetch('/data/daily-brief.json').catch(() => null);
       if (briefRes && briefRes.ok) briefJson = await briefRes.json();
-      if (socialRes && socialRes.ok) socialJson = await socialRes.json();
     }
 
     if (briefJson) {
-      htmlParts.push(`<div style="margin-bottom:10px;"><strong style="color:var(--accent);">Daily Brief:</strong><pre style="color:var(--text);white-space:pre-wrap;font-size:.72rem;margin-top:4px;">${escHtml(JSON.stringify(briefJson, null, 2).substring(0, 500))}</pre></div>`);
-    }
-    if (socialJson) {
-      htmlParts.push(`<div style="margin-bottom:10px;"><strong style="color:var(--accent);">Social Queue:</strong><pre style="color:var(--text);white-space:pre-wrap;font-size:.72rem;margin-top:4px;">${escHtml(JSON.stringify(socialJson, null, 2).substring(0, 500))}</pre></div>`);
+      htmlParts.push(`<div style="margin-bottom:10px;"><strong style="color:var(--accent);">Daily Brief (${escHtml(briefJson.date || 'saved')}):</strong><pre style="color:var(--text);white-space:pre-wrap;font-size:.72rem;margin-top:4px;">${escHtml(JSON.stringify(briefJson, null, 2).substring(0, 600))}</pre></div>`);
     }
     if (stateText) {
-      htmlParts.push(`<div><strong style="color:var(--accent);">GitHub Lead State:</strong><pre style="color:var(--text);white-space:pre-wrap;font-size:.72rem;margin-top:4px;">${escHtml(stateText)}</pre></div>`);
+      htmlParts.push(`<div><strong style="color:var(--accent);">GitHub Lead State (agent-os-state.json):</strong><pre style="color:var(--text);white-space:pre-wrap;font-size:.72rem;margin-top:4px;">${escHtml(stateText.substring(0, 800))}</pre></div>`);
     }
   } catch (err) {
-    htmlParts.push(`<div style="color:var(--red);">Error syncing data: ${escHtml(err.message)}</div>`);
+    htmlParts.push(`<div style="color:var(--red);">Error syncing GitHub data: ${escHtml(err.message)}</div>`);
   }
 
   leadLogEl.innerHTML = htmlParts.length > 0
     ? htmlParts.join('')
-    : '<div style="color:var(--muted)">No leads captured yet. Add a lead below or configure GitHub token in Manage.</div>';
+    : '<div style="color:var(--muted)">No leads captured yet. Add a lead below or configure Render Admin Key / GitHub PAT in Manage.</div>';
 }
 
 function escapeHtml(text) {
   return escHtml(text);
 }
 
+function renderSocialDraftCard(item, idx) {
+  const waHref = `https://wa.me/254740692214?text=${encodeURIComponent(item.text || '')}`;
+  return `
+    <div style="padding:10px;margin-bottom:8px;background:var(--surface);border:1px solid var(--glass-border);border-radius:6px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:.72rem;color:var(--cyan);margin-bottom:4px;gap:8px;flex-wrap:wrap;">
+        <span><strong>${escHtml(item.platform || 'BuildSmart')}</strong> &bull; ${escHtml((item.channel || '').toUpperCase())} &bull; <span style="color:${item.isLiveAi ? 'var(--green)' : 'var(--amber)'};">${item.isLiveAi ? 'Live AI' : 'Offline Template'}</span></span>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <span style="color:var(--muted);">${escHtml(item.createdAt || '')}</span>
+          <button class="btn btn-sm" style="padding:2px 7px;font-size:.66rem;" onclick="copySocialDraft(${idx})">Copy</button>
+          <a class="btn btn-sm" style="padding:2px 7px;font-size:.66rem;text-decoration:none;color:var(--green);" href="${waHref}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+        </div>
+      </div>
+      <div style="font-size:.78rem;color:var(--text);white-space:pre-wrap;line-height:1.4;">${escHtml(item.text || '')}</div>
+    </div>
+  `;
+}
+
+function copySocialDraft(idx) {
+  let drafts = [];
+  try { drafts = JSON.parse(localStorage.getItem('buildsmart_agentos_social_drafts')) || []; } catch { drafts = []; }
+  if (drafts[idx] && drafts[idx].text) {
+    navigator.clipboard.writeText(drafts[idx].text);
+    showToast('Campaign copy copied to clipboard', 'success');
+  }
+}
+
 async function initSocialStudio() {
   const queueLogEl = document.getElementById('social-queue-log');
   if (!queueLogEl) return;
   const token = getStoredGithubToken();
+
+  let htmlParts = [];
+  let savedDrafts = [];
+  try { savedDrafts = JSON.parse(localStorage.getItem('buildsmart_agentos_social_drafts')) || []; } catch { savedDrafts = []; }
+  if (savedDrafts.length > 0) {
+    htmlParts.push(savedDrafts.map((d, i) => renderSocialDraftCard(d, i)).join(''));
+  }
 
   try {
     let socialData = null;
@@ -2555,32 +3390,28 @@ async function initSocialStudio() {
     }
 
     if (!socialData) {
-      const localRes = await fetch('/data/social-queue.json');
-      if (localRes.ok) {
+      const localRes = await fetch('/data/social-queue.json').catch(() => null);
+      if (localRes && localRes.ok) {
         socialData = await localRes.json();
       }
     }
 
-    if (!socialData) {
-      queueLogEl.innerHTML = '<div style="color:var(--muted)">No queued posts yet. Click Generate Campaign above to create a draft.</div>';
-      return;
+    if (socialData) {
+      let html = '<div class="glass" style="padding:12px;margin-bottom:12px;"><h4 style="margin-bottom:8px;color:var(--accent);">Repo Social Queue (data/social-queue.json)</h4>';
+      if (socialData.x_twitter) html += `<p style="margin-bottom:6px;"><strong>X/Twitter:</strong> ${escHtml(socialData.x_twitter)}</p>`;
+      if (socialData.linkedin) html += `<p style="margin-bottom:6px;"><strong>LinkedIn:</strong> ${escHtml(socialData.linkedin.substring(0, 240))}${socialData.linkedin.length > 240 ? '...' : ''}</p>`;
+      if (socialData.whatsapp_status) html += `<p style="margin-bottom:6px;"><strong>WhatsApp Status:</strong> ${escHtml(socialData.whatsapp_status)}</p>`;
+      if (socialData.tiktok) html += `<p style="margin-bottom:6px;"><strong>TikTok/Reels:</strong> ${escHtml(socialData.tiktok)}</p>`;
+      html += `<p style="color:var(--muted);font-size:.72rem;"><em>Updated: ${escHtml(socialData.date ? new Date(socialData.date).toLocaleString() : 'unknown')}</em></p>`;
+      html += '</div>';
+      htmlParts.push(html);
     }
 
-    let html = '<div class="glass" style="padding:12px;margin-bottom:12px;"><h4 style="margin-bottom:8px;color:var(--accent);">Social Queue</h4>';
-    if (socialData.x_twitter) {
-      html += `<p style="margin-bottom:6px;"><strong>X/Twitter:</strong> ${escHtml(socialData.x_twitter)}</p>`;
-    }
-    if (socialData.linkedin) {
-      html += `<p style="margin-bottom:6px;"><strong>LinkedIn:</strong> ${escHtml(socialData.linkedin.substring(0, 200))}${socialData.linkedin.length > 200 ? '...' : ''}</p>`;
-    }
-    if (socialData.whatsapp_status) {
-      html += `<p style="margin-bottom:6px;"><strong>WhatsApp Status:</strong> ${escHtml(socialData.whatsapp_status)}</p>`;
-    }
-    html += `<p style="color:var(--muted);font-size:.72rem;"><em>Generated: ${escHtml(socialData.date ? new Date(socialData.date).toLocaleString() : 'unknown')}</em></p>`;
-    html += '</div>';
-    queueLogEl.innerHTML = html;
+    queueLogEl.innerHTML = htmlParts.length > 0
+      ? htmlParts.join('')
+      : '<div style="color:var(--muted)">No queued posts yet. Click Generate Campaign above to create a draft.</div>';
   } catch (err) {
-    queueLogEl.innerHTML = `<div style="color:var(--red)">Error loading social queue: ${escHtml(err.message)}</div>`;
+    queueLogEl.innerHTML = htmlParts.join('') + `<div style="color:var(--red)">Error loading social queue: ${escHtml(err.message)}</div>`;
   }
 }
 
@@ -2638,55 +3469,30 @@ async function checkRenderHealth() {
 
   const startTime = performance.now();
   try {
-    const res = await fetch('https://global-auditor-api.onrender.com/health');
+    const data = await callRenderApi('/health');
     const latency = Math.round(performance.now() - startTime);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
     statusEl.innerHTML = `
       <div style="color:var(--green);font-weight:600;margin-bottom:6px;">
         <span class="pulse" style="color:var(--green)">●</span> Online &bull; Latency: ${latency}ms
       </div>
       <div style="font-size:.72rem;color:var(--muted);line-height:1.4;">
-        Status: <span style="color:var(--cyan)">${escHtml(data.status || 'ok')}</span> &bull; Service: <span style="color:var(--text)">${escHtml(data.service || 'global-auditor-api')}</span><br>
-        Region: <span style="color:var(--text)">${escHtml(data.render_region || 'oregon')}</span> &bull; CPU: <span style="color:var(--text)">${escHtml(data.cpu_usage || '0.15%')}</span> &bull; Memory: <span style="color:var(--text)">${escHtml(data.memory || '96MB/512MB')}</span>
+        Status: <span style="color:var(--cyan)">${escHtml(data.status || 'ok')}</span> &bull; Service: <span style="color:var(--text)">${escHtml(data.service || 'global-auditor-api')}</span>
+        ${data.db ? ` &bull; DB: <span style="color:var(--green)">${escHtml(String(data.db))}</span>` : ''}
       </div>
     `;
     showToast(`Render API online (${latency}ms)`, 'success');
-    logActivity(`Render API health: status ${res.status} (${latency}ms)`);
+    logActivity(`Render API health: ok (${latency}ms)`);
   } catch (err) {
-    try {
-      const res = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          endpoint: 'https://global-auditor-api.onrender.com/health',
-          apiKey: localStorage.getItem('nvidia_api_key') || '',
-          method: 'GET'
-        })
-      });
-      const data = await res.json();
-      const latency = Math.round(performance.now() - startTime);
-      statusEl.innerHTML = `
-        <div style="color:var(--green);font-weight:600;margin-bottom:6px;">
-          <span class="pulse" style="color:var(--green)">●</span> Online (via proxy) &bull; Latency: ${latency}ms
-        </div>
-        <div style="font-size:.72rem;color:var(--muted);line-height:1.4;">
-          Service: ${escHtml(data.service || 'global-auditor-api')} &bull; Status: ${escHtml(data.status || 'ok')}
-        </div>
-      `;
-      showToast(`Render API online (${latency}ms)`, 'success');
-      logActivity(`Render API online via proxy (${latency}ms)`);
-    } catch (proxyErr) {
-      statusEl.innerHTML = `<span style="color:var(--red)">●</span> Offline / Unreachable: ${escHtml(err.message)}`;
-      showToast('Render API health check failed', 'error');
-      logActivity(`Render health check error: ${err.message}`);
-    }
+    statusEl.innerHTML = `<span style="color:var(--red)">●</span> Offline / Unreachable: ${escHtml(err.message)}`;
+    showToast('Render API health check failed', 'error');
+    logActivity(`Render health check error: ${err.message}`);
   }
 }
 
 function openPlatformLink(repo, domain) {
   const map = {
     'bldsmartkenya-ctrl/buildsmart-kenya': 'https://buildsmart-kenya.pages.dev',
+    'bldsmartkenya-ctrl/buildsmart-kenya2': 'https://buildsmart-kenya.pages.dev',
     'buildsmart-kenya-ctrl/buildsmart-kenya': 'https://buildsmart-kenya.pages.dev',
     'bldsmartkenya-ctrl/Gari_Smart': 'https://gari-smart.pages.dev',
     'bldsmartkenya-ctrl/freight': 'https://freight-61x.pages.dev',
@@ -2708,15 +3514,50 @@ function openPlatformLink(repo, domain) {
 async function addLeadToGitHub() {
   const nameEl = document.getElementById('lead-name');
   const phoneEl = document.getElementById('lead-phone');
+  const emailEl = document.getElementById('lead-email');
   const platformEl = document.getElementById('lead-platform');
 
   const name = nameEl ? nameEl.value.trim() : '';
   const phone = phoneEl ? phoneEl.value.trim() : '';
+  const email = emailEl ? emailEl.value.trim() : '';
   const platform = platformEl ? platformEl.value : 'BuildSmart Kenya';
 
-  if (!name || !phone) {
-    showToast('Please provide both lead name and phone number', 'error');
+  if (!name || (!phone && !email)) {
+    showToast('Provide lead name and a WhatsApp/phone or email', 'error');
     return;
+  }
+
+  const platformMeta = {
+    'BuildSmart Kenya': { niche: 'construction', site: 'buildsmart-kenya.pages.dev' },
+    'GariSmart': { niche: 'mechanic', site: 'gari-smart.pages.dev' },
+    'FreightCheck': { niche: 'freight', site: 'freight-61x.pages.dev' },
+    'ShambaShield': { niche: 'land', site: 'shambashield.pages.dev' },
+    'LeaseShield': { niche: 'lease', site: 'lease-dxh.pages.dev' }
+  }[platform] || { niche: 'construction', site: 'buildsmart-kenya.pages.dev' };
+
+  let renderLeadId = null;
+  let renderStatusMsg = '';
+  try {
+    const res = await callRenderApi('/webhook/save-lead', {
+      method: 'POST',
+      body: {
+        email: email || undefined,
+        whatsapp: phone || undefined,
+        site: platformMeta.site,
+        niche: platformMeta.niche,
+        country: 'KE',
+        currency: 'KES',
+        text: `Agent OS Lead: ${name} (${platform})`
+      }
+    });
+    if (res && res.ok) {
+      renderLeadId = res.lead_id || null;
+      renderStatusMsg = `Saved to Render Postgres (Lead #${renderLeadId || 'ok'})`;
+      logActivity(`Saved lead to Render Postgres /webhook/save-lead: #${renderLeadId} (${name})`);
+    }
+  } catch (renderErr) {
+    renderStatusMsg = `Render save skipped (${renderErr.message})`;
+    logActivity(`Render /webhook/save-lead error for ${name}: ${renderErr.message}`);
   }
 
   let leads = [];
@@ -2726,12 +3567,14 @@ async function addLeadToGitHub() {
 
   const newLead = {
     id: 'lead_' + Date.now(),
+    renderLeadId,
     name,
     phone,
+    email,
     platform,
     tier: 'Single Audit (KES 500)',
     date: new Date().toLocaleDateString(),
-    status: 'Captured'
+    status: renderLeadId ? 'Saved (Render)' : 'Local Only'
   };
 
   leads.unshift(newLead);
@@ -2740,12 +3583,12 @@ async function addLeadToGitHub() {
 
   if (nameEl) nameEl.value = '';
   if (phoneEl) phoneEl.value = '';
+  if (emailEl) emailEl.value = '';
 
-  showToast(`Lead added: ${name}`, 'success');
-  logActivity(`New lead recorded for ${platform}: ${name} (${phone})`);
+  showToast(`Lead added: ${name} — ${renderStatusMsg}`, renderLeadId ? 'success' : 'info');
+  logActivity(`New lead recorded for ${platform}: ${name} (${phone || email})`);
 
-  const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
-  const token = apiConfig.githubToken || localStorage.getItem('github-token') || '';
+  const token = getStoredGithubToken();
   if (token) {
     try {
       logActivity('Syncing lead to GitHub repository bldsmartkenya-ctrl/WORKAREA...');
@@ -2759,7 +3602,7 @@ async function addLeadToGitHub() {
       }
       const content = btoa(unescape(encodeURIComponent(JSON.stringify({
         lastUpdated: new Date().toISOString(),
-        principal: 'Alex Kiigu',
+        principal: 'Alex Mwangi',
         leads: leads
       }, null, 2))));
 
@@ -2809,13 +3652,13 @@ async function generateCampaign() {
   const platform = selectedSocialPlatform;
 
   showToast(`Generating ${channel.toUpperCase()} campaign for ${platform}...`, 'info');
-  logActivity(`Generating ${channel} campaign for ${platform} via AI...`);
+  logActivity(`Generating ${channel} campaign for ${platform}...`);
 
   const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
-  const apiKey = apiConfig.apiKey || localStorage.getItem('nvidia_api_key') || '';
+  const apiKey = getStoredNvidiaKey();
   const model = localStorage.getItem('nvidia_model') || apiConfig.modelName || 'nvidia/nemotron-3.5-lightning-30b-a3b';
 
-  const systemPrompt = `You are Writer, autonomous copywriter for BuildSmart Systems (Alex Kiigu, Nairobi/Kiambu, Kenya).
+  const systemPrompt = `You are Writer, autonomous copywriter for BuildSmart Systems (Alex Mwangi, Nairobi/Kiambu, Kenya).
 Platforms: BuildSmart Kenya, GariSmart, FreightCheck, ShambaShield, LeaseShield.
 KES Pricing: KES 500 Single Audit, KES 8,000–15,000 Trial Bundle, KES 10,000 Funnel Activation, KES 2,000/mo Care Plan.
 WhatsApp: +254 740 692 214 (wa.me/254740692214).
@@ -2824,12 +3667,13 @@ Create a high-converting ${channel.toUpperCase()} post for ${platform}. Output o
   const userPrompt = `Create a campaign post for platform: ${platform} on channel: ${channel}.`;
 
   let postContent = '';
+  let isLiveAi = false;
   if (!apiKey) {
     postContent = `🇰🇪 Planning a project with ${platform}? Don't risk expensive contractor or import guesswork.\n\n` +
       `✅ Get a full audit breakdown for just KES 500.\n` +
       `✅ Instant verification & report delivery.\n` +
       `✅ Direct assistance via WhatsApp.\n\n` +
-      `📲 Message Alex Kiigu on WhatsApp: wa.me/254740692214 to audit your quote today!`;
+      `📲 Message Alex Mwangi on WhatsApp: wa.me/254740692214 to audit your quote today!`;
   } else {
     try {
       const res = await fetch('/api/chat', {
@@ -2848,29 +3692,68 @@ Create a high-converting ${channel.toUpperCase()} post for ${platform}. Output o
           }
         })
       });
-      const data = await res.json();
-      postContent = data.choices?.[0]?.message?.content || data.error || 'Generated campaign draft ready.';
+      const raw = await res.text();
+      let data;
+      try { data = JSON.parse(raw); } catch { throw new Error(`/api/chat returned non-JSON (HTTP ${res.status})`); }
+      if (data.choices?.[0]?.message?.content) {
+        postContent = data.choices[0].message.content;
+        isLiveAi = true;
+      } else {
+        throw new Error(data.error || 'No content returned');
+      }
     } catch (err) {
-      postContent = `[Draft] Fast-track your ${platform} verification in Kenya for KES 500. Message wa.me/254740692214.`;
+      postContent = `[Offline Template — ${err.message}] Fast-track your ${platform} verification in Kenya for KES 500. Message wa.me/254740692214.`;
     }
   }
 
-  const queueEl = document.getElementById('social-queue-log');
-  if (queueEl) {
-    const cardHtml = `
-      <div style="padding:10px;margin-bottom:8px;background:var(--surface);border:1px solid var(--glass-border);border-radius:6px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;font-size:.72rem;color:var(--cyan);margin-bottom:4px;">
-          <span><strong>${escHtml(platform)}</strong> &bull; ${escHtml(channel.toUpperCase())}</span>
-          <span style="color:var(--muted);">${new Date().toLocaleTimeString()}</span>
-        </div>
-        <div style="font-size:.78rem;color:var(--text);white-space:pre-wrap;line-height:1.4;">${escHtml(postContent)}</div>
-      </div>
-    `;
-    queueEl.innerHTML = cardHtml + queueEl.innerHTML;
+  let drafts = [];
+  try { drafts = JSON.parse(localStorage.getItem('buildsmart_agentos_social_drafts')) || []; } catch { drafts = []; }
+  drafts.unshift({
+    platform,
+    channel,
+    text: postContent,
+    isLiveAi,
+    createdAt: new Date().toLocaleTimeString()
+  });
+  drafts = drafts.slice(0, 20);
+  localStorage.setItem('buildsmart_agentos_social_drafts', JSON.stringify(drafts));
+
+  const ghToken = getStoredGithubToken();
+  if (ghToken) {
+    try {
+      const headers = { 'Accept': 'application/vnd.github.v3+json', 'Authorization': `token ${ghToken}` };
+      const checkRes = await fetch('https://api.github.com/repos/bldsmartkenya-ctrl/WORKAREA/contents/data/social-queue.json', { headers });
+      let existing = {};
+      let sha = undefined;
+      if (checkRes.ok) {
+        const fd = await checkRes.json();
+        sha = fd.sha;
+        try { existing = JSON.parse(decodeGitHubBase64(fd.content || '')); } catch {}
+      }
+      const fieldMap = { x: 'x_twitter', linkedin: 'linkedin', whatsapp: 'whatsapp_status', tiktok: 'tiktok' };
+      existing.date = new Date().toISOString();
+      existing[fieldMap[channel] || channel] = postContent;
+      existing.last_platform = platform;
+      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(existing, null, 2))));
+      await fetch('https://api.github.com/repos/bldsmartkenya-ctrl/WORKAREA/contents/data/social-queue.json', {
+        method: 'PUT',
+        headers: { ...headers, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: `Update social queue: ${platform} (${channel})`,
+          content: encoded,
+          sha,
+          branch: 'main'
+        })
+      });
+      logActivity(`Synced ${channel} draft for ${platform} to GitHub data/social-queue.json`);
+    } catch (ghErr) {
+      logActivity(`Social queue GitHub sync error: ${ghErr.message}`);
+    }
   }
 
-  showToast('Campaign generated and added to queue!', 'success');
-  logActivity(`Campaign draft created for ${platform} (${channel})`);
+  initSocialStudio();
+  showToast(isLiveAi ? 'Live AI campaign draft added to queue!' : 'Offline template draft added to queue', isLiveAi ? 'success' : 'info');
+  logActivity(`Campaign draft created for ${platform} (${channel}, ${isLiveAi ? 'Live AI' : 'Offline Template'})`);
 }
 
 let lastMastermindPlan = [];
@@ -2889,18 +3772,20 @@ async function runMastermindRound() {
   logActivity(`Mastermind Roundtable started: "${strategicPrompt}"`);
 
   const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
-  const apiKey = apiConfig.apiKey || localStorage.getItem('nvidia_api_key') || '';
+  const apiKey = getStoredNvidiaKey();
   const model = localStorage.getItem('nvidia_model') || apiConfig.modelName || 'nvidia/nemotron-3.5-lightning-30b-a3b';
 
   const defaultInsights = [
     { bot: 'Scout', color: '#06b6d4', role: 'Research & SEO Shovels', insight: 'Kiambu land search volume is up 34% this month. Target keyword "title deed search Kiambu" and push localized landing pages for Ruiru, Kikuyu, and Limuru with instant KES 500 check.' },
-    { bot: 'Writer', color: '#f59e0b', role: 'Drafts & KES Proposals', insight: 'Deploy WhatsApp auto-followup: "Habari, Alex Kiigu here from ShambaShield. We noticed you checked a plot in Kiambu. Would you like our surveyor-verified due diligence dossier for KES 500?"' },
+    { bot: 'Writer', color: '#f59e0b', role: 'Drafts & KES Proposals', insight: 'Deploy WhatsApp auto-followup: "Habari, Alex Mwangi here from ShambaShield. We noticed you checked a plot in Kiambu. Would you like our surveyor-verified due diligence dossier for KES 500?"' },
     { bot: 'Designer', color: '#ec4899', role: 'Visual & Calculator UX', insight: 'Add a 1-click Paystack M-Pesa STK push trigger right after the plot risk score displays. Zero-scroll mobile layout increases conversion by 40%.' },
     { bot: 'Mentor', color: '#22c55e', role: 'Platform Q&A & Pricing', insight: 'Offer the KES 500 single audit as a 100% credit toward the KES 10,000 Funnel Activation package. Client pays net KES 9,500 if upgraded within 48 hours.' },
     { bot: 'Keeper', color: '#6366f1', role: 'Fact-Checker & API Guard', insight: 'Ensure all title verification checks route through global-auditor-api.onrender.com with verified HMAC webhook signatures. Fails-closed if Paystack key is missing.' }
   ];
 
   let botInsights = defaultInsights;
+  let isLiveMastermind = false;
+  let apiErrorMsg = '';
 
   if (apiKey) {
     try {
@@ -2916,7 +3801,7 @@ async function runMastermindRound() {
             messages: [
               {
                 role: 'system',
-                content: `You are the Mastermind executive committee for BuildSmart Systems (Alex Kiigu, Nairobi/Kiambu, Kenya, 5 platforms, KES pricing). Respond as 5 distinct agents:
+                content: `You are the Mastermind executive committee for BuildSmart Systems (Alex Mwangi, Nairobi/Kiambu, Kenya, 5 platforms, KES pricing). Respond as 5 distinct agents:
 1. SCOUT (Market & SEO)
 2. WRITER (Messaging & Outreach)
 3. DESIGNER (UX & Conversion)
@@ -2929,7 +3814,9 @@ Give 2 succinct, high-impact tactical sentences per agent. Format with clear tag
           }
         })
       });
-      const data = await res.json();
+      const raw = await res.text();
+      let data;
+      try { data = JSON.parse(raw); } catch { throw new Error(`/api/chat returned non-JSON (HTTP ${res.status})`); }
       const content = data.choices?.[0]?.message?.content;
       if (content) {
         const parseSection = (tag, fallback) => {
@@ -2943,8 +3830,12 @@ Give 2 succinct, high-impact tactical sentences per agent. Format with clear tag
           { bot: 'Mentor', color: '#22c55e', role: 'Platform Q&A & Pricing', insight: parseSection('MENTOR', defaultInsights[3].insight) },
           { bot: 'Keeper', color: '#6366f1', role: 'Fact-Checker & API Guard', insight: parseSection('KEEPER', defaultInsights[4].insight) }
         ];
+        isLiveMastermind = true;
+      } else {
+        apiErrorMsg = data.error || 'No content returned';
       }
     } catch (err) {
+      apiErrorMsg = err.message;
       console.warn('Mastermind API fallback:', err);
     }
   }
@@ -2955,7 +3846,11 @@ Give 2 succinct, high-impact tactical sentences per agent. Format with clear tag
     details: b.insight
   }));
 
-  resultsEl.innerHTML = botInsights.map(b => `
+  const modeBadge = isLiveMastermind
+    ? `<div style="margin-bottom:10px;font-size:.75rem;color:var(--green);">● Live NVIDIA NIM Roundtable (${escHtml(model)})</div>`
+    : `<div style="margin-bottom:10px;font-size:.75rem;color:var(--amber);">● Offline Strategy Template (${apiKey ? escHtml(apiErrorMsg || 'proxy unavailable') : 'add NVIDIA NIM API key in Manage tab for live AI'})</div>`;
+
+  resultsEl.innerHTML = modeBadge + botInsights.map(b => `
     <div class="glass" style="padding:14px;margin-bottom:10px;border-left:3px solid ${b.color};border-radius:var(--radius-sm);">
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
         <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${b.color};"></span>
@@ -2966,8 +3861,8 @@ Give 2 succinct, high-impact tactical sentences per agent. Format with clear tag
     </div>
   `).join('');
 
-  showToast('Mastermind round complete!', 'success');
-  logActivity('Mastermind Roundtable produced 5 tactical action items.');
+  showToast(isLiveMastermind ? 'Live Mastermind round complete!' : 'Offline template loaded', isLiveMastermind ? 'success' : 'info');
+  logActivity(`Mastermind Roundtable completed (${isLiveMastermind ? 'Live AI' : 'Offline Template'}).`);
 }
 
 function exportToJobBoard() {

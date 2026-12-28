@@ -1,6 +1,7 @@
 /**
  * Cloudflare Pages Function: /api/chat
- * Proxies POST requests to NVIDIA NIM / OpenRouter LLM endpoints server-side to prevent browser CORS errors.
+ * Proxies POST requests to NVIDIA NIM / OpenRouter LLM endpoints server-side.
+ * Explicitly forces stream=false and robustly parses SSE data chunks if returned.
  */
 export async function onRequestPost(context) {
   try {
@@ -22,6 +23,11 @@ export async function onRequestPost(context) {
       });
     }
 
+    // Explicitly set stream to false
+    if (payload) {
+      payload.stream = false;
+    }
+
     const response = await fetch(targetEndpoint, {
       method: 'POST',
       headers: {
@@ -31,7 +37,63 @@ export async function onRequestPost(context) {
       body: JSON.stringify(payload)
     });
 
-    const data = await response.json();
+    const responseText = await response.text();
+    const contentType = response.headers.get('content-type') || '';
+
+    // Handle Server-Sent Events (SSE) or data: chunks if upstream returns them
+    if (contentType.includes('event-stream') || responseText.trim().startsWith('data:')) {
+      let fullContent = '';
+      const lines = responseText.split('\n');
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (trimmed.startsWith('data:')) {
+          const jsonStr = trimmed.substring(5).trim();
+          if (jsonStr === '[DONE]') continue;
+          try {
+            const parsed = JSON.parse(jsonStr);
+            const delta = parsed.choices?.[0]?.delta?.content || parsed.choices?.[0]?.text || '';
+            fullContent += delta;
+          } catch (e) {
+            // ignore malformed lines
+          }
+        }
+      }
+
+      const formattedJson = {
+        choices: [
+          {
+            message: {
+              content: fullContent || responseText
+            }
+          }
+        ]
+      };
+
+      return new Response(JSON.stringify(formattedJson), {
+        status: 200,
+        headers: {
+          'Content-Type': 'application/json',
+          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Allow-Methods': 'POST, OPTIONS',
+          'Access-Control-Allow-Headers': 'Content-Type, Authorization'
+        }
+      });
+    }
+
+    let data;
+    try {
+      data = JSON.parse(responseText);
+    } catch (e) {
+      data = {
+        choices: [
+          {
+            message: {
+              content: responseText
+            }
+          }
+        ]
+      };
+    }
 
     return new Response(JSON.stringify(data), {
       status: response.status,

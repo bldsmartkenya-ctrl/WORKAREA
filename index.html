@@ -117,8 +117,8 @@ a{color:var(--accent);text-decoration:none}
 .agent-pill{padding:6px 13px;border-radius:20px;border:1px solid var(--glass-border);background:var(--glass);cursor:pointer;font-size:.77rem;transition:all .15s;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;flex-shrink:0}
 .agent-pill:hover{border-color:var(--accent);background:var(--accent-glow)}
 .agent-pill.selected{background:var(--accent);border-color:var(--accent);color:#fff}
-.agent-pill.orchestrator{border-color:rgba(139,92,246,.55);background:rgba(139,92,246,.12);font-weight:600}
-.agent-pill.orchestrator.selected{background:#7c3aed;border-color:#a78bfa;box-shadow:0 0 16px rgba(139,92,246,.35)}
+.agent-pill.lead-agent{border-color:rgba(139,92,246,.55);background:rgba(139,92,246,.12);font-weight:600}
+.agent-pill.lead-agent.selected{background:#7c3aed;border-color:#a78bfa;box-shadow:0 0 16px rgba(139,92,246,.35)}
 .agent-pill-badge{font-size:.62rem;padding:1px 5px;border-radius:4px;background:rgba(255,255,255,.14);font-family:var(--font-mono);letter-spacing:.3px}
 .agent-pill .pill-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
 
@@ -187,7 +187,7 @@ a{color:var(--accent);text-decoration:none}
 .bot-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-bottom:24px}
 .bot-card{padding:18px;border-radius:var(--radius);transition:transform .15s;display:flex;flex-direction:column}
 .bot-card:hover{transform:translateY(-2px)}
-.bot-card.is-orchestrator{border-color:rgba(139,92,246,.55);background:linear-gradient(160deg,rgba(139,92,246,.12),var(--surface))}
+.bot-card.is-lead{border-color:rgba(139,92,246,.55);background:linear-gradient(160deg,rgba(139,92,246,.12),var(--surface))}
 .bot-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
 .bot-card .bot-avatar{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:.92rem;font-weight:700;font-family:var(--font-mono);flex-shrink:0}
 .bot-card-badge{font-size:.64rem;padding:2px 7px;border-radius:4px;border:1px solid var(--glass-border);font-family:var(--font-mono);letter-spacing:.4px;white-space:nowrap}
@@ -512,7 +512,7 @@ window.addEventListener('unhandledrejection', event => {
     <div class="add-card-form">
       <input type="text" id="new-card-title" placeholder="New task title (e.g. Test Paystack webhook)..." onkeydown="if(event.key==='Enter')addCard()">
       <select id="new-card-bot">
-        <option value="Caspian">Caspian (#1 Orchestrator)</option>
+        <option value="Caspian">Caspian (#1 Lead)</option>
       </select>
       <button class="btn btn-primary btn-sm" onclick="addCard()">+ Add Card</button>
     </div>
@@ -525,7 +525,7 @@ window.addEventListener('unhandledrejection', event => {
   <!-- ROOM 3: BOT TEAM -->
   <div class="room" id="room-bot-team">
     <div class="room-header">
-      <h2>Orchestrator &amp; Specialist Roster</h2>
+      <h2>Bot Team &amp; Specialist Roster</h2>
       <p>Caspian leads all core operations and domain specialists imported from <code>data/agents-registry.json</code> and your GitHub repositories.</p>
     </div>
 
@@ -639,7 +639,7 @@ window.addEventListener('unhandledrejection', event => {
           <div class="goal-step-content">
             <label>Assign Bot</label>
             <select id="goal-bot">
-              <option value="Caspian">Caspian (#1 Orchestrator)</option>
+              <option value="Caspian">Caspian (#1 Lead)</option>
             </select>
           </div>
         </div>
@@ -1025,7 +1025,7 @@ const STORAGE_KEYS = {
 
 const CORE_AGENT_IDS = ['caspian', 'scout', 'writer', 'designer', 'mentor', 'keeper'];
 const DEFAULT_BOTS = [
-  { id:'caspian', order:1, tier:'orchestrator', badge:'#1 MASTER ORCHESTRATOR', name:'Caspian', role:'Master Orchestrator & System Commander', platform:'https://workarea.pages.dev', repos:['bldsmartkenya-ctrl/WORKAREA','bldsmartkenya-ctrl/workspace-hub','bldsmartkenya-ctrl/global-auditor-api','bldsmartkenya-ctrl/buildsmart-kenya2','bldsmartkenya-ctrl/Gari_Smart','bldsmartkenya-ctrl/freight','bldsmartkenya-ctrl/shambashield','bldsmartkenya-ctrl/LEASE','bldsmartkenya-ctrl/auditor-automations','bldsmartkenya-ctrl/buildsmart-global-seo'], desc:'Master Orchestrator for BuildSmart Systems (Alex Kiigu, Nairobi/Kiambu, Kenya). Commands all specialists and holds cross-repository read/write authority across all bldsmartkenya-ctrl repos.', benchmarks:['KES 500 Single Audit -> KES 8,000-15,000 Bundle -> KES 10,000 Funnel -> KES 2,000/mo Care Plan','Render API: https://global-auditor-api.onrender.com | WhatsApp: +254 740 692 214'], systemPrompt:'You are Caspian (#1 Master Orchestrator & System Commander) for BuildSmart Systems, led by Principal Alex Kiigu (Nairobi/Kiambu, Kenya). Command all specialists with cross-repo :::ACTION write authority across all bldsmartkenya-ctrl repositories.', color:'#8b5cf6', icon:'C', permissions:{ files:'allow', external:'allow' }},
+  { id:'caspian', order:1, tier:'lead', badge:'#1 LEAD', name:'Caspian', role:'System Commander & Lead Agent', platform:'https://workarea.pages.dev', repos:['bldsmartkenya-ctrl/WORKAREA','bldsmartkenya-ctrl/workspace-hub','bldsmartkenya-ctrl/global-auditor-api','bldsmartkenya-ctrl/buildsmart-kenya2','bldsmartkenya-ctrl/Gari_Smart','bldsmartkenya-ctrl/freight','bldsmartkenya-ctrl/shambashield','bldsmartkenya-ctrl/LEASE','bldsmartkenya-ctrl/auditor-automations','bldsmartkenya-ctrl/buildsmart-global-seo'], desc:'Lead System Commander for BuildSmart Systems (Alex Kiigu, Nairobi/Kiambu, Kenya). Commands all specialists and holds cross-repository read/write authority across all bldsmartkenya-ctrl repos.', benchmarks:['KES 500 Single Audit -> KES 8,000-15,000 Bundle -> KES 10,000 Funnel -> KES 2,000/mo Care Plan','Render API: https://global-auditor-api.onrender.com | WhatsApp: +254 740 692 214'], systemPrompt:'You are Caspian (#1 Lead System Commander) for BuildSmart Systems, led by Principal Alex Kiigu (Nairobi/Kiambu, Kenya). Command all specialists with cross-repo :::ACTION write authority across all bldsmartkenya-ctrl repositories.', color:'#8b5cf6', icon:'C', permissions:{ files:'allow', external:'allow' }},
   { id:'scout', order:2, tier:'core', badge:'CORE OPS', name:'Scout', role:'Research & SEO Shovels', platform:'https://buildsmart-kenya.pages.dev', repos:['bldsmartkenya-ctrl/WORKAREA','bldsmartkenya-ctrl/buildsmart-global-seo','bldsmartkenya-ctrl/auditor-automations'], desc:'Researches Kenyan construction costs, land surveys, 75 town SEO pages, and global B2B SEO clusters.', benchmarks:['15 Kenyan towns x 5 platforms = 75 localized SEO pages','KES 500 single audit funnel'], systemPrompt:'You are Scout (Research & SEO Shovels) reporting to Caspian at BuildSmart Systems. Deliver verified Kenyan SEO & market intelligence with exact KES tiers.', color:'#06b6d4', icon:'S', permissions:{ files:'allow', external:'allow' }},
   { id:'writer', order:3, tier:'core', badge:'CORE OPS', name:'Writer', role:'Drafts & KES Proposals', platform:'https://workarea.pages.dev', repos:['bldsmartkenya-ctrl/WORKAREA','bldsmartkenya-ctrl/auditor-automations'], desc:'Writes KES-priced project briefs, client WhatsApp follow-ups (wa.me/254740692214), and B2B outreach proposals.', benchmarks:['KES 500 audit / KES 8,000-15,000 bundle / KES 10,000 funnel / KES 2,000/mo care'], systemPrompt:'You are Writer (Drafts & KES Proposals) reporting to Caspian at BuildSmart Systems. Write concise Kenyan proposals and WhatsApp sequences in KES.', color:'#f59e0b', icon:'W', permissions:{ files:'allow', external:'allow' }},
   { id:'designer', order:4, tier:'core', badge:'CORE OPS', name:'Designer', role:'Visual & Calculator UX', platform:'https://workarea.pages.dev', repos:['bldsmartkenya-ctrl/WORKAREA','bldsmartkenya-ctrl/buildsmart-kenya2','bldsmartkenya-ctrl/Gari_Smart','bldsmartkenya-ctrl/freight','bldsmartkenya-ctrl/shambashield','bldsmartkenya-ctrl/LEASE'], desc:'Designs quote calculator layouts and responsive Cloudflare Pages checkout flows across all 5 platforms.', benchmarks:['M-Pesa STK Push & Paystack KES 500 instant report unlock UX'], systemPrompt:'You are Designer (Visual & Calculator UX) reporting to Caspian at BuildSmart Systems. Focus on mobile-first Cloudflare Pages calculator conversion.', color:'#ec4899', icon:'D', permissions:{ files:'allow', external:'allow' }},
@@ -1126,7 +1126,20 @@ function loadState() {
   if (document.getElementById('render-admin-key')) document.getElementById('render-admin-key').value = resolvedRenderKey;
   if (document.getElementById('api-model')) document.getElementById('api-model').value = localStorage.getItem('nvidia_model') || apiConfig.modelName || 'nvidia/nemotron-3.5-lightning-30b-a3b';
 
-  bots = bots.filter(b => b && b.id !== 'hermes');
+  bots = bots.filter(b => b && b.id !== 'hermes').map(b => {
+    if (b.id === 'caspian') {
+      const def = DEFAULT_BOTS[0];
+      return {
+        ...b,
+        tier: 'lead',
+        badge: (!b.badge || /orchestrator/i.test(b.badge)) ? def.badge : b.badge,
+        role: (!b.role || /orchestrator/i.test(b.role)) ? def.role : b.role,
+        desc: (!b.desc || /orchestrator/i.test(b.desc)) ? def.desc : b.desc,
+        systemPrompt: (!b.systemPrompt || /orchestrator/i.test(b.systemPrompt)) ? def.systemPrompt : b.systemPrompt
+      };
+    }
+    return b;
+  });
   const hadCaspian = bots.some(b => b.id === 'caspian');
   bots = mergeAgentsList(DEFAULT_BOTS.map(b => ({ ...b, permissions: { ...b.permissions } })), true);
   if (!hadCaspian || !bots.some(b => b.id === selectedAgent)) {
@@ -1457,16 +1470,16 @@ function renderAgentPills() {
     selectedAgent = ordered[0] ? ordered[0].id : 'caspian';
   }
   container.innerHTML = ordered.map((bot, idx) => {
-    const isOrch = bot.id === 'caspian';
+    const isLead = bot.id === 'caspian';
     const isSel = bot.id === selectedAgent;
     return `
-      <div class="agent-pill ${isOrch ? 'orchestrator' : ''} ${isSel ? 'selected' : ''}"
+      <div class="agent-pill ${isLead ? 'lead-agent' : ''} ${isSel ? 'selected' : ''}"
            data-agent="${escHtml(bot.id)}"
            onclick="selectAgentPill(this)"
            title="${escHtml(bot.role || '')}">
         <span class="pill-dot" style="background:${escHtml(bot.color || '#6366f1')}"></span>
         <span>${escHtml(bot.name)}</span>
-        ${isOrch ? '<span class="agent-pill-badge">#1 ORCHESTRATOR</span>' : (idx < 6 ? '' : `<span class="agent-pill-badge">${escHtml(bot.badge || 'SPECIALIST')}</span>`)}
+        ${isLead ? '<span class="agent-pill-badge">#1</span>' : (idx < 6 ? '' : `<span class="agent-pill-badge">${escHtml(bot.badge || 'SPECIALIST')}</span>`)}
       </div>
     `;
   }).join('');
@@ -1478,7 +1491,7 @@ function renderAgentDropdowns() {
   if (kanbanSelect) {
     const curVal = kanbanSelect.value;
     kanbanSelect.innerHTML = ordered.map((bot, idx) => {
-      const label = idx === 0 ? `${bot.name} (#1 Orchestrator)` : `${bot.name} — ${bot.role || bot.tier || 'Agent'}`;
+      const label = idx === 0 ? `${bot.name} (#1 Lead)` : `${bot.name} — ${bot.role || bot.tier || 'Agent'}`;
       return `<option value="${escHtml(bot.name)}">${escHtml(label)}</option>`;
     }).join('');
     kanbanSelect.value = [...kanbanSelect.options].some(o => o.value === curVal) ? curVal : 'Caspian';
@@ -1487,7 +1500,7 @@ function renderAgentDropdowns() {
   if (goalSelect) {
     const curGoalVal = goalSelect.value;
     goalSelect.innerHTML = ordered.map((bot, idx) => {
-      const label = idx === 0 ? `${bot.name} (#1 Orchestrator)` : `${bot.name} — ${bot.role || 'Agent'}`;
+      const label = idx === 0 ? `${bot.name} (#1 Lead)` : `${bot.name} — ${bot.role || 'Agent'}`;
       return `<option value="${escHtml(bot.name)}">${escHtml(label)}</option>`;
     }).join('');
     goalSelect.value = [...goalSelect.options].some(o => o.value === curGoalVal) ? curGoalVal : 'Caspian';
@@ -1553,7 +1566,7 @@ function parseAgentsFromMarkdown(text, sourceRepo, sourcePath) {
       repos: [`bldsmartkenya-ctrl/${sourceRepo}`],
       desc: desc || `Discovered in ${sourceRepo}/${sourcePath}`,
       benchmarks: [`Source: bldsmartkenya-ctrl/${sourceRepo}/${sourcePath}`],
-      systemPrompt: `You are ${rawName} reporting to Caspian (#1 Master Orchestrator) at BuildSmart Systems (Alex Kiigu, Kenya). ${desc}`,
+      systemPrompt: `You are ${rawName} reporting to Caspian (#1 Lead) at BuildSmart Systems (Alex Kiigu, Kenya). ${desc}`,
       color,
       icon: rawName.slice(0, 2).toUpperCase(),
       permissions: { files: 'allow', external: 'allow' }
@@ -1652,7 +1665,7 @@ async function discoverAndSyncGitHubAgents(mirrorToGitHub = false) {
           type: 'github_write',
           repo: targetRepo,
           path: 'data/agents-registry.json',
-          message: `chore: sync ${bots.length}-agent hierarchy (#1 Caspian orchestrator)`,
+          message: `chore: sync ${bots.length}-agent hierarchy (#1 Caspian lead)`,
           content: jsonStr
         }, token, 'Caspian');
         results.push(`${targetRepo} (${committed.sha})`);
@@ -2440,7 +2453,7 @@ async function handleSendChat() {
   const systemMsg = `${activeRoleDesc}
 
 PRINCIPAL & ORGANIZATION: Alex Kiigu | bldsmartkenya-ctrl (Nairobi/Kiambu, Kenya) | WhatsApp: +254 740 692 214
-ACTIVE AGENT POSITION: ${activeBot.id === 'caspian' ? '#1 MASTER ORCHESTRATOR (Commands full roster)' : `${activeBot.name} (${activeBot.badge || activeBot.tier || 'SPECIALIST'} reporting to #1 Caspian)`}
+ACTIVE AGENT POSITION: ${activeBot.id === 'caspian' ? '#1 LEAD SYSTEM COMMANDER (Commands full roster)' : `${activeBot.name} (${activeBot.badge || activeBot.tier || 'SPECIALIST'} reporting to #1 Caspian)`}
 ASSIGNED REPOSITORIES: ${repoListStr}
 PLATFORM URL: ${activeBot.platform || 'https://workarea.pages.dev'}${benchStr}
 
@@ -3004,17 +3017,17 @@ function renderBotTeam() {
   const summaryEl = document.getElementById('bot-roster-summary');
   if (summaryEl) {
     const coreCount = ordered.filter(b => b.tier === 'core').length;
-    const specCount = ordered.filter(b => b.tier !== 'orchestrator' && b.tier !== 'core').length;
-    summaryEl.textContent = `${ordered.length} active agents · #1 Caspian (Orchestrator) · ${coreCount} core ops · ${specCount} domain specialists`;
+    const specCount = ordered.filter(b => b.tier !== 'lead' && b.tier !== 'orchestrator' && b.tier !== 'core').length;
+    summaryEl.textContent = `${ordered.length} active agents · #1 Caspian · ${coreCount} core ops · ${specCount} domain specialists`;
   }
 
   grid.innerHTML = ordered.map((bot, idx) => {
-    const isOrch = bot.id === 'caspian';
+    const isLead = bot.id === 'caspian';
     const reposText = Array.isArray(bot.repos) && bot.repos.length ? bot.repos.map(r => r.replace('bldsmartkenya-ctrl/', '')).join(', ') : 'WORKAREA';
     const promptPreview = bot.systemPrompt || bot.desc || '';
     const isRemovable = !CORE_AGENT_IDS.includes(bot.id) && !DEFAULT_BOTS.some(d => d.id === bot.id);
     return `
-      <div class="bot-card glass ${isOrch ? 'is-orchestrator' : ''}" data-bot-id="${escHtml(bot.id)}">
+      <div class="bot-card glass ${isLead ? 'is-lead' : ''}" data-bot-id="${escHtml(bot.id)}">
         <div class="bot-card-top">
           <div style="display:flex;align-items:center;gap:10px;min-width:0;">
             <div class="bot-avatar" style="background:${escHtml(bot.color)}22;color:${escHtml(bot.color)};border:2px solid ${escHtml(bot.color)}55">
@@ -3025,7 +3038,7 @@ function renderBotTeam() {
               <div class="bot-card-role">${escHtml(bot.role)}</div>
             </div>
           </div>
-          <span class="bot-card-badge" style="color:${escHtml(bot.color)}">${escHtml(bot.badge || (isOrch ? '#1 ORCHESTRATOR' : 'SPECIALIST'))}</span>
+          <span class="bot-card-badge" style="color:${escHtml(bot.color)}">${escHtml(bot.badge || (isLead ? '#1 LEAD' : 'SPECIALIST'))}</span>
         </div>
 
         <div class="bot-card-desc">${escHtml(bot.desc)}</div>
@@ -3140,7 +3153,7 @@ function addBot() {
     repos: ['bldsmartkenya-ctrl/WORKAREA'],
     desc: desc || 'Custom BuildSmart Systems specialist reporting to Caspian.',
     benchmarks: [],
-    systemPrompt: `You are ${name} (${desc || 'Custom Specialist'}) reporting to Caspian (#1 Master Orchestrator) at BuildSmart Systems (Kenya).`,
+    systemPrompt: `You are ${name} (${desc || 'Custom Specialist'}) reporting to Caspian (#1 Lead) at BuildSmart Systems (Kenya).`,
     color: colors[idx],
     icon: name.slice(0, 2).toUpperCase(),
     permissions: { files:'allow', external:'allow' }
@@ -3155,7 +3168,7 @@ function addBot() {
 }
 
 function removeBot(botId) {
-  if (botId === 'caspian') { showToast('Caspian (#1 Master Orchestrator) cannot be removed', 'warning'); return; }
+  if (botId === 'caspian') { showToast('Caspian (#1 Lead) cannot be removed', 'warning'); return; }
   if (!confirm('Remove this agent?')) return;
   bots = bots.filter(b => b.id !== botId);
   saveState();
@@ -3243,7 +3256,7 @@ function getCoreBrainNotes() {
       filename: 'agent-team-architecture.md',
       category: 'operations',
       source: 'Core Architecture',
-      content: '# BuildSmart Agent OS\nPrincipal: Alex Kiigu (Nairobi / Kiambu, Kenya)\nRegistry: data/agents-registry.json\n\nOrdered Agent Hierarchy:\n- #1 Caspian: Master Orchestrator & System Commander (Cross-repo :::ACTION)\n- #2–#6 Core Ops: Scout, Writer, Designer, Mentor, Keeper\n- #7+ Domain & Revenue Specialists: Construction, KRA/Mechanic, Freight/CBM, Land/Shamba, Lease/CAM, Global SEO & B2B Outreach\n\nServerless Proxies:\n- POST /api/chat — NVIDIA NIM & OpenRouter proxy\n- POST /api/scrape — Live URL DOM & metadata inspector',
+      content: '# BuildSmart Agent OS\nPrincipal: Alex Kiigu (Nairobi / Kiambu, Kenya)\nRegistry: data/agents-registry.json\n\nOrdered Agent Hierarchy:\n- #1 Caspian: System Commander & Lead Agent (Cross-repo :::ACTION)\n- #2–#6 Core Ops: Scout, Writer, Designer, Mentor, Keeper\n- #7+ Domain & Revenue Specialists: Construction, KRA/Mechanic, Freight/CBM, Land/Shamba, Lease/CAM, Global SEO & B2B Outreach\n\nServerless Proxies:\n- POST /api/chat — NVIDIA NIM & OpenRouter proxy\n- POST /api/scrape — Live URL DOM & metadata inspector',
       keywords: ['caspian','bots','scout','writer','designer','mentor','keeper','registry','api']
     }
   ];
@@ -4495,7 +4508,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  console.log('BuildSmart Systems Agent OS v3.1 (#1 Caspian Orchestrator) loaded successfully.');
+  console.log('BuildSmart Systems Agent OS v3.1 (#1 Caspian) loaded successfully.');
 });
 
 // ===== NEW ROOM FUNCTIONS =====
@@ -5290,7 +5303,7 @@ async function runMastermindRound() {
   let botInsights = participants.map((b, idx) => ({
     bot: b.name,
     color: b.color || '#6366f1',
-    role: idx === 0 ? `#1 Lead Orchestrator · ${b.role}` : b.role,
+    role: idx === 0 ? `#1 Lead · ${b.role}` : b.role,
     insight: idx === 0
       ? `Command directive: Coordinate ${participants.slice(1).map(p => p.name).join(', ')} around KES 500 -> KES 10,000 funnel activations and KES 2,000/mo care plans with Render Postgres lead tracking.`
       : `${b.desc} Focus execution on ${b.platform || 'BuildSmart Systems'} using verified KES tiers.`
@@ -5342,7 +5355,7 @@ For EACH agent above, output its exact bracket tag (e.g. [${makeTag(participants
           return {
             bot: b.name,
             color: b.color || '#6366f1',
-            role: idx === 0 ? `#1 Lead Orchestrator · ${b.role}` : b.role,
+            role: idx === 0 ? `#1 Lead · ${b.role}` : b.role,
             insight: (m && m[1].trim()) ? m[1].trim() : botInsights[idx].insight
           };
         });

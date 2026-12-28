@@ -297,8 +297,43 @@ window.addEventListener('unhandledrejection', event => {
         <div class="sidebar-label">Goal Mode</div>
         <div class="room-desc">Pipeline launcher</div>
       </div>
+    <!-- NEW: Platforms & Hub -->
+    <div class="sidebar-item" data-room="platforms-hub" onclick="switchRoom('platforms-hub')">
+      <span class="sidebar-icon">🏭</span>
+      <div>
+        <div class="sidebar-label">Platforms &amp; Hub</div>
+        <div class="room-desc">5 customer platforms &amp; infrastructure monitor</div>
+      </div>
     </div>
-    <div class="sidebar-item" data-room="cloud-terminal" onclick="switchRoom('cloud-terminal')">
+
+    <!-- NEW: Revenue & Leads -->
+    <div class="sidebar-item" data-room="revenue-leads" onclick="switchRoom('revenue-leads')">
+      <span class="sidebar-icon">💰</span>
+      <div>
+        <div class="sidebar-label">Revenue &amp; Leads</div>
+        <div class="room-desc">KES pipeline &amp; automated follow-up</div>
+      </div>
+    </div>
+
+    <!-- NEW: Social Studio -->
+    <div class="sidebar-item" data-room="social-studio" onclick="switchRoom('social-studio')">
+      <span class="sidebar-icon">📱</span>
+      <div>
+        <div class="sidebar-label">Social Studio</div>
+        <div class="room-desc">Multi-platform content &amp; automation</div>
+      </div>
+    </div>
+
+    <!-- NEW: Mastermind -->
+    <div class="sidebar-item" data-room="mastermind" onclick="switchRoom('mastermind')">
+      <span class="sidebar-icon">🧠</span>
+      <div>
+        <div class="sidebar-label">Mastermind</div>
+        <div class="room-desc">Sequential multi-bot strategy roundtable</div>
+      </div>
+    </div>
+
+    <!-- CLOUD TERMINAL -->    <div class="sidebar-item" data-room="cloud-terminal" onclick="switchRoom('cloud-terminal')">
       <span class="sidebar-icon">&#128241;</span>
       <div>
         <div class="sidebar-label">Cloud Terminal</div>
@@ -546,9 +581,172 @@ window.addEventListener('unhandledrejection', event => {
         <p style="color:var(--muted);font-size:.82rem">No goals completed yet.</p>
       </div>
     </div>
+  <!-- ROOM 7: PLATFORMS & HUB -->
+  <div class="room" id="room-platforms-hub">
+    <div class="room-header">
+      <h2>🏭 Platforms &amp; Hub</h2>
+      <p>Live Render health monitor and 5 platform action cards</p>
+    </div>
+
+    <div class="glass" style="height:calc(100vh - 180px);padding:24px;overflow:auto;position:relative;">
+      <!-- Render Health Monitor -->
+      <div class="glass" style="background:var(--surface);border:1px solid var(--glass-border);border-radius:var(--radius);padding:16px;margin-bottom:24px;">
+        <h3 style="margin-bottom:12px;color:var(--accent);">Render Health Monitor</h3>
+        <div id="render-health-status" style="color:var(--muted);">Checking...</div>
+        <button class="btn btn-sm btn-primary" onclick="checkRenderHealth()">Check Health</button>
+      </div>
+
+      <!-- 5 Platform Action Cards -->
+      <div class="quick-actions" style="flex-wrap:wrap;gap:12px;">
+        <!-- BuildSmart Kenya -->
+        <div class="btn glass" style="flex:1;min-width:120px;" onclick="openPlatformLink('buildsmart-kenya-ctrl/buildsmart-kenya', 'pages.dev')">
+          <span style="color:var(--text)">BuildSmart Kenya</span>
+          <br><small>buildsmart-kenya.pages.dev</small>
+        </div>
+        <!-- GariSmart -->
+        <div class="btn glass" style="flex:1;min-width:120px;" onclick="openPlatformLink('bldsmartkenya-ctrl/Gari_Smart', 'pages.dev')">
+          <span style="color:var(--text)">GariSmart</span>
+          <br><small>gari-smart.pages.dev</small>
+        </div>
+        <!-- FreightCheck -->
+        <div class="btn glass" style="flex:1;min-width:120px;" onclick="openPlatformLink('bldsmartkenya-ctrl/freight', 'pages.dev')">
+          <span style="color:var(--text)">FreightCheck</span>
+          <br><small>freight-61x.pages.dev</small>
+        </div>
+        <!-- ShambaShield -->
+        <div class="btn glass" style="flex:1;min-width:120px;" onclick="openPlatformLink('bldsmartkenya-ctrl/shambashield', 'pages.dev')">
+          <span style="color:var(--text)">ShambaShield</span>
+          <br><small>shambashield.pages.dev</small>
+        </div>
+        <!-- LeaseShield -->
+        <div class="btn glass" style="flex:1;min-width:120px;" onclick="openPlatformLink('bldsmartkenya-ctrl/LEASE', 'pages.dev')">
+          <span style="color:var(--text)">LeaseShield</span>
+          <br><small>lease-dxh.pages.dev</small>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <!-- ROOM 6: CLOUD TERMINAL -->
+  <!-- ROOM 8: REVENUE & LEADS -->
+  <div class="room" id="room-revenue-leads">
+    <div class="room-header">
+      <h2>💰 Revenue &amp; Leads</h2>
+      <p>KES pricing tiers and lead/payment GitHub sync</p>
+    </div>
+
+    <div class="glass" style="height:calc(100vh - 180px);padding:24px;overflow:auto;position:relative;">
+      <div style="margin-bottom:24px;">
+        <h3 style="margin-bottom:12px;color:var(--accent);">KES Pricing Tiers</h3>
+        <div class="stat-cards" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;">
+          <div class="stat-card" style="background:var(--green);color:white;">
+            <div style="font-size:2rem;margin-bottom:4px;">KES 500</div>
+            <div style="font-size:0.75rem;">Single Audit</div>
+          </div>
+          <div class="stat-card" style="background:var(--amber);color:#000;">
+            <div style="font-size:2rem;margin-bottom:4px;">KES 8k-15k</div>
+            <div style="font-size:0.75rem;">Trial Bundle</div>
+          </div>
+          <div class="stat-card" style="background:var(--cyan);color:white;">
+            <div style="font-size:2rem;margin-bottom:4px;">KES 10k</div>
+            <div style="font-size:0.75rem;">Funnel Activation</div>
+          </div>
+          <div class="stat-card" style="background:var(--green);color:white;">
+            <div style="font-size:2rem;margin-bottom:4px;">KES 2k/mo</div>
+            <div style="font-size:0.75rem;">Care Plan</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-bottom:24px;">
+        <h3 style="margin-bottom:12px;color:var(--accent);">Lead &amp; Payment Log (GitHub Synced)</h3>
+        <div id "lead-log" style="background:var(--surface);padding:12px;border-radius:var(--radius);height:150px;overflow:auto;color:var(--text);font-size:0.78rem;">
+          Loading lead log...
+        </div>
+      </div>
+
+      <div style="background:var(--surface);padding:12px;border-radius:var(--radius);margin-top:24px;">
+        <h4 style="margin-bottom:8px;color:var(--muted);">Add New Lead</h4>
+        <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+          <input type="text" id="lead-name" placeholder="Lead name" style="flex:1;padding:6px 10px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);outline:none;">
+          <input type="tel" id="lead-phone" placeholder="Phone" style="flex:1;padding:6px 10px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);outline:none;min-width:120px;">
+          <select id="lead-platform" style="padding:6px 10px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);outline:none;">
+            <option value="BuildSmart Kenya">BuildSmart Kenya</option>
+            <option value="GariSmart">GariSmart</option>
+            <option value="FreightCheck">FreightCheck</option>
+            <option value="ShambaShield">ShambaShield</option>
+            <option value="LeaseShield">LeaseShield</option>
+          </select>
+          <button class="btn btn-primary" onclick="addLeadToGitHub()">Add Lead</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROOM 9: SOCIAL STUDIO -->
+  <div class="room" id="room-social-studio">
+    <div class="room-header">
+      <h2>📱 Social Studio</h2>
+      <p>Multi-platform content generation and GitHub queue</p>
+    </div>
+
+    <div class="glass" style="height:calc(100vh - 180px);padding:24px;overflow:auto;position:relative;">
+      <!-- Platform & Channel Selector -->
+      <div style="margin-bottom:24px;">
+        <h3 style="margin-bottom:12px;color:var(--accent);">Platform &amp; Channel Selector</h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;">
+          <div class="btn glass" onclick="selectPlatform('BuildSmart Kenya')">BuildSmart Kenya</div>
+          <div class="btn glass" onclick="selectPlatform('GariSmart')">GariSmart</div>
+          <div class="btn glass" onclick="selectPlatform('FreightCheck')">FreightCheck</div>
+          <div class="btn glass" onclick="selectPlatform('ShambaShield')">ShambaShield</div>
+          <div class="btn glass" onclick="selectPlatform('LeaseShield')">LeaseShield</div>
+        </div>
+        <br>
+        <select id="channel-selector" style="padding:8px 12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:0.82rem;outline:none;">
+          <option value="x">X / Twitter</option>
+          <option value="linkedin">LinkedIn</option>
+          <option value="whatsapp">WhatsApp Status</option>
+          <option value="tiktok">TikTok/Reels</option>
+        </select>
+      </div>
+
+      <!-- Real AI Content Generation & GitHub Queue -->
+      <div style="background:var(--surface);padding:16px;border-radius:var(--radius);margin-top:24px;">
+        <h3 style="margin-bottom:8px;color:var(--accent);">Generate Campaign</h3>
+        <button class="btn btn-primary" onclick="generateCampaign()">Generate Campaign</button>
+        <p style="color:var(--muted);font-size:0.78rem;margin-top:8px;">Posts saved to social_queue.json in WORKAREA GitHub repo</p>
+      </div>
+
+      <div id="social-queue-log" style="margin-top:24px;background:var(--surface);padding:12px;border-radius:var(--radius);height:150px;overflow:auto;color:var(--text);font-size:0.78rem;">
+        Queue log will appear here
+      </div>
+    </div>
+  </div>
+
+  <!-- ROOM 10: MASTERMIND -->
+  <div class="room" id="room-mastermind">
+    <div class="room-header">
+      <h2>🧠 Mastermind</h2>
+      <p>Sequential multi-bot strategy roundtable</p>
+    </div>
+
+    <div class="glass" style="height:calc(100vh - 180px);padding:24px;overflow:auto;position:relative;">
+      <div style="margin-bottom:24px;">
+        <h3 style="margin-bottom:12px;color:var(--accent);">Strategic Prompt</h3>
+        <textarea id="mastermind-prompt" style="width:100%;padding:10px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:0.85rem;resize:vertical;min-height:80px;" placeholder="e.g. How do we convert 20 ShambaShield calculator users in Kiambu this week?"></textarea>
+      </div>
+
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="runMastermindRound()">Run Mastermind Round</button>
+        <button class="btn btn-warning" onclick="exportToJobBoard()">Export Action Plan to Job Board</button>
+      </div>
+
+      <div id="mastermind-results" style="margin-top:24px;min-height:120px;">
+        <p style="color:var(--muted)">Start a strategic prompt above to begin</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROOM 6: CLOUD TERMINAL -->  <!-- ROOM 6: CLOUD TERMINAL -->
   <div class="room" id="room-cloud-terminal">
     <div class="room-header">
       <h2>&#128241; Cloud Terminal &amp; Repositories</h2>
@@ -1029,6 +1227,10 @@ function switchRoom(roomId) {
   if (roomId === 'goal-mode') renderGoalHistory();
   if (roomId === 'manage') loadState();
   if (roomId === 'cloud-terminal') fetchGithubRepos();
+  if (roomId === 'platforms-hub') initPlatformsHub();
+  if (roomId === 'revenue-leads') renderLeadLog();
+  if (roomId === 'social-studio') initSocialStudio();
+  if (roomId === 'mastermind') initMastermind();
 }
 
 // ===== CLOCK & GREETING =====
@@ -2162,3 +2364,74 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 </body>
 </html>
+
+
+// ===== NEW ROOM FUNCTIONS ===== 
+
+async function initPlatformsHub() {
+  const statusEl = document.getElementById('render-health-status');
+  if (!statusEl) return;
+  statusEl.textContent = 'Checking Render health...';
+  try {
+    const res = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        endpoint: 'https://global-auditor-api.onrender.com/health',
+        apiKey: localStorage.getItem('nvidia_api_key') || '',
+        payload: { model: 'nvidia/nemotron-3.5-lightning-30b-a3b' }
+      })
+    });
+    const data = await res.json();
+    const latency = data?.choices?.[0]?.message?.content || 'unknown';
+    statusEl.textContent = 'Render API: ' + (res.status === 200 ? 'online' : 'offline') + ' - ' + latency;
+  } catch (e) {
+    statusEl.textContent = 'Render health check failed: ' + e.message;
+  }
+}
+
+function renderLeadLog() {
+  const leadLogEl = document.getElementById('lead-log');
+  if (!leadLogEl) return;
+  const token = localStorage.getItem('github-token') || '';
+  if (!token) {
+    leadLogEl.innerHTML = '<div style="color:var(--muted)">No GitHub token saved. Add token in Manage tab to sync leads.</div>';
+    return;
+  }
+  fetch('https://api.github.com/repos/bldsmartkenya-ctrl/WORKAREA/contents/agent-os-state.json', {
+    headers: { 'Accept': 'application/vnd.github.v3+json', 'Authorization': 'token ' + token }
+  })
+  .then(res => res.json())
+  .then(data => {
+    if (data.content) {
+      const content = atob(data.content.replace(/\n/g, ''));
+      leadLogEl.innerHTML = '<pre style=\"color:var(--text);\"\>' + escapeHtml(content) + '</pre>';
+    } else {
+      leadLogEl.innerHTML = '<div style="color:var(--muted)">No lead log found.</div>';
+    }
+  })
+  .catch(err => {
+    leadLogEl.innerHTML = '<div style="color:var(--red)">Error loading lead log: ' + err.message + '</div>';
+  });
+}
+
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+async function initSocialStudio() {
+  const queueLogEl = document.getElementById('social-queue-log');
+  if (!queueLogEl) return;
+  queueLogEl.innerHTML = '<div style="color:var(--muted)">Initializing Social Studio...</div>';
+  # Could add social queue fetch logic here
+  queueLogEl.innerHTML = '<div style="color:var(--accent)">Social Studio ready. Select platform and channel, then click Generate Campaign.</div>';
+}
+
+async function initMastermind() {
+  const resultsEl = document.getElementById('mastermind-results');
+  if (!resultsEl) return;
+  resultsEl.innerHTML = '<div style="color:var(--muted)">Start a strategic prompt and click Run Mastermind Round.</div>';
+}
+

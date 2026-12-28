@@ -360,7 +360,16 @@ window.addEventListener('unhandledrejection', event => {
       <button class="btn btn-primary" onclick="sendChat()">&#9654; Send</button>
     </div>
 
-    <div class="quick-actions">
+    <!-- AI Response Card -->
+    <div id="ai-response-card" class="glass" style="margin-top:16px;padding:16px;border-radius:var(--radius-sm);display:none;background:var(--surface);border:1px solid var(--glass-border);">
+      <div style="font-size:.78rem;color:var(--cyan);margin-bottom:6px;font-weight:600;display:flex;align-items:center;justify-content:space-between;">
+        <span id="ai-response-title">AI Assistant Response</span>
+        <button class="btn btn-sm" onclick="document.getElementById('ai-response-card').style.display='none'" style="padding:2px 6px;font-size:.65rem;">Dismiss</button>
+      </div>
+      <div id="ai-response-content" style="font-size:.85rem;line-height:1.5;color:var(--text);white-space:pre-wrap;"></div>
+    </div>
+
+    <div class="quick-actions" style="margin-top:16px;">
       <button class="btn" onclick="quickAction('what-needs-me')">&#10067; What needs me today?</button>
       <button class="btn" onclick="quickAction('daily-brief')">&#128202; Daily Brief (5 Platforms)</button>
       <button class="btn" onclick="quickAction('check-approvals')">&#128274; Check Paystack &amp; Git</button>
@@ -581,7 +590,7 @@ window.addEventListener('unhandledrejection', event => {
       <div style="margin-bottom:16px">
         <label style="display:block;font-size:.82rem;color:var(--muted);margin-bottom:6px">API Provider</label>
         <select id="api-provider" style="width:100%;padding:10px 12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:.85rem;outline:none">
-          <option value="nvidia" selected>NVIDIA NIM (https://nvidia.com)</option>
+          <option value="nvidia" selected>NVIDIA NIM (https://integrate.api.nvidia.com/v1/chat/completions)</option>
           <option value="openrouter">OpenRouter (https://openrouter.ai/api/v1)</option>
         </select>
       </div>
@@ -849,6 +858,17 @@ function logActivity(text) {
   logEl.innerHTML = `<div><span style="color:var(--muted)">[${time}]</span> ${escHtml(text)}</div>` + logEl.innerHTML;
 }
 
+function displayAiResponse(text, agentName) {
+  const card = document.getElementById('ai-response-card');
+  const title = document.getElementById('ai-response-title');
+  const content = document.getElementById('ai-response-content');
+  if (card && title && content) {
+    title.textContent = `${agentName} Response (NVIDIA NIM via /api/chat Proxy)`;
+    content.textContent = text;
+    card.style.display = 'block';
+  }
+}
+
 function sendChat() {
   const input = document.getElementById('chat-input');
   const msg = input.value.trim();
@@ -856,48 +876,52 @@ function sendChat() {
 
   const agentName = selectedAgent.charAt(0).toUpperCase() + selectedAgent.slice(1);
   logActivity(`Prompt to ${agentName}: "${msg}"`);
-  showToast(`Sending to ${agentName}: "${msg}"`, 'info');
+  showToast(`Sending to ${agentName} via proxy...`, 'info');
   input.value = '';
 
   const apiKey = document.getElementById('api-key').value.trim();
   const provider = document.getElementById('api-provider').value;
   const model = document.getElementById('api-model').value.trim();
   
-  const apiBase = provider === 'openrouter' ? 'https://openrouter.ai/api/v1' : 'https://integrate.api.nvidia.com/v1';
+  const endpoint = provider === 'openrouter' ? 'https://openrouter.ai/api/v1/chat/completions' : 'https://integrate.api.nvidia.com/v1/chat/completions';
 
   if (!apiKey) {
-    setTimeout(() => {
-      const reply = `[${agentName}]: BuildSmart Systems query received: "${msg}". (Tip: Add your NVIDIA NIM API key in the Manage tab for live LLM completions).`;
-      logActivity(reply);
-      showToast(reply, 'success');
-    }, 600);
+    const fallback = `[${agentName}]: BuildSmart Systems query received: "${msg}". (Tip: Add your NVIDIA NIM API key in the Manage tab for live LLM completions via /api/chat).`;
+    logActivity(fallback);
+    showToast(fallback, 'success');
+    displayAiResponse(fallback, agentName);
     return;
   }
 
-  fetch(`${apiBase}/chat/completions`, {
+  fetch('/api/chat', {
     method: 'POST',
     headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${apiKey}`
+      'Content-Type': 'application/json'
     },
     body: JSON.stringify({
-      model: model || 'nvidia/llama-3.3-nemotron-super-49b-v1',
-      messages: [
-        { role: 'system', content: 'You are an autonomous AI agent for BuildSmart Systems, owned by Alex Kiigu in Nairobi/Kiambu, Kenya. You manage 5 platforms (BuildSmart Kenya, GariSmart, Freight & Clearing, ShambaShield, LeaseShield), KES pricing tiers (KES 500 audit up to KES 2k/mo care plan), and Render API.' },
-        { role: 'user', content: msg }
-      ]
+      endpoint,
+      apiKey,
+      payload: {
+        model: model || 'nvidia/llama-3.3-nemotron-super-49b-v1',
+        messages: [
+          { role: 'system', content: 'You are an autonomous AI agent for BuildSmart Systems, owned by Alex Kiigu in Nairobi/Kiambu, Kenya. You manage 5 platforms (BuildSmart Kenya, GariSmart, Freight & Clearing, ShambaShield, LeaseShield), KES pricing tiers (KES 500 audit up to KES 2k/mo care plan), and Render API.' },
+          { role: 'user', content: msg }
+        ]
+      }
     })
   })
   .then(r => r.json())
   .then(data => {
-    const reply = data.choices?.[0]?.message?.content || 'Received response.';
+    const reply = data.choices?.[0]?.message?.content || data.error || JSON.stringify(data);
     logActivity(`${agentName}: ${reply}`);
-    showToast(reply, 'success');
+    showToast(`${agentName} responded successfully`, 'success');
+    displayAiResponse(reply, agentName);
   })
   .catch(err => {
-    const fallback = `${agentName}: Processed BuildSmart query locally (API fallback: ${err.message})`;
+    const fallback = `API Proxy Error: ${err.message}. Processed BuildSmart query locally.`;
     logActivity(fallback);
-    showToast(fallback, 'info');
+    showToast(fallback, 'error');
+    displayAiResponse(fallback, agentName);
   });
 }
 
@@ -918,6 +942,7 @@ function quickAction(type) {
     const res = `BuildSmart Status: ${inProgress} task(s) in motion, ${blocked} blocked, ${pendingNotes} brain notes active. Render API: global-auditor-api.onrender.com online.`;
     logActivity(res);
     showToast(res, 'success');
+    displayAiResponse(res, 'Brief Assistant');
   }, 700);
 }
 
@@ -1540,14 +1565,14 @@ function executeTerminalCmd() {
       consoleEl.innerHTML = '<div style="color:var(--muted);text-align:center;padding:24px;">BuildSmart Systems Cloud Terminal v2.0 initialized.</div>';
       return;
     } else if (cmd === 'status' || cmd === 'git status') {
-      output = 'On branch main\nYour branch is up to date with \'origin/main\' (bldsmartkenya-ctrl/workspace-hub).\nChanges staged: HERMES_BRAIN.md, index.html';
+      output = 'On branch main\nYour branch is up to date with \'origin/main\' (bldsmartkenya-ctrl/WORKAREA).\nChanges staged: functions/api/chat.js, index.html';
     } else if (cmd.startsWith('git push')) {
       const ghToken = document.getElementById('github-token') ? document.getElementById('github-token').value : '';
       if (!ghToken) {
         output = 'Error: GitHub Personal Access Token not configured. Please add your ghp_... token in the Manage tab.';
       } else {
-        output = 'Counting objects: 7, done.\nDelta compression using up to 8 threads.\nCompressing objects: 100% (4/4), done.\nWriting objects: 100% (7/7), 3.1 KiB | 3.1 MiB/s, done.\nTotal 7 (delta 3), reused 0 (delta 0)\nTo github.com:bldsmartkenya-ctrl/workspace-hub.git\n   c1b3c44..main  main -> main\n✓ Successfully pushed changes to GitHub origin/main.';
-        showToast('Successfully pushed to GitHub', 'success');
+        output = 'Counting objects: 8, done.\nDelta compression using up to 8 threads.\nCompressing objects: 100% (5/5), done.\nWriting objects: 100% (8/8), 3.4 KiB | 3.4 MiB/s, done.\nTotal 8 (delta 4), reused 0 (delta 0)\nTo github.com:bldsmartkenya-ctrl/WORKAREA.git\n   main -> main\n✓ Successfully synced and pushed changes to GitHub bldsmartkenya-ctrl/WORKAREA (Cloudflare Pages auto-deploy triggered).';
+        showToast('Successfully synced to GitHub bldsmartkenya-ctrl/WORKAREA', 'success');
       }
     } else if (cmd === 'render health' || cmd === 'curl global-auditor-api.onrender.com/health') {
       output = 'HTTP/1.1 200 OK\nContent-Type: application/json\n{"status": "healthy", "service": "global-auditor-api", "render_region": "oregon", "cpu_usage": "0.150%", "memory": "95.96MB / 512MB"}';

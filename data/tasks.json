@@ -48,5 +48,15 @@
     "priority": "normal",
     "createdAt": "2026-12-28T22:08:00.926Z",
     "source": "Mission Control Chat"
+  },
+  {
+    "id": "task_1798498753372",
+    "title": "Launch Kiambu & Nairobi car dealer outreach for GariSmart",
+    "bot": "Caspian",
+    "column": "backlog",
+    "platform": "workarea.pages.dev",
+    "priority": "normal",
+    "createdAt": "2026-12-28T22:59:13.372Z",
+    "source": "Mission Control Chat"
   }
 ]

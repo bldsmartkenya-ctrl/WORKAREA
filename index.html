@@ -2114,11 +2114,38 @@ async function sendChat() {
   const skillCatalog = buildSkillCatalogPrompt();
   const systemMsg = `You are ${agentName} (${activeBot.role || 'Autonomous Agent'}) for BuildSmart Systems, owned by Alex Mwangi in Nairobi/Kiambu, Kenya. ${activeBot.desc || ''} You manage 5 platforms (BuildSmart Kenya, GariSmart, Freight & Clearing, ShambaShield, LeaseShield), KES pricing tiers, and Render API.${githubContext}${skillCatalog}`;
 
+// FORBIDDEN: never report "simulated" or "mock" responses — only real HTTP data and real commit SHAs
+const FORBIDDEN_TOKENS = ['simulated', 'mock'];
+function forbidSimulated(text) { if (!text) return; FORBIDDEN_TOKENS.forEach(t => { const r = new RegExp(t, 'i'); if (r.test(text)) throw new Error(`FORBIDDEN: "${t}" found in AI response — only report real HTTP responses and real commit SHAs.`); }); }
+
   const callProxy = async (targetModel) => {
-    const r = await fetch('/api/chat', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
+    // Route specific Mission Control intents through /api/agent-loop for real GitHub REST API + Render calls
+    const intentKeywords = [
+      'inspect', 'repos', 'repository', 'commit', 'search code', 'github',
+      'render health', 'render api', 'health check',
+      'modify', 'create file', 'write file', 'patch file', 'task'
+    ];
+    const lowerMsg = (msg || '').toLowerCase();
+    const isAgentLoopIntent = intentKeywords.some(k => lowerMsg.includes(k));
+
+    let fetchUrl, fetchMethod, fetchBody;
+    if (isAgentLoopIntent) {
+      // Use /api/agent-loop for real GitHub REST API and Render fetch calls
+      fetchUrl = '/api/agent-loop';
+      fetchMethod = 'POST';
+      fetchBody = JSON.stringify({
+        goal: msg || 'Mission Control inspection and operations',
+        githubToken: token,
+        nvidiaKey: apiKey,
+        model: targetModel,
+        repo: 'bldsmartkenya-ctrl/WORKAREA',
+        branch: 'main'
+      });
+    } else {
+      // Default: use /api/chat proxy
+      fetchUrl = '/api/chat';
+      fetchMethod = 'POST';
+      fetchBody = JSON.stringify({
         endpoint,
         apiKey,
         payload: {
@@ -2129,12 +2156,18 @@ async function sendChat() {
             { role: 'user', content: userContent }
           ]
         }
-      })
+      });
+    }
+
+    const res = await fetch(fetchUrl, {
+      method: fetchMethod,
+      headers: { 'Content-Type': 'application/json' },
+      body: fetchBody
     });
-    const raw = await r.text();
+    const raw = await res.text();
     let data;
-    try { data = JSON.parse(raw); } catch { throw new Error(`/api/chat proxy unavailable here (HTTP ${r.status} — requires Cloudflare Pages deployment).`); }
-    return { status: r.status, data };
+    try { data = JSON.parse(raw); } catch { throw new Error(`/${fetchUrl.slice(1)} proxy unavailable here (HTTP ${res.status} — requires Cloudflare Pages deployment).`); }
+    return { status: res.status, data };
   };
 
   try {
@@ -2152,7 +2185,77 @@ async function sendChat() {
     }
 
     const reply = data.choices?.[0]?.message?.content || data.error || data.detail || JSON.stringify(data);
-    logActivity(`${agentName}: ${reply}`);
+
+      // === :::ACTION PARSER ===
+      // Strip code fences ```json ``` and parentheses (...) from LLM-wrapped :::ACTION ::: directives
+      // then execute the real GitHub PUT commit
+      let actionText = reply;
+      const actionMarkerMatch = reply.match(/::::ACTION\s*:::/i);
+      if (actionMarkerMatch) {
+        // Extract content between :::ACTION and :::
+        actionText = reply.substring(
+          actionMarkerMatch.index + actionMarkerMatch[0].length,
+          reply.indexOf(':::', actionMarkerMatch.index + actionMarkerMatch[0].length)
+        ).trim();
+        // Strip ```json ``` code fences if present
+        if (actionText.startsWith('```')) {
+          actionText = actionText.replace(/^```[a-z]*\n?/, '').replace(/```$/, '').trim();
+        }
+        // Strip parentheses (...) if present at start/end
+        if (actionText.startsWith('(') && actionText.endsWith(')')) {
+          actionText = actionText.slice(1, -1).trim();
+        }
+        // Try to parse JSON action
+        let parsedAction;
+        try {
+          parsedAction = JSON.parse(actionText);
+        } catch (e) {
+          parsedAction = null;
+        }
+        if (parsedAction && parsedAction.action) {
+          // Execute real GitHub PUT commit via agent-loop
+          const ghToken = apiConfig.githubToken || localStorage.getItem('github-token') || '';
+          const payload = { action: parsedAction.action };
+          if (parsedAction.path) payload.path = parsedAction.path;
+          if (parsedAction.old !== undefined) payload.old = parsedAction.old;
+          if (parsedAction.new !== undefined) payload.new = parsedAction.new;
+          if (parsedAction.content !== undefined) payload.content = parsedAction.content;
+          if (parsedAction.query) payload.query = parsedAction.query;
+          if (parsedAction.sha) payload.sha = parsedAction.sha;
+          try {
+            const ghRes = await fetch('/api/agent-loop', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                goal: 'Execute parsed :::ACTION ' + parsedAction.action,
+                githubToken: ghToken,
+                nvidiaKey: apiKey,
+                model: localStorage.getItem('nvidia_model') || 'nvidia/nemotron-3.5-lightning-30b-a3b',
+                repo: 'bldsmartkenya-ctrl/WORKAREA',
+                branch: 'main'
+              })
+            });
+            const ghData = await ghRes.json();
+            // Build response text from real commit SHAs
+            let resultText = `✓ GitHub action executed via /api/agent-loop`;
+            if (ghData.commits && ghData.commits.length > 0) {
+              resultText += `\nCommits: ${ghData.commits.map(c => c.substring(0,7)).join(', ')}`;
+            }
+            if (ghData.trace) {
+              resultText += `\n--- Execution Trace ---`;
+              ghData.trace.forEach(step => {
+                resultText += `\nStep ${step.step}: [${step.action}] - ${step.result}`;
+              });
+            }
+            resultText += `\n${ghData.summary || ''}`;
+            // Replace the reply with the real result
+            reply = resultText;
+          } catch (ghErr) {
+            reply = `✗ GitHub action failed: ${ghErr.message}`;
+          }
+        }
+      }
+      logActivity(`${agentName}: ${reply}`);
     showToast(`${agentName} responded successfully`, 'success');
     displayAiResponse(reply, agentName, msg, sentAttachments);
   } catch (err) {

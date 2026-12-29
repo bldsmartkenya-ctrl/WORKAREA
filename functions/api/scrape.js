@@ -13,19 +13,6 @@
  * KES pricing figure detection, and structured JSON output via NVIDIA NIM.
  * Prometheus metrics exposed at /api/metrics
  */
- * Cloudflare Pages Function: /api/scrape  (v2 — Competitor Benchmark Extractor)
- * POST { url, extractPrompt, apiKey, mode }
- *
- * Modes:
- *   - "inspect" (default): extracts clean page text, tables, pricing figures,
- *     meta tags, and structured data — passes everything to Caspian for
- *     Kenyan market comparison.
- *   - "benchmark": focuses on pricing extraction and competitor comparison.
- *   - "leads": focuses on contact info, phone numbers, email addresses.
- *
- * Server-side fetch bypasses browser CORS. Supports table extraction,
- * KES pricing figure detection, and structured JSON output via NVIDIA NIM.
- */
 
 const CORS = {
   'Content-Type': 'application/json',
@@ -217,7 +204,7 @@ async function handleScrape(context) {
       };
     }
 
-    # Merge extraction data with AI analysis
+    // Merge extraction data with AI analysis
     return json({
       ...extraction,
       _ai_analysis: structuredResult,
@@ -228,9 +215,9 @@ async function handleScrape(context) {
         pricing_figures_count: extraction._pricing_length,
         contact_count: extraction._contacts.phones.length + extraction._contacts.emails.length,
         nim_status: nimResponse.status
-      }
-
-  } catch (error) {
+              }
+            })
+          } catch (error) {
     console.error('Scrape function error:', error);
     return json({ error: error.message }, 500);
   }

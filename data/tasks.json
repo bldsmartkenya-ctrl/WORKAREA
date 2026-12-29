@@ -58,5 +58,15 @@
     "priority": "normal",
     "createdAt": "2026-12-28T22:59:13.372Z",
     "source": "Mission Control Chat"
+  },
+  {
+    "id": "task_1798519441614",
+    "title": "Check GariSmart website functionality",
+    "bot": "Caspian",
+    "column": "backlog",
+    "platform": "workarea.pages.dev",
+    "priority": "normal",
+    "createdAt": "2026-12-29T04:44:01.614Z",
+    "source": "Mission Control Chat"
   }
 ]

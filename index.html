@@ -286,6 +286,24 @@ a{color:var(--accent);text-decoration:none}
 /* ===== STATUS DOT ANIMATION ===== */
 .pulse{animation:pulse 2s infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* ===== CASPIAN TRACE PANEL ===== */
+.caspian-trace-panel{margin:16px 0;border:1px solid var(--glass-border);border-radius:var(--radius-sm);background:rgba(4,6,11,.95);overflow:hidden}
+.caspian-trace-header{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:rgba(15,19,28,.8);border-bottom:1px solid var(--glass-border);cursor:pointer;user-select:none;transition:background .15s}
+.caspian-trace-header:hover{background:rgba(15,19,28,.95)}
+.caspian-trace-title{font-size:.78rem;font-weight:600;color:var(--cyan);display:flex;align-items:center;gap:8px}
+.caspian-trace-toggle{font-size:.7rem;color:var(--muted);font-family:var(--font-mono)}
+.caspian-trace-body{max-height:320px;overflow-y:auto;padding:12px;font-family:var(--font-mono);font-size:.72rem;line-height:1.5;color:#38bdf8}
+.caspian-trace-body.collapsed{max-height:0;padding:0;overflow:hidden}
+.caspian-trace-step{margin-bottom:8px;padding:6px 8px;border-left:2px solid var(--glass-border);background:rgba(255,255,255,.02);border-radius:0 4px 4px 0}
+.caspian-trace-step.reasoning{border-left-color:#a78bfa;background:rgba(167,139,250,.05)}
+.caspian-trace-step.tool{border-left-color:var(--cyan);background:rgba(6,182,212,.05)}
+.caspian-trace-step.commit{border-left-color:var(--green);background:rgba(34,197,94,.05)}
+.caspian-trace-step.error{border-left-color:var(--red);background:rgba(239,68,68,.05)}
+.caspian-trace-timestamp{color:var(--dim);margin-right:8px}
+.caspian-trace-icon{margin-right:6px}
+.caspian-trace-content{color:#e2e8f0}
+.caspian-trace-detail{color:var(--muted);font-size:.68rem;margin-top:4px;margin-left:60px}
 </style>
 </head>
 <body>
@@ -458,6 +476,18 @@ window.addEventListener('unhandledrejection', event => {
         <span>Drag &amp; drop images/files anywhere here &bull; Paste screenshots with Ctrl+V</span>
         <span id="chat-attachment-count" style="color:var(--cyan)"></span>
       </div>
+    </div>
+
+    <!-- Caspian Trace Panel (Mission Control) -->
+    <div id="mission-trace-panel" class="caspian-trace-panel" style="display:none">
+      <div class="caspian-trace-header" onclick="toggleTracePanel('mission')">
+        <div class="caspian-trace-title">
+          <span>▶</span>
+          <span>Caspian Thinking & Execution Trace</span>
+        </div>
+        <span class="caspian-trace-toggle" id="mission-trace-toggle">▼ Hide</span>
+      </div>
+      <div class="caspian-trace-body" id="mission-trace-body"></div>
     </div>
 
     <!-- AI Response Card -->
@@ -886,6 +916,17 @@ window.addEventListener('unhandledrejection', event => {
         <span id="terminal-branch">branch: main</span>
         <span id="terminal-path" style="color:var(--muted)">8 serverless powers loaded</span>
       </div>
+      <!-- Caspian Trace Panel (Cloud Terminal) -->
+      <div id="terminal-trace-panel" class="caspian-trace-panel" style="display:none;margin:0;border-radius:0;border-left:none;border-right:none;border-top:none;">
+        <div class="caspian-trace-header" onclick="toggleTracePanel('terminal')">
+          <div class="caspian-trace-title">
+            <span>▶</span>
+            <span>Caspian Thinking & Execution Trace</span>
+          </div>
+          <span class="caspian-trace-toggle" id="terminal-trace-toggle">▼ Hide</span>
+        </div>
+        <div class="caspian-trace-body" id="terminal-trace-body" style="max-height:200px;"></div>
+      </div>
       <div id="terminal-console" style="flex:1;overflow-y:auto;background:#04060b;color:#38bdf8;font-family:var(--font-mono);font-size:.78rem;padding:16px;line-height:1.6;white-space:pre-wrap;word-break:break-word;">
         <div style="color:var(--muted);padding:8px 0;">BuildSmart OS — Caspian Cloud Terminal v4.0<br><span style="color:var(--dim)">Full serverless agent — zero local PC dependency.<br>Type <span style="color:var(--cyan)">help</span> for all commands, or any plain-English goal to launch the autonomous agent loop.<br>Arrow keys: command history | Ctrl+L: clear screen</span></div>
       </div>
@@ -1296,8 +1337,83 @@ function updateSavedModelDisplay() {
   }
 }
 
+// ===== SKILLS REGISTRY LOADER =====
+let _skillsRegistry = null;
+let _skillsRegistryPromise = null;
+
+async function loadSkillsRegistry() {
+  // Return cached version if available
+  if (_skillsRegistry) return _skillsRegistry;
+  
+  // Check sessionStorage cache
+  const cached = sessionStorage.getItem('skills-registry');
+  if (cached) {
+    try {
+      _skillsRegistry = JSON.parse(cached);
+      return _skillsRegistry;
+    } catch (e) { /* fall through to fetch */ }
+  }
+  
+  // Fetch from server
+  if (!_skillsRegistryPromise) {
+    _skillsRegistryPromise = fetch('/data/skills-registry.json')
+      .then(r => r.ok ? r.json() : null)
+      .then(data => {
+        if (data) {
+          _skillsRegistry = data;
+          sessionStorage.setItem('skills-registry', JSON.stringify(data));
+        }
+        return data;
+      })
+      .catch(() => null);
+  }
+  return _skillsRegistryPromise;
+}
+
+function buildSkillCatalogPrompt() {
+  if (!_skillsRegistry) return '';
+  
+  const { skills, categories, tools, tool_routing } = _skillsRegistry;
+  if (!skills || !tools) return '';
+  
+  let prompt = '\n\n--- ACTIVE SKILL CATALOG (58 skills, 13 categories, 19 cloud tools) ---\n';
+  prompt += 'You have access to the following skill frameworks and cloud tools. Select the right skill and tool for every task.\n\n';
+  
+  // Skill categories summary
+  prompt += 'SKILL CATEGORIES:\n';
+  for (const cat of categories) {
+    prompt += `- ${cat.name} (${cat.skill_count} skills): ${cat.skills.join(', ')}\n`;
+  }
+  
+  // Tool routing rules
+  prompt += '\nCLOUD TOOL ROUTING:\n';
+  for (const [category, toolNames] of Object.entries(tool_routing)) {
+    const toolDetails = tools.filter(t => toolNames.includes(t.name));
+    prompt += `- ${category}: ${toolDetails.map(t => `${t.name} (${t.endpoint})`).join(', ')}\n`;
+  }
+  
+  // Key skills for common tasks
+  prompt += '\nKEY SKILL→TOOL MAPPINGS:\n';
+  prompt += '- Coding tasks → agent-loop, clone-repo, code-search, git-ops, github_write\n';
+  prompt += '- Deployment → cf-deploy, render_health, render_admin_stats\n';
+  prompt += '- Social media → publish-social, social_post, whatsapp_desk\n';
+  prompt += '- Research/scraping → scrape, render_benchmarks, render_audit\n';
+  prompt += '- Automation → run-workflow, add_task, add_lead, render_webhook_save_lead\n';
+  prompt += '- AI chat → chat (with :::ACTION directive for live GitHub writes)\n';
+  
+  prompt += '--- END SKILL CATALOG ---';
+  return prompt;
+}
+
 // Initialize on page load
 document.addEventListener('DOMContentLoaded', function() {
+  // Load skills registry for Caspian brain injection
+  loadSkillsRegistry().then(() => {
+    if (_skillsRegistry) {
+      console.log(`✅ Skills registry loaded: ${_skillsRegistry.stats?.total_skills || 0} skills, ${_skillsRegistry.stats?.total_tools || 0} tools`);
+    }
+  });
+  
   // Load saved model on startup
   const savedModel = localStorage.getItem('nvidia_model');
   const modelSelect = document.getElementById('api-model');
@@ -1821,7 +1937,8 @@ async function sendChat() {
       ]
     : combinedText;
 
-  const systemMsg = `You are ${agentName} (${activeBot.role || 'Autonomous Agent'}) for BuildSmart Systems, owned by Alex Mwangi in Nairobi/Kiambu, Kenya. ${activeBot.desc || ''} You manage 5 platforms (BuildSmart Kenya, GariSmart, Freight & Clearing, ShambaShield, LeaseShield), KES pricing tiers, and Render API.${githubContext}`;
+  const skillCatalog = buildSkillCatalogPrompt();
+  const systemMsg = `You are ${agentName} (${activeBot.role || 'Autonomous Agent'}) for BuildSmart Systems, owned by Alex Mwangi in Nairobi/Kiambu, Kenya. ${activeBot.desc || ''} You manage 5 platforms (BuildSmart Kenya, GariSmart, Freight & Clearing, ShambaShield, LeaseShield), KES pricing tiers, and Render API.${githubContext}${skillCatalog}`;
 
   const callProxy = async (targetModel) => {
     const r = await fetch('/api/chat', {
@@ -2568,8 +2685,9 @@ async function syncGalaxyFromLiveSources(showFeedback = true) {
       { url: '/platforms-registry.json', id: 'live_platforms_registry', filename: 'platforms-registry.json', category: 'platforms', keywords: ['platforms','registry','buildsmart','garismart','freight','shambashield','lease','cloudflare'] },
       { url: '/data/daily-brief.json', id: 'live_daily_brief', filename: 'data/daily-brief.json', category: 'operations', keywords: ['daily','brief','kes','paystack','platforms','priorities'] },
       { url: '/data/social-queue.json', id: 'live_social_queue', filename: 'data/social-queue.json', category: 'operations', keywords: ['social','queue','marketing','platforms','whatsapp'] },
-      { url: '/data/tasks.json', id: 'live_tasks_queue', filename: 'data/tasks.json', category: 'operations', keywords: ['tasks','backlog','pipeline','operations'] }
-    ];
+      { url: '/data/tasks.json', id: 'live_tasks_queue', filename: 'data/tasks.json', category: 'operations', keywords: ['tasks','backlog','pipeline','operations'] },
+            { url: '/data/skills-registry.json', id: 'live_skills_registry', filename: 'data/skills-registry.json', category: 'knowledge', keywords: ['skills','tools','categories','registry','caspian','hermes'] }
+          ];
 
     await Promise.all(localFiles.map(async (lf) => {
       try {

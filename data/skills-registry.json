@@ -1,0 +1,785 @@
+{
+  "version": "1.0.0",
+  "generated_at": "2026-12-29T05:58:37.720453+00:00",
+  "description": "BuildSmart Systems — Complete Hermes skill library and cloud tool definitions for Cloud Caspian (workarea.pages.dev)",
+  "principal": "Alex Mwangi",
+  "organization": "bldsmartkenya-ctrl",
+  "target_site": "https://workarea.pages.dev",
+  "stats": {
+    "total_skills": 58,
+    "total_categories": 13,
+    "total_tools": 19
+  },
+  "skills": [
+    {
+      "name": "agent-portal-management",
+      "description": "Agent portal onboarding & co-branding.",
+      "category": "uncategorized",
+      "trigger": "Use when the task involves agent portal onboarding & co-branding"
+    },
+    {
+      "name": "auto-executing-job-board-kanban",
+      "description": "Kanban Run Bot → /api/chat with bot + AI output → Blocked.",
+      "category": "uncategorized",
+      "trigger": "Use when the task involves kanban run bot → /api/chat with bot + ai output → blocked"
+    },
+    {
+      "name": "bld-20261226-paystack-client",
+      "description": "Paystack client fix for BuildSmart",
+      "category": "uncategorized",
+      "trigger": "Use when the task involves paystack client fix for buildsmart"
+    },
+    {
+      "name": "buildsmart-nim-paystack-fixes",
+      "description": "NIM + Paystack fixes for BuildSmart",
+      "category": "uncategorized",
+      "trigger": "Use when the task involves nim + paystack fixes for buildsmart"
+    },
+    {
+      "name": "buildsmart-workspace-ops",
+      "description": "Use when maintaining BuildSmart workspace-hub.",
+      "category": "uncategorized",
+      "trigger": "Use when the task involves use when maintaining buildsmart workspace-hub"
+    },
+    {
+      "name": "cloudflare-supabase-integration",
+      "description": "Cloudflare-Supabase form validation plus RLS enabled",
+      "category": "uncategorized",
+      "trigger": "Use when the task involves cloudflare-supabase form validation plus rls enabled"
+    },
+    {
+      "name": "delegate-task-orchestration-v2",
+      "description": "Skill for orchestrating delegate_task sub-agents",
+      "category": "uncategorized",
+      "trigger": "Use when the task involves skill for orchestrating delegate_task sub-agents"
+    },
+    {
+      "name": "git-remote-push",
+      "description": "Push a branch to a custom GitHub remote.",
+      "category": "uncategorized",
+      "trigger": "Use when the task involves push a branch to a custom github remote"
+    },
+    {
+      "name": "local-ai-model-setup",
+      "description": "Set up local uncensored AI model for security testing.",
+      "category": "uncategorized",
+      "trigger": "Use when the task involves set up local uncensored ai model for security testing"
+    },
+    {
+      "name": "memory-galaxy-github-integration",
+      "description": "Live GitHub .md fetch; render nodes, links, save back.",
+      "category": "uncategorized",
+      "trigger": "Use when the task involves live github .md fetch; render nodes, links, save back"
+    },
+    {
+      "name": "nvidia-nim-model-loader",
+      "description": "Live NVIDIA model fetch; selected model routes all AI calls.",
+      "category": "uncategorized",
+      "trigger": "Use when the task involves live nvidia model fetch; selected model routes all ai calls"
+    },
+    {
+      "name": "payment-integration",
+      "description": "Integrate payment processors into React apps.",
+      "category": "uncategorized",
+      "trigger": "Use when the task involves integrate payment processors into react apps"
+    },
+    {
+      "name": "test-skill-for-review",
+      "description": "A test skill",
+      "category": "uncategorized",
+      "trigger": "Use when the task involves a test skill"
+    },
+    {
+      "name": "vite-environment-variables",
+      "description": "Vite VITE_ prefix requirement for import.meta.env exposure.",
+      "category": "uncategorized",
+      "trigger": "Use when the task involves vite vite_ prefix requirement for import.meta.env exposure"
+    },
+    {
+      "name": "claude-code",
+      "description": "Delegate coding to Claude Code CLI (features, PRs).",
+      "category": "autonomous-ai-agents",
+      "trigger": "Use when the task involves delegate coding to claude code cli (features, prs)"
+    },
+    {
+      "name": "codex",
+      "description": "Delegate coding to OpenAI Codex CLI (features, PRs).",
+      "category": "autonomous-ai-agents",
+      "trigger": "Use when the task involves delegate coding to openai codex cli (features, prs)"
+    },
+    {
+      "name": "computer-use",
+      "description": "Drive the desktop background-first; escalate on signal.",
+      "category": "autonomous-ai-agents",
+      "trigger": "Use when the task involves drive the desktop background-first; escalate on signal"
+    },
+    {
+      "name": "hermes-agent",
+      "description": "Use, configure, theme, extend, and orchestrate Hermes Agent.",
+      "category": "autonomous-ai-agents",
+      "trigger": "Use when the task involves use, configure, theme, extend, and orchestrate hermes agent"
+    },
+    {
+      "name": "repo-job-fit",
+      "description": "Use when asked if a repo qualifies its builder for a role.",
+      "category": "career",
+      "trigger": "Use when the task involves use when asked if a repo qualifies its builder for a role"
+    },
+    {
+      "name": "architecture-diagram",
+      "description": "Dark-themed SVG architecture/cloud/infra diagrams as HTML.",
+      "category": "creative",
+      "trigger": "Use when the task involves dark-themed svg architecture/cloud/infra diagrams as html"
+    },
+    {
+      "name": "ascii-video",
+      "description": "ASCII video: convert video/audio to colored ASCII MP4/GIF.",
+      "category": "creative",
+      "trigger": "Use when the task involves ascii video: convert video/audio to colored ascii mp4/gif"
+    },
+    {
+      "name": "baoyu-infographic",
+      "description": "Infographics: 21 layouts x 21 styles.",
+      "category": "creative",
+      "trigger": "Use when the task involves infographics: 21 layouts x 21 styles"
+    },
+    {
+      "name": "claude-design",
+      "description": "Design one-off HTML artifacts (landing, deck, prototype).",
+      "category": "creative",
+      "trigger": "Use when the task involves design one-off html artifacts (landing, deck, prototype)"
+    },
+    {
+      "name": "humanizer",
+      "description": "Humanize text: strip AI-isms and add real voice.",
+      "category": "creative",
+      "trigger": "Use when the task involves humanize text: strip ai-isms and add real voice"
+    },
+    {
+      "name": "manim-video",
+      "description": "Manim CE animations: 3Blue1Brown math/algo videos.",
+      "category": "creative",
+      "trigger": "Use when the task involves manim ce animations: 3blue1brown math/algo videos"
+    },
+    {
+      "name": "p5js",
+      "description": "p5.js sketches: gen art, shaders, interactive, 3D.",
+      "category": "creative",
+      "trigger": "Use when the task involves p5.js sketches: gen art, shaders, interactive, 3d"
+    },
+    {
+      "name": "popular-web-designs",
+      "description": "54 real design systems (Stripe, Linear, Vercel) as HTML/CSS.",
+      "category": "creative",
+      "trigger": "Use when the task involves 54 real design systems (stripe, linear, vercel) as html/css"
+    },
+    {
+      "name": "songwriting-and-ai-music",
+      "description": "Songwriting craft and Suno AI music prompts.",
+      "category": "creative",
+      "trigger": "Use when the task involves songwriting craft and suno ai music prompts"
+    },
+    {
+      "name": "bld-20261226-nim-nimigration-fix",
+      "description": "NVIDIA NIM migration fix for BuildSmart quotation sites",
+      "category": "devops",
+      "trigger": "Use when the task involves nvidia nim migration fix for buildsmart quotation sites"
+    },
+    {
+      "name": "bld-20261226-paystack-client-fixes",
+      "description": "Paystack client fixes for BuildSmart checkout flows",
+      "category": "devops",
+      "trigger": "Use when the task involves paystack client fixes for buildsmart checkout flows"
+    },
+    {
+      "name": "buildsmart-workspace-operations",
+      "description": "Operate BuildSmart workspace — verify fixes, diagnose issues",
+      "category": "devops",
+      "trigger": "Use when the task involves operate buildsmart workspace — verify fixes, diagnose issues"
+    },
+    {
+      "name": "codebase-cleanup",
+      "description": "Codebase cleanup before sharing.",
+      "category": "devops",
+      "trigger": "Use when the task involves codebase cleanup before sharing"
+    },
+    {
+      "name": "email-inbox-triage",
+      "description": "Triage an inbox: prioritize threads, draft replies safely.",
+      "category": "email",
+      "trigger": "Use when the task involves triage an inbox: prioritize threads, draft replies safely"
+    },
+    {
+      "name": "himalaya",
+      "description": "Himalaya CLI: IMAP/SMTP email from terminal.",
+      "category": "email",
+      "trigger": "Use when the task involves himalaya cli: imap/smtp email from terminal"
+    },
+    {
+      "name": "hermes-tui-interface-customization",
+      "description": "Hermes TUI sidebar customization.",
+      "category": "hermes-tui",
+      "trigger": "Use when the task involves hermes tui sidebar customization"
+    },
+    {
+      "name": "youtube-content",
+      "description": "YouTube transcripts to summaries, threads, blogs.",
+      "category": "media",
+      "trigger": "Use when the task involves youtube transcripts to summaries, threads, blogs"
+    },
+    {
+      "name": "obsidian",
+      "description": "Read, search, create, and edit notes in the Obsidian vault.",
+      "category": "note-taking",
+      "trigger": "Use when the task involves read, search, create, and edit notes in the obsidian vault"
+    },
+    {
+      "name": "document-to-action-items",
+      "description": "Extract cited obligations, deadlines, tasks from documents.",
+      "category": "productivity",
+      "trigger": "Use when the task involves extract cited obligations, deadlines, tasks from documents"
+    },
+    {
+      "name": "maps",
+      "description": "Geocode, POIs, routes, timezones via OpenStreetMap/OSRM.",
+      "category": "productivity",
+      "trigger": "Use when the task involves geocode, pois, routes, timezones via openstreetmap/osrm"
+    },
+    {
+      "name": "meeting-action-items",
+      "description": "Turn meeting notes into cited decisions, owners, tickets.",
+      "category": "productivity",
+      "trigger": "Use when the task involves turn meeting notes into cited decisions, owners, tickets"
+    },
+    {
+      "name": "microsoft-office",
+      "description": "Create, read, and edit Word, PowerPoint, and Excel files.",
+      "category": "productivity",
+      "trigger": "Use when the task involves create, read, and edit word, powerpoint, and excel files"
+    },
+    {
+      "name": "pdf",
+      "description": "PDF files: create, read, merge, fill, OCR, edit text.",
+      "category": "productivity",
+      "trigger": "Use when the task involves pdf files: create, read, merge, fill, ocr, edit text"
+    },
+    {
+      "name": "product-price-monitor",
+      "description": "Watch product, flight, or listing prices; alert on target.",
+      "category": "productivity",
+      "trigger": "Use when the task involves watch product, flight, or listing prices; alert on target"
+    },
+    {
+      "name": "teams-meeting-pipeline",
+      "description": "Teams meeting summaries, job replay, Graph subscriptions.",
+      "category": "productivity",
+      "trigger": "Use when the task involves teams meeting summaries, job replay, graph subscriptions"
+    },
+    {
+      "name": "weekly-review-planning",
+      "description": "Weekly reset: commitments, stalled work, next-week plan.",
+      "category": "productivity",
+      "trigger": "Use when the task involves weekly reset: commitments, stalled work, next-week plan"
+    },
+    {
+      "name": "arxiv",
+      "description": "Search arXiv papers by keyword, author, category, or ID.",
+      "category": "research",
+      "trigger": "Use when the task involves search arxiv papers by keyword, author, category, or id"
+    },
+    {
+      "name": "competitor-news-monitor",
+      "description": "Watch named companies for material news; cited digests.",
+      "category": "research",
+      "trigger": "Use when the task involves watch named companies for material news; cited digests"
+    },
+    {
+      "name": "grounded-citations",
+      "description": "Ground answers and documents in cited, verifiable sources.",
+      "category": "research",
+      "trigger": "Use when the task involves ground answers and documents in cited, verifiable sources"
+    },
+    {
+      "name": "api-verification-pattern",
+      "description": "FastAPI audit verification with metered access & webhooks.",
+      "category": "software-development",
+      "trigger": "Use when the task involves fastapi audit verification with metered access & webhooks"
+    },
+    {
+      "name": "codebase-inspection",
+      "description": "Inspect codebases w/ pygount: LOC, languages, ratios.",
+      "category": "software-development",
+      "trigger": "Use when the task involves inspect codebases w/ pygount: loc, languages, ratios"
+    },
+    {
+      "name": "dogfood",
+      "description": "Exploratory QA of web apps: find bugs, evidence, reports.",
+      "category": "software-development",
+      "trigger": "Use when the task involves exploratory qa of web apps: find bugs, evidence, reports"
+    },
+    {
+      "name": "github",
+      "description": "GitHub via gh CLI: PRs, issues, reviews, repos, auth.",
+      "category": "software-development",
+      "trigger": "Use when the task involves github via gh cli: prs, issues, reviews, repos, auth"
+    },
+    {
+      "name": "requesting-code-review",
+      "description": "Pre-commit review: security scan, quality gates, auto-fix.",
+      "category": "software-development",
+      "trigger": "Use when the task involves pre-commit review: security scan, quality gates, auto-fix"
+    },
+    {
+      "name": "simplify-code",
+      "description": "Parallel 4-agent cleanup of recent code changes.",
+      "category": "software-development",
+      "trigger": "Use when the task involves parallel 4-agent cleanup of recent code changes"
+    },
+    {
+      "name": "spike",
+      "description": "Throwaway experiments to validate an idea before build.",
+      "category": "software-development",
+      "trigger": "Use when the task involves throwaway experiments to validate an idea before build"
+    },
+    {
+      "name": "systematic-debugging",
+      "description": "4-phase root cause debugging: understand bugs before fixing.",
+      "category": "software-development",
+      "trigger": "Use when the task involves 4-phase root cause debugging: understand bugs before fixing"
+    },
+    {
+      "name": "test-driven-development",
+      "description": "TDD: enforce RED-GREEN-REFACTOR, tests before code.",
+      "category": "software-development",
+      "trigger": "Use when the task involves tdd: enforce red-green-refactor, tests before code"
+    },
+    {
+      "name": "blocked-page-recovery",
+      "description": "Use when a fetch fails: 403/429, paywall, WAF, bot wall.",
+      "category": "web",
+      "trigger": "Use when the task involves use when a fetch fails: 403/429, paywall, waf, bot wall"
+    }
+  ],
+  "categories": [
+    {
+      "name": "autonomous-ai-agents",
+      "skill_count": 4,
+      "skills": [
+        "claude-code",
+        "codex",
+        "computer-use",
+        "hermes-agent"
+      ]
+    },
+    {
+      "name": "career",
+      "skill_count": 1,
+      "skills": [
+        "repo-job-fit"
+      ]
+    },
+    {
+      "name": "creative",
+      "skill_count": 9,
+      "skills": [
+        "architecture-diagram",
+        "ascii-video",
+        "baoyu-infographic",
+        "claude-design",
+        "humanizer",
+        "manim-video",
+        "p5js",
+        "popular-web-designs",
+        "songwriting-and-ai-music"
+      ]
+    },
+    {
+      "name": "devops",
+      "skill_count": 4,
+      "skills": [
+        "bld-20261226-nim-nimigration-fix",
+        "bld-20261226-paystack-client-fixes",
+        "buildsmart-workspace-operations",
+        "codebase-cleanup"
+      ]
+    },
+    {
+      "name": "email",
+      "skill_count": 2,
+      "skills": [
+        "email-inbox-triage",
+        "himalaya"
+      ]
+    },
+    {
+      "name": "hermes-tui",
+      "skill_count": 1,
+      "skills": [
+        "hermes-tui-interface-customization"
+      ]
+    },
+    {
+      "name": "media",
+      "skill_count": 1,
+      "skills": [
+        "youtube-content"
+      ]
+    },
+    {
+      "name": "note-taking",
+      "skill_count": 1,
+      "skills": [
+        "obsidian"
+      ]
+    },
+    {
+      "name": "productivity",
+      "skill_count": 8,
+      "skills": [
+        "document-to-action-items",
+        "maps",
+        "meeting-action-items",
+        "microsoft-office",
+        "pdf",
+        "product-price-monitor",
+        "teams-meeting-pipeline",
+        "weekly-review-planning"
+      ]
+    },
+    {
+      "name": "research",
+      "skill_count": 3,
+      "skills": [
+        "arxiv",
+        "competitor-news-monitor",
+        "grounded-citations"
+      ]
+    },
+    {
+      "name": "software-development",
+      "skill_count": 9,
+      "skills": [
+        "api-verification-pattern",
+        "codebase-inspection",
+        "dogfood",
+        "github",
+        "requesting-code-review",
+        "simplify-code",
+        "spike",
+        "systematic-debugging",
+        "test-driven-development"
+      ]
+    },
+    {
+      "name": "web",
+      "skill_count": 1,
+      "skills": [
+        "blocked-page-recovery"
+      ]
+    },
+    {
+      "name": "uncategorized",
+      "skill_count": 14,
+      "skills": [
+        "agent-portal-management",
+        "auto-executing-job-board-kanban",
+        "bld-20261226-paystack-client",
+        "buildsmart-nim-paystack-fixes",
+        "buildsmart-workspace-ops",
+        "cloudflare-supabase-integration",
+        "delegate-task-orchestration-v2",
+        "git-remote-push",
+        "local-ai-model-setup",
+        "memory-galaxy-github-integration",
+        "nvidia-nim-model-loader",
+        "payment-integration",
+        "test-skill-for-review",
+        "vite-environment-variables"
+      ]
+    }
+  ],
+  "tools": [
+    {
+      "name": "agent-loop",
+      "endpoint": "/api/agent-loop",
+      "method": "POST",
+      "description": "Autonomous 6-step server-side agent loop with GitHub REST API + NVIDIA NIM. Executes search_code, read_tree, read_file, patch_file, write_file, done actions with live commit tracking.",
+      "inputs": {
+        "goal": "string",
+        "agentPrompt": "string",
+        "githubToken": "string",
+        "nvidiaKey": "string",
+        "model": "string",
+        "repo": "string",
+        "branch": "string",
+        "maxSteps": "number"
+      },
+      "category": "coding"
+    },
+    {
+      "name": "cf-deploy",
+      "endpoint": "/api/cf-deploy",
+      "method": "POST",
+      "description": "Cloudflare Pages deployment management: deploy, status, logs, list, and domains check across all 5 customer .pages.dev domains.",
+      "inputs": {
+        "action": "deploy|status|logs|list|domains",
+        "projectId": "string",
+        "cfApiToken": "string",
+        "cfAccountId": "string",
+        "githubToken": "string",
+        "repo": "string"
+      },
+      "category": "deployment"
+    },
+    {
+      "name": "chat",
+      "endpoint": "/api/chat",
+      "method": "POST",
+      "description": "Server-side LLM proxy to NVIDIA NIM / OpenRouter. Forces stream=false, parses SSE chunks, injects :::ACTION directive for live GitHub write operations.",
+      "inputs": {
+        "endpoint": "string",
+        "apiKey": "***",
+        "payload": "object",
+        "customHeaders": "object",
+        "method": "string",
+        "enableActions": "boolean"
+      },
+      "category": "ai"
+    },
+    {
+      "name": "clone-repo",
+      "endpoint": "/api/clone-repo",
+      "method": "POST",
+      "description": "Clone a GitHub repo under bldsmartkenya-ctrl, copy entire file tree via Git Trees/Blobs API, apply brand name replacements, and commit ready-to-deploy site.",
+      "inputs": {
+        "sourceRepo": "string",
+        "targetRepo": "string",
+        "newBrandName": "string",
+        "githubToken": "string",
+        "brandReplacements": "object"
+      },
+      "category": "coding"
+    },
+    {
+      "name": "code-search",
+      "endpoint": "/api/code-search",
+      "method": "POST",
+      "description": "Cross-repo GitHub Code Search API across all bldsmartkenya-ctrl repositories. Returns matching file paths, line snippets, and enriched blob content.",
+      "inputs": {
+        "keyword": "string",
+        "githubToken": "string",
+        "repos": "array",
+        "maxResults": "number"
+      },
+      "category": "coding"
+    },
+    {
+      "name": "git-ops",
+      "endpoint": "/api/git-ops",
+      "method": "POST",
+      "description": "GitHub git operations: diff (commit inspection), branch (create/update), revert (1-click rollback), log (recent commits), status (branch info).",
+      "inputs": {
+        "action": "diff|branch|revert|log|status",
+        "repo": "string",
+        "sha": "string",
+        "newBranch": "string",
+        "targetSha": "string",
+        "limit": "number",
+        "githubToken": "string"
+      },
+      "category": "git"
+    },
+    {
+      "name": "publish-social",
+      "endpoint": "/api/publish-social",
+      "method": "POST",
+      "description": "Publish queued social posts via X/Twitter API v2, LinkedIn API, or webhook dispatch. Updates social-queue.json status via GitHub Contents API.",
+      "inputs": {
+        "postId": "string",
+        "githubToken": "string"
+      },
+      "category": "social"
+    },
+    {
+      "name": "run-workflow",
+      "endpoint": "/api/run-workflow",
+      "method": "POST",
+      "description": "Trigger GitHub Actions workflow_dispatch on bldsmartkenya-ctrl repos with custom JSON inputs. Runs Python scripts and bulk SEO/lead-scraping jobs in the cloud.",
+      "inputs": {
+        "task": "string",
+        "target_url": "string",
+        "towns": "string",
+        "githubToken": "string",
+        "workflow": "string",
+        "repo": "string",
+        "inputs": "object"
+      },
+      "category": "automation"
+    },
+    {
+      "name": "scrape",
+      "endpoint": "/api/scrape",
+      "method": "POST",
+      "description": "Server-side web scraper with CORS bypass. Extracts meta tags, tables, KES pricing figures, contact info, headings, clean text, and links. Supports inspect, benchmark, and leads modes via NVIDIA NIM.",
+      "inputs": {
+        "url": "string",
+        "extractPrompt": "string",
+        "apiKey": "***",
+        "mode": "inspect|benchmark|leads"
+      },
+      "category": "research"
+    },
+    {
+      "name": "github_write",
+      "endpoint": ":::ACTION",
+      "method": "POST",
+      "description": "Live GitHub file write via :::ACTION directive injected into chat system prompt. Writes files to bldsmartkenya-ctrl repos via GitHub Contents API.",
+      "inputs": {
+        "type": "github_write",
+        "repo": "string",
+        "path": "string",
+        "message": "string",
+        "content": "string"
+      },
+      "category": "git"
+    },
+    {
+      "name": "add_task",
+      "endpoint": ":::ACTION",
+      "method": "POST",
+      "description": "Add task to data/tasks.json via :::ACTION directive. Auto-assigns to Kanban board.",
+      "inputs": {
+        "type": "add_task",
+        "repo": "string",
+        "path": "string",
+        "message": "string",
+        "content": "object"
+      },
+      "category": "automation"
+    },
+    {
+      "name": "add_lead",
+      "endpoint": ":::ACTION",
+      "method": "POST",
+      "description": "Add lead to data/leads.json via :::ACTION directive. Auto-qualifies to CRM pipeline.",
+      "inputs": {
+        "type": "add_lead",
+        "repo": "string",
+        "path": "string",
+        "message": "string",
+        "content": "object"
+      },
+      "category": "automation"
+    },
+    {
+      "name": "social_post",
+      "endpoint": ":::ACTION",
+      "method": "POST",
+      "description": "Queue social post to data/social-queue.json via :::ACTION directive. Supports X, LinkedIn, WhatsApp channels.",
+      "inputs": {
+        "type": "social_post",
+        "repo": "string",
+        "path": "string",
+        "message": "string",
+        "content": "object"
+      },
+      "category": "social"
+    },
+    {
+      "name": "render_health",
+      "endpoint": "/api/chat?endpoint=https://global-auditor-api.onrender.com/health",
+      "method": "GET",
+      "description": "Check Render FastAPI health endpoint for global-auditor-api. Returns status, uptime, and database connection state.",
+      "inputs": {},
+      "category": "deployment"
+    },
+    {
+      "name": "render_benchmarks",
+      "endpoint": "/api/chat?endpoint=https://global-auditor-api.onrender.com/benchmarks/{niche}",
+      "method": "GET",
+      "description": "Fetch Kenyan market benchmarks for a specific niche (construction, mechanic, freight, land, lease) from Render API.",
+      "inputs": {
+        "niche": "construction|mechanic|freight|land|lease"
+      },
+      "category": "research"
+    },
+    {
+      "name": "render_audit",
+      "endpoint": "/api/chat?endpoint=https://global-auditor-api.onrender.com/audit/{niche}",
+      "method": "POST",
+      "description": "Run a property/vehicle/freight audit via Render FastAPI endpoint. Returns KES-verified variance report.",
+      "inputs": {
+        "niche": "string",
+        "audit_data": "object"
+      },
+      "category": "research"
+    },
+    {
+      "name": "render_webhook_save_lead",
+      "endpoint": "/api/chat?endpoint=https://global-auditor-api.onrender.com/webhook/save-lead",
+      "method": "POST",
+      "description": "Save lead to Postgres via Render webhook. Used by the 5-platform audit funnel for lead capture.",
+      "inputs": {
+        "name": "string",
+        "phone": "string",
+        "email": "string",
+        "platform": "string",
+        "tier": "string"
+      },
+      "category": "automation"
+    },
+    {
+      "name": "render_admin_stats",
+      "endpoint": "/api/chat?endpoint=https://global-auditor-api.onrender.com/admin/stats",
+      "method": "GET",
+      "description": "Fetch admin statistics from Render API: total audits, leads, revenue, and platform breakdown.",
+      "inputs": {},
+      "category": "deployment"
+    },
+    {
+      "name": "whatsapp_desk",
+      "endpoint": "https://wa.me/254740692214",
+      "method": "GET",
+      "description": "WhatsApp Business desk for BuildSmart Systems. Direct customer contact channel for KES 500 audits and KES 2,000/mo care plans.",
+      "inputs": {},
+      "category": "social"
+    }
+  ],
+  "tool_routing": {
+    "coding": [
+      "agent-loop",
+      "clone-repo",
+      "code-search",
+      "git-ops",
+      "github_write"
+    ],
+    "deployment": [
+      "cf-deploy",
+      "render_health",
+      "render_admin_stats"
+    ],
+    "ai": [
+      "chat"
+    ],
+    "social": [
+      "publish-social",
+      "social_post",
+      "whatsapp_desk"
+    ],
+    "automation": [
+      "run-workflow",
+      "add_task",
+      "add_lead",
+      "render_webhook_save_lead"
+    ],
+    "research": [
+      "scrape",
+      "render_benchmarks",
+      "render_audit"
+    ],
+    "git": [
+      "git-ops",
+      "github_write"
+    ]
+  }
+}

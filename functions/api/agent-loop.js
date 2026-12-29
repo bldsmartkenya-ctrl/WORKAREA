@@ -95,8 +95,23 @@ export async function onRequestPost(context) {
     const targetRepo = fileRefs[0]?.repo || repo;
     const [owner, repoName] = targetRepo.split('/');
 
-    // Step loop
-    while (stepsRun < maxSteps) {
+    // Load skills registry for brain injection
+        let skillCatalogPrompt = '';
+        try {
+          const regRes = await fetch(new URL('/data/skills-registry.json', context.request.url).href);
+          if (regRes.ok) {
+            const reg = await regRes.json();
+            if (reg.skills && reg.tools) {
+              skillCatalogPrompt = `\n\nACTIVE SKILL CATALOG (${reg.stats?.total_skills || reg.skills.length} skills, ${reg.stats?.total_tools || reg.tools.length} tools):\n`;
+              skillCatalogPrompt += 'Skill categories: ' + (reg.categories || []).map(c => `${c.name}(${c.skill_count})`).join(', ') + '\n';
+              skillCatalogPrompt += 'Tool routing: ' + Object.entries(reg.tool_routing || {}).map(([k,v]) => `${k}→${v.join(',')}`).join('; ') + '\n';
+              skillCatalogPrompt += 'Available tools: ' + reg.tools.map(t => t.name).join(', ') + '\n';
+            }
+          }
+        } catch (e) { /* skills registry unavailable, continue without */ }
+
+        // Step loop
+        while (stepsRun < maxSteps) {
       stepsRun++;
       const stepStart = Date.now();
       let stepAction = '';
@@ -104,13 +119,23 @@ export async function onRequestPost(context) {
       let stepResult = '';
 
       try {
-        // Ask NIM what to do next
-        const systemPrompt = `You are Caspian, an autonomous coding agent for BuildSmart Systems. You have access to GitHub REST API and can search, read, write, and patch files.
+        // Ask NIM what to do next — with  tag support for live reasoning trace
+        const systemPrompt = `You are Caspian, an autonomous coding agent for BuildSmart Systems. You have access to GitHub REST API and can search, read, write, and patch files.${skillCatalogPrompt}
 
-Current goal: ${goal}
-${agentPrompt ? `Additional instructions: ${agentPrompt}` : ''}
+        Current goal: ${goal}
+        ${agentPrompt ? `Additional instructions: ${agentPrompt}` : ''}
 
-Available actions (respond with ONLY a JSON object, no markdown):
+RESPONSE FORMAT — Use  tags for your step-by-step reasoning, then output a single JSON action:
+
+First, wrap your reasoning in  tags:
+``
+Analyzing the repo structure. I need to find audit_engine.py first, then patch it.
+``
+
+Then output ONLY the JSON action on a new line:
+{"action":"read_file","path":"src/audit_engine.py"}
+
+Available actions:
 - {"action":"search_code","query":"<search term>"} — search code in the repo
 - {"action":"read_tree","path":"<dir or file>"} — read directory listing or file content
 - {"action":"read_file","path":"<file path>"} — read a specific file
@@ -118,17 +143,24 @@ Available actions (respond with ONLY a JSON object, no markdown):
 - {"action":"write_file","path":"<file>","content":"<full file content>"} — write/create a file
 - {"action":"done","summary":"<what was accomplished>"} — finish
 
-Respond with ONLY the JSON action. Steps completed so far: ${stepsRun - 1} of ${maxSteps}.`;
+Steps completed so far: ${stepsRun - 1} of ${maxSteps}.`;
 
         const nimRaw = await nim([
           { role: 'system', content: systemPrompt },
           { role: 'user', content: `Goal: ${goal}\n\nExecute the next step.` }
         ]);
 
-        // Parse the action
+        // Parse the action and extract  reasoning
         let action;
+        let reasoning = '';
         try {
-          // Try to extract JSON from the response
+          // Extract  content for live trace
+          const thinkMatch = nimRaw.match(/<think>([\s\S]*?)<\/think>/);
+          if (thinkMatch) {
+            reasoning = thinkMatch[1].trim();
+          }
+          
+          // Try to extract JSON from the response (after  block)
           const jsonMatch = nimRaw.match(/\{[\s\S]*\}/);
           if (jsonMatch) {
             action = JSON.parse(jsonMatch[0]);
@@ -140,6 +172,19 @@ Respond with ONLY the JSON action. Steps completed so far: ${stepsRun - 1} of ${
         }
 
         stepAction = action.action || 'unknown';
+
+        // Add reasoning trace entry if  was present
+        if (reasoning) {
+          trace.push({
+            step: stepsRun,
+            action: 'reasoning',
+            detail: `Step ${stepsRun}/${maxSteps}`,
+            result: reasoning,
+            reasoning: true,
+            duration_ms: 0,
+            timestamp: new Date().toISOString()
+          });
+        }
 
         switch (stepAction) {
           case 'search_code': {

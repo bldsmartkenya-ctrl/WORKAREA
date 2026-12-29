@@ -369,22 +369,22 @@ Steps completed so far: ${stepsRun - 1} of ${maxSteps}.`;
     }
 
     return json({
-      success: true,
-      goal,
-      repo: targetRepo,
-      steps_run: stepsRun,
-      commits,
-      trace,
-      summary: `Completed ${stepsRun} steps`,
-      completed_at: new Date().toISOString()
-      // Prometheus metrics
-      _metrics: {
-        steps_total: stepsRun,
-        commits_total: commits.length,
-        errors_total: trace.filter(t => t.error).length,
-        duration_ms: trace.reduce((sum, t) => sum + (t.duration_ms || 0), 0)
-      }
-    });
+          success: true,
+          goal,
+          repo: targetRepo,
+          steps_run: stepsRun,
+          commits,
+          trace,
+          summary: `Completed ${stepsRun} steps`,
+          completed_at: new Date().toISOString(),
+          // Prometheus metrics
+          _metrics: {
+            steps_total: stepsRun,
+            commits_total: commits.length,
+            errors_total: trace.filter(t => t.error).length,
+            duration_ms: trace.reduce((sum, t) => sum + (t.duration_ms || 0), 0)
+          }
+        });
 
   } catch (error) {
     return json({ error: error.message || 'Agent loop internal error' }, 500);

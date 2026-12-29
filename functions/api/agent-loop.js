@@ -4,6 +4,13 @@
  * Executes up to 6 autonomous server-side steps against GitHub REST API + NVIDIA NIM.
  * Steps: search_code, read_tree, read_file, patch_file, write_file, done
  * Returns live step-by-step execution trace and final commit SHAs.
+ * Prometheus metrics exposed at /api/metrics
+ */
+ * Cloudflare Pages Function: /api/agent-loop
+ * POST { goal, agentPrompt, githubToken, nvidiaKey, model, repo }
+ * Executes up to 6 autonomous server-side steps against GitHub REST API + NVIDIA NIM.
+ * Steps: search_code, read_tree, read_file, patch_file, write_file, done
+ * Returns live step-by-step execution trace and final commit SHAs.
  */
 
 const CORS = {
@@ -388,6 +395,13 @@ Steps completed so far: ${stepsRun - 1} of ${maxSteps}.`;
       trace,
       summary: `Completed ${stepsRun} steps`,
       completed_at: new Date().toISOString()
+      // Prometheus metrics
+      _metrics: {
+        steps_total: stepsRun,
+        commits_total: commits.length,
+        errors_total: trace.filter(t => t.error).length,
+        duration_ms: trace.reduce((sum, t) => sum + (t.duration_ms || 0), 0)
+      }
     });
 
   } catch (error) {

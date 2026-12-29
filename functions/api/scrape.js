@@ -11,6 +11,20 @@
  *
  * Server-side fetch bypasses browser CORS. Supports table extraction,
  * KES pricing figure detection, and structured JSON output via NVIDIA NIM.
+ * Prometheus metrics exposed at /api/metrics
+ */
+ * Cloudflare Pages Function: /api/scrape  (v2 — Competitor Benchmark Extractor)
+ * POST { url, extractPrompt, apiKey, mode }
+ *
+ * Modes:
+ *   - "inspect" (default): extracts clean page text, tables, pricing figures,
+ *     meta tags, and structured data — passes everything to Caspian for
+ *     Kenyan market comparison.
+ *   - "benchmark": focuses on pricing extraction and competitor comparison.
+ *   - "leads": focuses on contact info, phone numbers, email addresses.
+ *
+ * Server-side fetch bypasses browser CORS. Supports table extraction,
+ * KES pricing figure detection, and structured JSON output via NVIDIA NIM.
  */
 
 const CORS = {
@@ -136,7 +150,13 @@ async function handleScrape(context) {
       return json({
         ...extraction,
         _raw_text: textContent.substring(0, 5000),
-        note: 'Returned raw extracted webpage data. Add NVIDIA_API_KEY in Manage tab for AI-powered analysis.'
+        note: 'Returned raw extracted webpage data. Add NVIDIA_API_KEY in Manage tab for AI-powered analysis.',
+        _metrics: {
+          fetch_latency_ms: 0,
+          ai_analysis: false,
+          pricing_figures_count: extraction._pricing_length,
+          contact_count: extraction._contacts.phones.length + extraction._contacts.emails.length
+        }
       });
     }
 
@@ -197,12 +217,18 @@ async function handleScrape(context) {
       };
     }
 
-    // Merge extraction data with AI analysis
+    # Merge extraction data with AI analysis
     return json({
       ...extraction,
       _ai_analysis: structuredResult,
-      _ai_model: DEFAULT_MODEL
-    });
+      _ai_model: DEFAULT_MODEL,
+      _metrics: {
+        fetch_latency_ms: Date.now() - scrape_start,
+        ai_analysis: true,
+        pricing_figures_count: extraction._pricing_length,
+        contact_count: extraction._contacts.phones.length + extraction._contacts.emails.length,
+        nim_status: nimResponse.status
+      }
 
   } catch (error) {
     console.error('Scrape function error:', error);

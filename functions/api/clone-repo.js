@@ -80,11 +80,42 @@ export async function onRequestPost(context) {
           has_issues: true,
           has_wiki: false,
           has_pages: true,
-          auto_init: false
+          auto_init: true
         })
       });
       targetCreated = true;
       await new Promise(r => setTimeout(r, 3000));
+    }
+
+    // Step 1b: If repo exists but is empty (no commits), initialize with README.md
+    try {
+      const ref = await gh(`/repos/${ORG}/${targetRepo}/git/refs/heads/main`);
+      // If we get here, main branch exists - check if it has commits
+    } catch {
+      // No main branch - repo is empty, initialize with README.md
+      const readmeContent = `# ${newBrandName || targetRepo}\n\nBuildSmart Systems client site — initialized by Caspian clone.`;
+      const readmeBlob = await gh(`/repos/${ORG}/${targetRepo}/git/blobs`, {
+        method: 'POST',
+        body: JSON.stringify({ content: readmeContent, encoding: 'utf-8' })
+      });
+      const readmeTree = await gh(`/repos/${ORG}/${targetRepo}/git/trees`, {
+        method: 'POST',
+        body: JSON.stringify({
+          tree: [{ path: 'README.md', mode: '100644', type: 'blob', sha: readmeBlob.sha }],
+          base_tree: ''
+        })
+      });
+      const initCommit = await gh(`/repos/${ORG}/${targetRepo}/git/commits`, {
+        method: 'POST',
+        body: JSON.stringify({
+          message: `Initial commit: ${newBrandName || targetRepo} site scaffold`,
+          tree: readmeTree.sha
+        })
+      });
+      await gh(`/repos/${ORG}/${targetRepo}/git/refs`, {
+        method: 'POST',
+        body: JSON.stringify({ ref: 'refs/heads/main', sha: initCommit.sha })
+      });
     }
 
     // Step 2: Get source repo's default branch and tree

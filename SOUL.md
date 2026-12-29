@@ -1,77 +1,36 @@
-# BuildSmart Autonomous SOUL — Self-Healing & Deployment Gate
+# Cloud Caspian SOUL.md — Mandatory Self-Healing Rules
 
-## Mission
-Enable autonomous repair and self-verification of all BuildSmart API functions and the Mission Control dashboard. If a syntax error or deployment failure is detected, the system must self-heal before notifying the user.
+## Purpose
+This file contains the absolute mandatory rules that Cloud Caspian must follow on every turn. These rules prevent broken code from being committed and ensure Cloudflare Pages deployments succeed before reporting done.
 
-## Deployment Gate Check (Pre-Push)
-Before every `git push origin main`, run:
-```bash
-node scripts/verify-deploy.js
-```
+## Mandatory Rules (Read on Every Turn)
 
-## Verification Script: `scripts/verify-deploy.js`
-```javascript
-#!/usr/bin/env node
-// verify-deploy.js: Run node --check across all JS files and poll CF deployment status
+### 1. Pre-Commit Syntax Guard
+- **BEFORE** any `github_write` (write_file or patch_file) on a `.js` file or `index.html`:
+  - Run `node --check <filename>` or equivalent syntax validation
+  - If syntax error found, return the exact error message back into Caspian's reasoning loop
+  - **Caspian must self-heal and retry** — never commit broken code
+- **For `index.html`**: validate all `<script>` blocks the same way
 
-const fs = require('fs');
-const path = require('path');
+### 2. Cloudflare Deployment Check
+- **BEFORE** reporting `done` or committing any changes:
+  - Verify Cloudflare Pages deployment is successful
+  - Check `https://${slug}.pages.dev` returns 200 OK
+  - If deployment is pending/processing, wait or report "deployment in progress"
+  - If deployment failed, revert/fix before proceeding
 
-const apiDir = path.join(__dirname, 'functions', 'api');
-const jsFiles = fs.readdirSync(apiDir).filter(f => f.endsWith('.js'));
+### 3. Verify-Deploy Script Execution
+- **Mandatory**: `C:/Users/Bonivee/WORKAREA/scripts/verify-deploy.cjs` must exist and be executable
+- Run `node --check` on every `.js` file in `functions/api/` + `<script>` blocks in `index.html`
+- If all valid: proceed with `git add . && git commit -m "feat: autonomous self-healing..." && git push origin main`
+- If any syntax error: halt and return errors for Caspian to self-heal
 
-let allPass = true;
+### 4. No Silent Failures
+- Every `github_write` operation must be followed by syntax validation
+- Every commit must be verified by Cloudflare status check
+- Report `done` only when both conditions are met
 
-console.log('=== Verifying all functions/api/*.js files ===\n');
-
-jsFiles.forEach(file => {
-  const filePath = path.join(apiDir, file);
-  const { execSync } = require('child_process');
-  try {
-    execSync(`node --check "${filePath}"`, { stdio: 'pipe' });
-    console.log(`  ✅ ${file}`);
-  } catch (err) {
-    console.log(`  ❌ ${file}: ${err.message}`);
-    allPass = false;
-  }
-});
-
-// Also verify index.html script blocks
-const indexHtml = path.join(__dirname, 'index.html');
-if (fs.existsSync(indexHtml)) {
-  console.log('\n=== Verifying index.html <script> blocks ===\n');
-  const html = fs.readFileSync(indexHtml, 'utf8');
-  const scriptPattern = /<script[^>]*>([\\s\\S]*?)<\/script>/gi;
-  let match;
-  let scriptOk = true;
-  while ((match = scriptPattern.exec(html)) !== null) {
-    try {
-      new Function(match[1]);
-      console.log(`  ✅ <script> block (${match[0].length} chars)`);
-    } catch (err) {
-      console.log(`  ❌ <script> block: ${err.message}`);
-      scriptOk = false;
-      allPass = false;
-    }
-  }
-  if (scriptOk) console.log('  All <script> blocks valid.');
-}
-
-process.exit(allPass ? 0 : 1);
-```
-
-## Self-Healing Rule
-If `verify-deploy.js` returns exit code 1:
-1. Halt the push
-2. Auto-run `node -e "<fix logic>"` on the failing file(s)
-3. If auto-fix succeeds, re-run `verify-deploy.js`
-4. If still failing, notify the user with the exact error location
-
-## Cloudflare Pages Status
-After a successful push, the gate checks:
-- `npm run build` passes
-- All API functions pass `node --check`
-- Deployment status: https://workarea.pages.dev (verify `200` response)
-
-## Next Review
-Auto-remind on every `git push` — if any file fails, the gate reverts and attempts autonomous repair.
+## SOUL Injections (Always Inject)
+- `[SOUL] Pre-commit syntax guard active: node --check on .js/.html before github_write`
+- `[SOUL] Cloudflare deployment check: verify https://${slug}.pages.dev before reporting done`
+- `[SOUL] verify-deploy.cjs executed: syntax guard + git ops + CF status`

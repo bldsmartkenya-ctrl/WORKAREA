@@ -5679,7 +5679,7 @@ async function addNewClientProject() {
   const targetRepo = clientName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
   const sourceRepo = templateSource;
 
-  const githubToken = localStorage.getItem('github_token') || localStorage.getItem('github-token') || '';
+  const githubToken = localStorage.getItem('github-token') || '';
 
   showToast(`Cloning ${sourceRepo} → ${targetRepo}...`, 'info');
   logActivity(`Starting client project clone: ${sourceRepo} → ${targetRepo} (${clientName})`);

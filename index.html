@@ -1903,9 +1903,9 @@ async function addNewClientProject() {
   }
 
   const slug = clientName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'client';
-  const targetRepo = `${slug}-${Math.floor(100 + Math.random() * 900)}`;
-  const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
-  const githubToken = apiConfig.githubToken || localStorage.getItem('github-token') || '';
+    const targetRepo = slug;
+    const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
+    const githubToken = apiConfig.githubToken || localStorage.getItem('github-token') || '';
 
   showToast(`Cloning ${templateSource} -> ${targetRepo} (${templateId})...`, 'info');
   logActivity(`Starting client project clone: ${templateSource} -> ${targetRepo} (${clientName}) [${templateId}]`);

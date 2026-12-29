@@ -168,6 +168,13 @@ export async function onRequestPost(context) {
       'Authorization': `Bearer ${ghToken}`
     };
 
+    // Derive clean slug from clientName (no random numbers)
+    const cleanSlug = clientName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'client-project';
+
+    // Use provided targetRepo, or fall back to clean slug from clientName
+    // This enforces clean client URLs: sheffield-cargo-logistics -> https://sheffield-cargo-logistics.pages.dev
+    const effectiveTargetRepo = targetRepo || cleanSlug;
+
     async function gh(path, opts = {}) {
       const res = await fetch(`${GH_API}${path}`, { ...opts, headers: { ...headers, ...(opts.headers || {}) } });
       if (!res.ok) {

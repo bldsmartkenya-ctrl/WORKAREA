@@ -3,205 +3,335 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Instant Quote Calculator — BuildSmart Kenya</title>
-<meta name="description" content="Instant KES quote calculator for Kenyan builders. Mobile-first, WhatsApp order routing, print-friendly.">
+<title>BuildSmart Systems — 9 Product Templates</title>
+<meta name="description" content="Choose from 9 ready-to-deploy templates: calculators, red-flag scanners, SEO landing pages, WhatsApp funnels, and AI widgets. Deployed via Cloudflare Pages Direct Upload.">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0f172a; color: #f8fafc; line-height: 1.6; padding: 12px; min-height: 100vh; }
-  .card { max-width: 480px; margin: 0 auto; background: #1e293b; border-radius: 16px; border: 1px solid #334155; padding: 20px; box-shadow: 0 4px 24px rgba(0,0,0,0.3); }
-  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #334155; }
-  .logo { font-size: 18px; font-weight: 800; color: #38bdf8; letter-spacing: -0.5px; }
-  .tag { background: #0284c7; color: white; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; }
-  h2 { font-size: 20px; margin-bottom: 14px; color: #f8fafc; }
-  .field { margin-bottom: 14px; }
-  .field label { display: block; font-size: 13px; color: #94a3b8; margin-bottom: 6px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
-  .field input, .field select { width: 100%; padding: 10px 12px; background: #0f172a; border: 1px solid #334155; border-radius: 8px; color: #f8fafc; font-size: 15px; }
-  .field input:focus, .field select:focus { outline: none; border-color: #38bdf8; box-shadow: 0 0 0 2px rgba(56,189,248,0.2); }
-  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .btn { width: 100%; padding: 14px; background: #16a34a; color: white; border: none; border-radius: 10px; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 8px; transition: background 0.15s; }
-  .btn:active { background: #15803d; }
-  .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-  .btn.whatsapp { background: #25d366; margin-top: 12px; }
-  .btn.whatsapp:active { background: #1db954; }
-  .result { margin-top: 16px; padding: 14px; background: #0f172a; border: 1px solid #334155; border-radius: 10px; display: none; }
-  .result.show { display: block; animation: slideIn 0.3s ease; }
-  @keyframes slideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-  .result-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #334155; font-size: 14px; }
-  .result-row:last-child { border-bottom: none; }
-  .total { font-size: 18px; font-weight: 800; color: #38bdf8; border-top: 2px solid #475569; padding-top: 8px; margin-top: 8px; }
-  .kes { color: #22c55e; font-weight: 700; }
-  .hint { font-size: 12px; color: #64748b; margin-top: 4px; }
-  .print-btn { margin-top: 10px; padding: 10px; background: #334155; color: #f8fafc; border: none; border-radius: 8px; font-size: 13px; cursor: pointer; width: 100%; transition: background 0.15s; }
-  .print-btn:hover { background: #475569; }
-  .whatsapp-text { font-size: 12px; color: #94a3b8; margin-top: 8px; text-align: center; }
-  .currency-toggle { display: flex; gap: 8px; margin-bottom: 16px; padding: 8px; background: #0f172a; border: 1px solid #334155; border-radius: 8px; }
-  .currency-toggle button { flex: 1; padding: 8px; background: #1e293b; border: 1px solid #334155; border-radius: 6px; color: #94a3b8; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s; }
-  .currency-toggle button.active { background: #38bdf8; border-color: #38bdf8; color: #0f172a; }
-  .usd-field { display: none; }
-  .usd-field.show { display: block; }
-  @media (max-width: 480px) {
-    body { padding: 8px; }
-    .card { padding: 16px; border-radius: 12px; }
-    .btn { padding: 16px; font-size: 17px; }
-  }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0f172a; color: #f8fafc; line-height: 1.6; min-height: 100vh; padding: 24px 16px; }
+  .container { max-width: 1000px; margin: 0 auto; }
+  header { text-align: center; padding: 40px 0 32px; border-bottom: 1px solid #334155; margin-bottom: 32px; }
+  .logo { font-size: 32px; font-weight: 800; color: #38bdf8; letter-spacing: -1px; margin-bottom: 8px; }
+  .tagline { font-size: 18px; color: #94a3b8; max-width: 600px; margin: 0 auto; }
+  .category-section { margin-bottom: 40px; }
+  .category-title { display: flex; align-items: center; gap: 12px; font-size: 20px; font-weight: 700; color: #f8fafc; margin-bottom: 16px; padding-bottom: 8px; border-bottom: 1px solid #334155; }
+  .category-icon { font-size: 24px; }
+  .templates-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+  .template-card { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 24px; transition: all 0.2s; position: relative; overflow: hidden; }
+  .template-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--accent, #38bdf8); }
+  .template-card:hover { border-color: var(--accent, #38bdf8); box-shadow: 0 8px 32px rgba(56,189,248,0.1); transform: translateY(-2px); }
+  .template-header { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+  .template-icon { font-size: 32px; flex-shrink: 0; }
+  .template-info { flex: 1; }
+  .template-name { font-size: 18px; font-weight: 700; color: #f8fafc; margin-bottom: 4px; }
+  .template-category { font-size: 12px; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; }
+  .template-price { font-size: 20px; font-weight: 800; color: #38bdf8; margin-bottom: 8px; }
+  .template-desc { font-size: 14px; color: #94a3b8; margin-bottom: 16px; line-height: 1.5; }
+  .template-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; }
+  .tag { padding: 4px 10px; background: #0f172a; border: 1px solid #334155; border-radius: 999px; font-size: 11px; font-weight: 600; color: #94a3b8; }
+  .btn { width: 100%; padding: 14px; background: #38bdf8; color: #0f172a; border: none; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; transition: background 0.15s; text-decoration: none; display: inline-block; text-align: center; }
+  .btn:hover { background: #22d3ee; }
+  .btn:active { background: #0ea5e9; }
+  .deploy-info { font-size: 12px; color: #64748b; margin-top: 12px; text-align: center; }
+  .deploy-info code { background: #0f172a; padding: 2px 6px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; color: #a78bfa; }
+  footer { text-align: center; padding: 32px 0; color: #64748b; font-size: 14px; border-top: 1px solid #334155; margin-top: 40px; }
+  @media (max-width: 640px) { header { padding: 24px 0 16px; } .logo { font-size: 24px; } .templates-grid { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
-<div class="card">
-  <div class="header">
-    <div class="logo">BUILDSMART KENYA</div>
-    <div class="tag">INSTANT QUOTE</div>
-  </div>
+<div class="container">
+  <header>
+    <div class="logo">BUILDSMART SYSTEMS</div>
+    <p class="tagline">9 Ready-to-Deploy Product Templates — Calculators, Scanners, SEO Pages, Funnels & AI Widgets</p>
+  </header>
 
-  <h2 id="calc-title">Home Builder Quote Calculator</h2>
-  <p id="calc-subtitle" class="hint" style="margin-bottom: 16px;">Instant KES estimate for your building project. WhatsApp to confirm.</p>
+  <main>
+    <!-- CALCULATORS -->
+    <section class="category-section">
+      <h2 class="category-title"><span class="category-icon">🧮</span> Calculators</h2>
+      <div class="templates-grid">
+        <article class="template-card" style="--accent: #38bdf8">
+          <div class="template-header">
+            <span class="template-icon">📦</span>
+            <div class="template-info">
+              <h3 class="template-name">Freight &amp; Clearing Calculator</h3>
+              <span class="template-category">Calculator</span>
+            </div>
+          </div>
+          <div class="template-price">KES 30,000</div>
+          <p class="template-desc">Sea/air freight + Mombasa clearing cost calculator with CBM, weight, origin port, goods category. Instant KES quotes with WhatsApp routing.</p>
+          <div class="template-tags">
+            <span class="tag">Sea LCL/FCL</span>
+            <span class="tag">Air Cargo</span>
+            <span class="tag">Mombasa Clearing</span>
+            <span class="tag">VAT 16%</span>
+          </div>
+          <button class="btn" onclick="deployTemplate('freight-calculator')">Deploy This Template</button>
+          <p class="deploy-info">POST /api/clone-repo { template: "freight-calculator", sourceRepo: "freight", ... }</p>
+        </article>
 
-  <!-- Currency Toggle -->
-  <div class="currency-toggle">
-    <button id="currency-kes" class="active" onclick="setCurrency('KES')">KES</button>
-    <button id="currency-usd" onclick="setCurrency('USD')">USD</button>
-  </div>
+        <article class="template-card" style="--accent: #25d366">
+          <div class="template-header">
+            <span class="template-icon">🚗</span>
+            <div class="template-info">
+              <h3 class="template-name">Auto Import Duty Calculator</h3>
+              <span class="template-category">Calculator</span>
+            </div>
+          </div>
+          <div class="template-price">KES 30,000</div>
+          <p class="template-desc">KRA customs duty calculator for Japan/UK/Dubai imports. CIF value, engine CC, vehicle type, year. All duties: Import, Excise, VAT, IDF, RDL, PVL.</p>
+          <div class="template-tags">
+            <span class="tag">Japan/UK/Dubai</span>
+            <span class="tag">KRA Compliant</span>
+            <span class="tag">8-year Rule</span>
+            <span class="tag">KEBS KS 1515</span>
+          </div>
+          <button class="btn" onclick="deployTemplate('garismart-calculator')">Deploy This Template</button>
+          <p class="deploy-info">POST /api/clone-repo { template: "garismart-calculator", sourceRepo: "Gari_Smart", ... }</p>
+        </article>
 
-  <div id="calc-fields">
-    <!-- Fields injected by JS from CONFIG -->
-  </div>
+        <article class="template-card" style="--accent: #f59e0b">
+          <div class="template-header">
+            <span class="template-icon">🏗️</span>
+            <div class="template-info">
+              <h3 class="template-name">Construction &amp; Solar Calculator</h3>
+              <span class="template-category">Calculator</span>
+            </div>
+          </div>
+          <div class="template-price">KES 25,000</div>
+          <p class="template-desc">Home building quote + solar sizing. Town, house type, bedrooms, area, roof, finish tier, solar kW, battery kWh. Dual-output quote.</p>
+          <div class="template-tags">
+            <span class="tag">15 Counties</span>
+            <span class="tag">3 House Types</span>
+            <span class="tag">Solar + Battery</span>
+            <span class="tag">3 Finish Tiers</span>
+          </div>
+          <button class="btn" onclick="deployTemplate('buildsmart-calculator')">Deploy This Template</button>
+          <p class="deploy-info">POST /api/clone-repo { template: "buildsmart-calculator", sourceRepo: "buildsmart-kenya2", ... }</p>
+        </article>
 
-  <!-- USD input field (shown when USD selected) -->
-  <div class="field usd-field" id="usd-field">
-    <label>USD to KES Rate</label>
-    <input type="number" id="usd-rate" placeholder="e.g. 135" min="100" max="200" step="0.1" value="135">
-    <div class="hint">Current market rate. Adjust as needed.</div>
-  </div>
+        <article class="template-card" style="--accent: #ef4444">
+          <div class="template-header">
+            <span class="template-icon">📋</span>
+            <div class="template-info">
+              <h3 class="template-name">Land Stamp Duty Calculator</h3>
+              <span class="template-category">Calculator</span>
+            </div>
+          </div>
+          <div class="template-price">KES 20,000</div>
+          <p class="template-desc">Land due diligence cost calculator with county, acreage, land value, search type, title status. Stamp duty (4%), legal (1.5%), survey, search fees.</p>
+          <div class="template-tags">
+            <span class="tag">10 Counties</span>
+            <span class="tag">4% Stamp Duty</span>
+            <span class="tag">3 Search Types</span>
+            <span class="tag">Title Status</span>
+          </div>
+          <button class="btn" onclick="deployTemplate('shambashield-calculator')">Deploy This Template</button>
+          <p class="deploy-info">POST /api/clone-repo { template: "shambashield-calculator", sourceRepo: "shambashield", ... }</p>
+        </article>
 
-  <button class="btn" id="calc-btn">Calculate Quote</button>
-  <button class="btn whatsapp" id="wa-btn" style="display:none;">WhatsApp This Quote</button>
-  <button class="print-btn" id="print-btn" style="display:none;">Print / Save PDF</button>
-  <div class="whatsapp-text" id="wa-text" style="display:none;">Tap WhatsApp to send your quote details to 254740692214</div>
+        <article class="template-card" style="--accent: #a78bfa">
+          <div class="template-header">
+            <span class="template-icon">🏢</span>
+            <div class="template-info">
+              <h3 class="template-name">Lease &amp; CAM Audit Calculator</h3>
+              <span class="template-category">Calculator</span>
+            </div>
+          </div>
+          <div class="template-price">KES 25,000</div>
+          <p class="template-desc">Commercial lease review + service charge audit. Area, rent/sqft, CAM/sqft, term, audit scope. Annual rent, CAM projections, audit fees.</p>
+          <div class="template-tags">
+            <span class="tag">4 Property Types</span>
+            <span class="tag">3 Audit Scopes</span>
+            <span class="tag">Annual Projections</span>
+            <span class="tag">VAT 16%</span>
+          </div>
+          <button class="btn" onclick="deployTemplate('leaseshield-calculator')">Deploy This Template</button>
+          <p class="deploy-info">POST /api/clone-repo { template: "leaseshield-calculator", sourceRepo: "LEASE", ... }</p>
+        </article>
+      </div>
+    </section>
 
-  <div class="result" id="result">
-    <!-- Result rows injected by JS -->
-  </div>
+    <!-- RED-FLAG SCANNERS -->
+    <section class="category-section">
+      <h2 class="category-title"><span class="category-icon">🔍</span> Red-Flag Scanners</h2>
+      <div class="templates-grid">
+        <article class="template-card" style="--accent: #f97316">
+          <div class="template-header">
+            <span class="template-icon">🔍</span>
+            <div class="template-info">
+              <h3 class="template-name">Lease/Land Red-Flag Scanner</h3>
+              <span class="template-category">Scanner</span>
+            </div>
+          </div>
+          <div class="template-price">KES 15,000</div>
+          <p class="template-desc">AI-powered document risk scanner. Upload lease agreements, title deeds, or sale agreements (PDF). Instant risk report with high/medium/low flags via WhatsApp.</p>
+          <div class="template-tags">
+            <span class="tag">PDF Upload</span>
+            <span class="tag">AI Analysis</span>
+            <span class="tag">Risk Scoring</span>
+            <span class="tag">WhatsApp Report</span>
+          </div>
+          <button class="btn" onclick="deployTemplate('land-redflag-scanner')">Deploy This Template</button>
+          <p class="deploy-info">POST /api/clone-repo { template: "land-redflag-scanner", sourceRepo: "shambashield", ... }</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- SEO LANDING PAGES -->
+    <section class="category-section">
+      <h2 class="category-title"><span class="category-icon">🌍</span> SEO Landing Pages</h2>
+      <div class="templates-grid">
+        <article class="template-card" style="--accent: #22c55e">
+          <div class="template-header">
+            <span class="template-icon">🌍</span>
+            <div class="template-info">
+              <h3 class="template-name">50-Town SEO Landing Page</h3>
+              <span class="template-category">SEO Page</span>
+            </div>
+          </div>
+          <div class="template-price">KES 50,000</div>
+          <p class="template-desc">50 Kenyan town-specific SEO landing pages with local keywords, JSON-LD schema, WhatsApp CTA, fast static HTML. Mobile-first, semantic markup.</p>
+          <div class="template-tags">
+            <span class="tag">50 Towns</span>
+            <span class="tag">JSON-LD Schema</span>
+            <span class="tag">Static HTML</span>
+            <span class="tag">Mobile Optimized</span>
+          </div>
+          <button class="btn" onclick="deployTemplate('seo-landing-50town')">Deploy This Template</button>
+          <p class="deploy-info">POST /api/clone-repo { template: "seo-landing-50town", sourceRepo: "buildsmart-kenya2", ... }</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- WHATSAPP FUNNELS -->
+    <section class="category-section">
+      <h2 class="category-title"><span class="category-icon">💬</span> WhatsApp Funnels</h2>
+      <div class="templates-grid">
+        <article class="template-card" style="--accent: #25d366">
+          <div class="template-header">
+            <span class="template-icon">💬</span>
+            <div class="template-info">
+              <h3 class="template-name">WhatsApp Lead Funnel</h3>
+              <span class="template-category">Funnel</span>
+            </div>
+          </div>
+          <div class="template-price">KES 20,000</div>
+          <p class="template-desc">4-step conversational funnel: Service select → Details → Contact → Quote delivery. 6 service types, dynamic fields, WhatsApp quote delivery with CRM webhook.</p>
+          <div class="template-tags">
+            <span class="tag">4 Steps</span>
+            <span class="tag">6 Services</span>
+            <span class="tag">Dynamic Fields</span>
+            <span class="tag">CRM Webhook</span>
+          </div>
+          <button class="btn" onclick="deployTemplate('whatsapp-funnel')">Deploy This Template</button>
+          <p class="deploy-info">POST /api/clone-repo { template: "whatsapp-funnel", sourceRepo: "buildsmart-kenya2", ... }</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- AI Q&A WIDGETS -->
+    <section class="category-section">
+      <h2 class="category-title"><span class="category-icon">🤖</span> AI Q&amp;A Widgets</h2>
+      <div class="templates-grid">
+        <article class="template-card" style="--accent: #a78bfa">
+          <div class="template-header">
+            <span class="template-icon">🤖</span>
+            <div class="template-info">
+              <h3 class="template-name">AI Q&amp;A Widget</h3>
+              <span class="template-category">AI Widget</span>
+            </div>
+          </div>
+          <div class="template-price">KES 15,000</div>
+          <p class="template-desc">Embeddable AI chat widget trained on BuildSmart docs. Answers construction, car imports, freight, land, leases, solar. Quick prompts, source citations, WhatsApp handoff.</p>
+          <div class="template-tags">
+            <span class="tag">6 Domains</span>
+            <span class="tag">Quick Prompts</span>
+            <span class="tag">Source Citations</span>
+            <span class="tag">WhatsApp Handoff</span>
+          </div>
+          <button class="btn" onclick="deployTemplate('ai-qa-widget')">Deploy This Template</button>
+          <p class="deploy-info">POST /api/clone-repo { template: "ai-qa-widget", sourceRepo: "buildsmart-kenya2", ... }</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Built with BuildSmart Systems · Deployed via Cloudflare Pages Direct Upload</p>
+    <p style="margin-top: 8px; font-size: 12px;">POST /api/clone-repo → GitHub repo (auto_init: true) → CF Pages Direct Upload → https://{slug}.pages.dev</p>
+  </footer>
 </div>
 
 <script>
-// ================= CONFIG =================
-const CONFIG = {
-  platform: 'BuildSmart Kenya',
-  title: 'Home Builder Quote Calculator',
-  subtitle: 'Instant KES estimate for your building project. WhatsApp to confirm.',
-  currency: 'KES',
-  vatRate: 0.16,
-  whatsappNumber: '254740692214',
-  fields: [
-    { key: 'town', label: 'County / Town', type: 'select', options: ['Nairobi','Mombasa','Kisumu','Nakuru','Eldoret','Thika','Kitengela','Ruiru','Machakos','Kikuyu','Ngong','Limuru','Juja','Kiserian','Ongata Rongai'], default: 'Nairobi' },
-    { key: 'houseType', label: 'House Type', type: 'select', options: ['Bungalow','Maisonette','Bedsitter'], default: 'Bungalow' },
-    { key: 'bedrooms', label: 'Bedrooms', type: 'select', options: ['1','2','3','4','5','6'], default: '3' },
-    { key: 'areaSqm', label: 'Estimated Area (sqm)', type: 'number', placeholder: 'e.g. 120', min: 30, max: 1200 },
-    { key: 'roofType', label: 'Roof Type', type: 'select', options: ['Pitched Mabati','Stone-Coated Tiles','Hidden Parapet','Flat Slab'], default: 'Pitched Mabati' },
-    { key: 'finishTier', label: 'Finish Tier', type: 'select', options: ['Standard','Premium','Luxury'], default: 'Standard' },
-  ],
-  rates: {
-    Standard: { Bungalow: 28000, Maisonette: 32000, Bedsitter: 22000 },
-    Premium:  { Bungalow: 42000, Maisonette: 48000, Bedsitter: 34000 },
-    Luxury:   { Bungalow: 65000, Maisonette: 75000, Bedsitter: 52000 },
-  },
-  townMultipliers: { Nairobi: 1.00, Mombasa: 1.05, Kisumu: 0.95, Nakuru: 0.98, Eldoret: 0.97, Thika: 0.99, Kitengela: 0.96, Ruiru: 0.97, Machakos: 0.94, Kikuyu: 0.98, Ngong: 0.99, Limuru: 1.01, Juja: 0.96, Kiserian: 0.95, 'Ongata Rongai': 0.97 },
-  roofMultipliers: { 'Pitched Mabati': 1.00, 'Stone-Coated Tiles': 1.15, 'Hidden Parapet': 1.10, 'Flat Slab': 1.05 },
-  waMessageTemplate: (data, totals) => `*BuildSmart Kenya Quote*\nTown: ${data.town}\nHouse: ${data.houseType} \u00b7 ${data.bedrooms} bed \u00b7 ${data.areaSqm} sqm\nRoof: ${data.roofType} \u00b7 Finish: ${data.finishTier}\nSubtotal: ${totals.subtotal.toLocaleString()} KES\nVAT (16%): ${totals.vat.toLocaleString()} KES\nTotal: ${totals.total.toLocaleString()} KES\n\nPlease confirm and send payment details.`
-};
-// =================================================================
+function deployTemplate(templateId) {
+  const clientName = prompt('Enter client name:', 'My Client');
+  if (!clientName) return;
+  
+  const targetRepo = prompt('Enter target repo slug (e.g., my-client-calc):', clientName.toLowerCase().replace(/[^a-z0-9]+/g, '-'));
+  if (!targetRepo) return;
 
-let currentCurrency = 'KES';
-let usdRate = 135;
+  const githubToken = prompt('GitHub Personal Access Token (repo scope):');
+  if (!githubToken) return;
 
-document.getElementById('calc-title').textContent = CONFIG.title;
-document.getElementById('calc-subtitle').textContent = CONFIG.subtitle;
+  const cfAccountId = prompt('Cloudflare Account ID:');
+  if (!cfAccountId) return;
 
-const fieldsContainer = document.getElementById('calc-fields');
-CONFIG.fields.forEach(f => {
-  const div = document.createElement('div');
-  div.className = 'field';
-  div.innerHTML = '<label>' + escapeHtml(f.label) + '</label>';
-  if (f.type === 'select') {
-    const sel = document.createElement('select');
-    sel.name = f.key;
-    f.options.forEach(o => { const op = document.createElement('option'); op.value = o; op.textContent = o; if (o === f.default) op.selected = true; sel.appendChild(op); });
-    div.appendChild(sel);
-  } else {
-    const inp = document.createElement('input');
-    inp.type = f.type; inp.name = f.key; inp.placeholder = f.placeholder || ''; inp.min = f.min; inp.max = f.max; inp.step = f.step || 'any';
-    div.appendChild(inp);
-  }
-  if (f.hint) div.innerHTML += '<div class="hint">' + escapeHtml(f.hint) + '</div>';
-  fieldsContainer.appendChild(div);
-});
+  const cfApiToken = prompt('Cloudflare API Token (Pages:Edit):');
+  if (!cfApiToken) return;
 
-// Currency toggle
-function setCurrency(currency) {
-  currentCurrency = currency;
-  document.getElementById('currency-kes').classList.toggle('active', currency === 'KES');
-  document.getElementById('currency-usd').classList.toggle('active', currency === 'USD');
-  document.getElementById('usd-field').classList.toggle('show', currency === 'USD');
-  // Recalculate if result is showing
-  if (document.getElementById('result').classList.contains('show')) {
-    calculate();
-  }
-}
+  const whatsappNumber = prompt('WhatsApp number (default 254740692214):', '254740692214') || '254740692214';
 
-document.getElementById('usd-rate').addEventListener('input', (e) => {
-  usdRate = parseFloat(e.target.value) || 135;
-  if (document.getElementById('result').classList.contains('show')) {
-    calculate();
-  }
-});
+  // Show loading state
+  const btn = event.target;
+  const originalText = btn.textContent;
+  btn.textContent = 'Deploying...';
+  btn.disabled = true;
 
-function escapeHtml(text) {
-  const div = document.createElement('div');
-  div.textContent = text;
-  return div.innerHTML;
-}
-
-function formatCurrency(amount, currency) {
-  if (currency === 'USD') {
-    return '$' + (amount / usdRate).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  }
-  return 'KES ' + amount.toLocaleString();
-}
-
-document.getElementById('calc-btn').addEventListener('click', calculate);
-
-function calculate() {
-  const data = {};
-  CONFIG.fields.forEach(f => {
-    const el = document.querySelector('[name="' + f.key + '"]');
-    data[f.key] = el ? el.value : '';
+  fetch('/api/clone-repo', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      sourceRepo: getSourceRepo(templateId),
+      targetRepo,
+      clientName,
+      template: templateId,
+      githubToken,
+      cloudflareAccountId: cfAccountId,
+      cloudflareApiToken: cfApiToken,
+      whatsappNumber
+    })
+  })
+  .then(res => res.json())
+  .then(data => {
+    btn.textContent = originalText;
+    btn.disabled = false;
+    if (data.ok) {
+      alert(`✅ Deployed!\n\nLive: ${data.liveUrl}\nRepo: ${data.repoUrl}\nTemplate: ${data.templateName}\nPrice: KES ${data.priceKes.toLocaleString()}`);
+    } else {
+      alert(`❌ Deployment failed: ${data.error || data.cfError}`);
+    }
+  })
+  .catch(err => {
+    btn.textContent = originalText;
+    btn.disabled = false;
+    alert(`❌ Error: ${err.message}`);
   });
-
-  // BuildSmart Kenya calculation
-  const area = parseFloat(data.areaSqm) || 0;
-  const tierRate = CONFIG.rates[data.finishTier]?.[data.houseType] || 28000;
-  const subtotal = Math.round(area * tierRate * (CONFIG.townMultipliers[data.town] || 1) * (CONFIG.roofMultipliers[data.roofType] || 1));
-  const vat = Math.round(subtotal * CONFIG.vatRate);
-  const total = subtotal + vat;
-  const totals = { subtotal, vat, total };
-
-  document.getElementById('result').innerHTML =
-    '<div class="result-row"><span>Subtotal</span><span id="res-subtotal">' + formatCurrency(subtotal, currentCurrency) + '</span></div>' +
-    '<div class="result-row"><span>VAT (16%)</span><span id="res-vat">' + formatCurrency(vat, currentCurrency) + '</span></div>' +
-    '<div class="result-row total"><span>Total Payable</span><span id="res-total" class="kes">' + formatCurrency(total, currentCurrency) + '</span></div>';
-
-  document.getElementById('result').classList.add('show');
-  document.getElementById('wa-btn').style.display = 'block';
-  document.getElementById('print-btn').style.display = 'block';
-  document.getElementById('wa-text').style.display = 'block';
-
-  const waMsg = CONFIG.waMessageTemplate(data, totals);
-  document.getElementById('wa-btn').onclick = () => {
-    location.href = 'https://wa.me/' + CONFIG.whatsappNumber + '?text=' + encodeURIComponent(waMsg);
-  };
 }
 
-document.getElementById('print-btn').addEventListener('click', () => { window.print(); });
+function getSourceRepo(templateId) {
+  const map = {
+    'freight-calculator': 'freight',
+    'garismart-calculator': 'Gari_Smart',
+    'buildsmart-calculator': 'buildsmart-kenya2',
+    'shambashield-calculator': 'shambashield',
+    'leaseshield-calculator': 'LEASE',
+    'land-redflag-scanner': 'shambashield',
+    'seo-landing-50town': 'buildsmart-kenya2',
+    'whatsapp-funnel': 'buildsmart-kenya2',
+    'ai-qa-widget': 'buildsmart-kenya2'
+  };
+  return map[templateId] || 'buildsmart-kenya2';
+}
 </script>
 </body>
 </html>

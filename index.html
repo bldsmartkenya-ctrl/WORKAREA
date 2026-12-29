@@ -1927,32 +1927,35 @@ async function addNewClientProject() {
     });
 
     const data = await res.json();
-    if (!res.ok || !data.ok) {
-      throw new Error(data.error || `Clone failed (HTTP ${res.status})`);
-    }
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || `Clone failed (HTTP ${res.status})`);
+        }
 
-    const projects = getClientProjects();
-    const liveUrl = data.liveUrl || `https://${targetRepo}.pages.dev`;
-    projects.unshift({
-      id: 'cp_' + Date.now(),
-      clientName: data.clientName || clientName,
-      repoName: 'bldsmartkenya-ctrl/' + (data.targetRepo || targetRepo),
-      template: data.template || templateId,
-      templateName: data.templateName || tmplMeta?.name || templateId,
-      category: data.category || tmplMeta?.category || 'Client Build',
-      priceKes: data.priceKes || tmplMeta?.priceKes || 10000,
-      templateSource,
-      liveUrl,
-      planTier,
-      whatsapp: whatsappNumber,
-      cfStatus: data.cfStatus || 'deployed',
-      createdAt: data.deployedAt || new Date().toISOString()
-    });
-    saveClientProjects(projects);
-    renderClientProjects();
-    updateClientProjectsKPIs();
-    if (clientNameEl) clientNameEl.value = '';
-    if (templateSourceEl) templateSourceEl.value = '';
+        // Save liveUrl and repo directly from response
+        const liveUrl = data.liveUrl || '';
+        const repo = data.repoUrl ? data.repoUrl.replace('https://github.com/', '') : '';
+
+        const projects = getClientProjects();
+        projects.unshift({
+          id: 'cp_' + Date.now(),
+          clientName: data.clientName || clientName,
+          repoName: repo,
+          template: data.template || templateId,
+          templateName: data.templateName || tmplMeta?.name || templateId,
+          category: data.category || tmplMeta?.category || 'Client Build',
+          priceKes: data.priceKes || tmplMeta?.priceKes || 10000,
+          templateSource,
+          liveUrl,
+          planTier,
+          whatsapp: whatsappNumber,
+          cfStatus: data.cfStatus || 'deployed',
+          createdAt: data.deployedAt || new Date().toISOString()
+        });
+        saveClientProjects(projects);
+        renderClientProjects();
+        updateClientProjectsKPIs();
+        if (clientNameEl) clientNameEl.value = '';
+        if (templateSourceEl) templateSourceEl.value = '';
     updateClientTargetPreview();
     showToast(`Client project "${clientName}" created & deployed!`, 'success');
     logActivity(`Client project created: ${clientName} (${liveUrl})`);

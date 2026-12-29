@@ -5,14 +5,8 @@
  * Steps: search_code, read_tree, read_file, patch_file, write_file, done
  * Returns live step-by-step execution trace and final commit SHAs.
  * Prometheus metrics exposed at /api/metrics
- */
- * Cloudflare Pages Function: /api/agent-loop
- * POST { goal, agentPrompt, githubToken, nvidiaKey, model, repo }
- * Executes up to 6 autonomous server-side steps against GitHub REST API + NVIDIA NIM.
- * Steps: search_code, read_tree, read_file, patch_file, write_file, done
- * Returns live step-by-step execution trace and final commit SHAs.
- */
 
+*/
 const CORS = {
   'Content-Type': 'application/json',
   'Access-Control-Allow-Origin': '*',
@@ -104,18 +98,6 @@ export async function onRequestPost(context) {
 
     // Load skills registry for brain injection
         let skillCatalogPrompt = '';
-        try {
-          const regRes = await fetch(new URL('/data/skills-registry.json', context.request.url).href);
-          if (regRes.ok) {
-            const reg = await regRes.json();
-            if (reg.skills && reg.tools) {
-              skillCatalogPrompt = `\n\nACTIVE SKILL CATALOG (${reg.stats?.total_skills || reg.skills.length} skills, ${reg.stats?.total_tools || reg.tools.length} tools):\n`;
-              skillCatalogPrompt += 'Skill categories: ' + (reg.categories || []).map(c => `${c.name}(${c.skill_count})`).join(', ') + '\n';
-              skillCatalogPrompt += 'Tool routing: ' + Object.entries(reg.tool_routing || {}).map(([k,v]) => `${k}→${v.join(',')}`).join('; ') + '\n';
-              skillCatalogPrompt += 'Available tools: ' + reg.tools.map(t => t.name).join(', ') + '\n';
-            }
-          }
-        } catch (e) { /* skills registry unavailable, continue without */ }
 
         // Step loop
         while (stepsRun < maxSteps) {

@@ -556,13 +556,25 @@ window.addEventListener('unhandledrejection', event => {
   </div>
 
   <!-- ROOM 3: BOT TEAM -->
-  <div class="room" id="room-bot-team">
-    <div class="room-header">
-      <h2>Grounded Bot Team</h2>
-      <p>Specialized AI bots grounded in BuildSmart Systems operations, KES pricing, and Nairobi municipal rules.</p>
-    </div>
+    <div class="room" id="room-bot-team">
+      <div class="room-header">
+        <h2>Grounded Bot Team</h2>
+        <p>Specialized AI bots grounded in BuildSmart Systems operations, KES pricing, and Nairobi municipal rules.</p>
+      </div>
 
-    <div class="bot-grid" id="bot-grid">
+      <!-- Skills & Tools Active Badge -->
+      <div class="glass" style="margin-bottom:20px;padding:14px 18px;border-radius:var(--radius-sm);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span style="font-size:1.3rem;">🧠</span>
+          <div>
+            <div style="font-size:.9rem;font-weight:700;color:var(--text);">58 Skills & 19 Tools Active</div>
+            <div style="font-size:.72rem;color:var(--muted);">13 skill categories mirrored from local Hermes to Cloud Caspian</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;" id="bot-team-category-pills"></div>
+      </div>
+
+      <div class="bot-grid" id="bot-grid">
       <!-- Bot cards rendered by JS -->
     </div>
 
@@ -577,13 +589,25 @@ window.addEventListener('unhandledrejection', event => {
   </div>
 
   <!-- ROOM 4: MEMORY GALAXY -->
-  <div class="room" id="room-memory-galaxy">
-    <div class="room-header">
-      <h2>Knowledge Base &amp; Architecture Graph</h2>
-      <p>Interactive semantic map of your live platforms, Render backend, GitHub documentation, and operational notes.</p>
-    </div>
+    <div class="room" id="room-memory-galaxy">
+      <div class="room-header">
+        <h2>Knowledge Base &amp; Architecture Graph</h2>
+        <p>Interactive semantic map of your live platforms, Render backend, GitHub documentation, and operational notes.</p>
+      </div>
 
-    <div class="galaxy-toolbar">
+      <!-- Skills & Tools Active Badge -->
+      <div class="glass" style="margin-bottom:16px;padding:14px 18px;border-radius:var(--radius-sm);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span style="font-size:1.3rem;">🌌</span>
+          <div>
+            <div style="font-size:.9rem;font-weight:700;color:var(--text);">58 Skills & 19 Tools Active</div>
+            <div style="font-size:.72rem;color:var(--muted);">Caspian brain injected with full skill catalog &amp; cloud tool routing rules</div>
+          </div>
+        </div>
+        <button class="btn btn-sm" onclick="showSkillCatalogModal()" title="Browse all mirrored skills">Browse Skills</button>
+      </div>
+
+      <div class="galaxy-toolbar">
       <div class="galaxy-search">
         <input type="text" id="galaxy-search-input" placeholder="Filter by title, repo, endpoint, or keyword..." oninput="searchGalaxy(this.value)">
       </div>
@@ -1405,12 +1429,72 @@ function buildSkillCatalogPrompt() {
   return prompt;
 }
 
+function renderBotTeamCategoryPills() {
+  var container = document.getElementById('bot-team-category-pills');
+  if (!container || !_skillsRegistry) return;
+  var cats = _skillsRegistry.categories || [];
+  container.innerHTML = cats.map(function(c) {
+    return '<span style="font-size:.66rem;padding:2px 8px;border-radius:10px;background:var(--accent-glow);color:var(--text);border:1px solid var(--glass-border);">' + escHtml(c.name) + ' (' + c.skill_count + ')</span>';
+  }).join('');
+}
+
+function showSkillCatalogModal() {
+  if (!_skillsRegistry) {
+    showToast('Skills registry not loaded yet', 'warning');
+    return;
+  }
+  var modal = document.getElementById('skill-catalog-modal');
+  if (modal) modal.remove();
+
+  var cats = _skillsRegistry.categories || [];
+  var skills = _skillsRegistry.skills || [];
+  var tools = _skillsRegistry.tools || [];
+
+  var html = '<div class="proof-modal" id="skill-catalog-modal" style="display:flex;z-index:200;">' +
+    '<div class="modal-content" style="max-width:700px;max-height:85vh;overflow:auto;">' +
+    '<h3>🧠 Skill Catalog — 58 Skills, 13 Categories, 19 Cloud Tools</h3>' +
+    '<p style="font-size:.78rem;color:var(--muted);margin-bottom:16px;">Full mirror of local Hermes skill library injected into Cloud Caspian system prompt.</p>';
+
+  // Skills by category
+  cats.forEach(function(cat) {
+    html += '<div style="margin-bottom:14px;">' +
+      '<div style="font-size:.82rem;font-weight:700;color:var(--cyan);margin-bottom:6px;">' + escHtml(cat.name) + ' (' + cat.skill_count + ' skills)</div>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:4px;">';
+    (cat.skills || []).forEach(function(s) {
+      var skill = skills.find(function(sk) { return sk.name === s; });
+      var desc = skill ? skill.description : s;
+      html += '<span style="font-size:.68rem;padding:2px 8px;border-radius:8px;background:var(--surface);border:1px solid var(--glass-border);color:var(--text);cursor:pointer;" title="' + escHtml(desc) + '">' + escHtml(s) + '</span>';
+    });
+    html += '</div></div>';
+  });
+
+  // Tools
+  html += '<div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--glass-border);">' +
+    '<div style="font-size:.82rem;font-weight:700;color:var(--green);margin-bottom:8px;">19 Cloud Tools</div>' +
+    '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px;">';
+  tools.forEach(function(t) {
+    html += '<div style="padding:6px 10px;border-radius:6px;background:var(--surface);border:1px solid var(--glass-border);font-size:.72rem;">' +
+      '<div style="font-weight:600;color:var(--text);">' + escHtml(t.name) + '</div>' +
+      '<div style="color:var(--muted);font-size:.66rem;">' + escHtml(t.category || '') + '</div>' +
+      '<div style="color:var(--cyan);font-size:.62rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escHtml(t.endpoint || '') + '</div>' +
+      '</div>';
+  });
+  html += '</div></div>';
+
+  html += '<div class="modal-actions" style="margin-top:16px;">' +
+    '<button class="btn btn-sm" onclick="document.getElementById(\'skill-catalog-modal\').remove()">Close</button>' +
+    '</div></div></div>';
+
+  document.body.insertAdjacentHTML('beforeend', html);
+}
+
 // Initialize on page load
 document.addEventListener('DOMContentLoaded', function() {
   // Load skills registry for Caspian brain injection
   loadSkillsRegistry().then(() => {
     if (_skillsRegistry) {
       console.log(`✅ Skills registry loaded: ${_skillsRegistry.stats?.total_skills || 0} skills, ${_skillsRegistry.stats?.total_tools || 0} tools`);
+      renderBotTeamCategoryPills();
     }
   });
   
@@ -1533,6 +1617,92 @@ function logActivity(text) {
   if (!logEl) return;
   const time = new Date().toLocaleTimeString();
   logEl.innerHTML = `<div><span style="color:var(--muted)">[${time}]</span> ${escHtml(text)}</div>` + logEl.innerHTML;
+}
+
+// ===== CASPIAN TRACE PANEL MANAGEMENT =====
+function toggleTracePanel(panelType) {
+  const panelId = panelType === 'mission' ? 'mission-trace-panel' : 'terminal-trace-panel';
+  const bodyId = panelType === 'mission' ? 'mission-trace-body' : 'terminal-trace-body';
+  const toggleId = panelType === 'mission' ? 'mission-trace-toggle' : 'terminal-trace-toggle';
+  
+  const body = document.getElementById(bodyId);
+  const toggle = document.getElementById(toggleId);
+  
+  if (!body || !toggle) return;
+  
+  if (body.classList.contains('collapsed')) {
+    body.classList.remove('collapsed');
+    toggle.textContent = '▼ Hide';
+  } else {
+    body.classList.add('collapsed');
+    toggle.textContent = '▶ Show Thinking & Tool Steps';
+  }
+}
+
+function initTracePanel(panelType, title) {
+  const panelId = panelType === 'mission' ? 'mission-trace-panel' : 'terminal-trace-panel';
+  const bodyId = panelType === 'mission' ? 'mission-trace-body' : 'terminal-trace-body';
+  const toggleId = panelType === 'mission' ? 'mission-trace-toggle' : 'terminal-trace-toggle';
+  
+  const panel = document.getElementById(panelId);
+  const body = document.getElementById(bodyId);
+  const toggle = document.getElementById(toggleId);
+  
+  if (!panel || !body) return;
+  
+  // Show panel, clear body, ensure expanded
+  panel.style.display = 'block';
+  body.innerHTML = '';
+  body.classList.remove('collapsed');
+  toggle.textContent = '▼ Hide';
+  
+  // Add initial step
+  addTraceStep(panelType, '🧠', `Initializing Caspian agent...`);
+}
+
+function addTraceStep(panelType, icon, content, detail) {
+  const bodyId = panelType === 'mission' ? 'mission-trace-body' : 'terminal-trace-body';
+  const body = document.getElementById(bodyId);
+  
+  if (!body) return;
+  
+  const now = new Date();
+  const timeStr = now.toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  
+  // Determine step type from content
+  let stepClass = '';
+  if (content.includes('Reasoning') || content.includes('Analyzing') || content.includes('thinking')) {
+    stepClass = 'reasoning';
+  } else if (content.includes('Commit') || content.includes('commit') || content.includes('Push')) {
+    stepClass = 'commit';
+  } else if (content.includes('Error') || content.includes('error') || content.includes('Failed')) {
+    stepClass = 'error';
+  } else {
+    stepClass = 'tool';
+  }
+  
+  const stepHtml = `
+    <div class="caspian-trace-step ${stepClass}">
+      <div>
+        <span class="caspian-trace-timestamp">[${timeStr}]</span>
+        <span class="caspian-trace-icon">${icon}</span>
+        <span class="caspian-trace-content">${escHtml(content)}</span>
+      </div>
+      ${detail ? `<div class="caspian-trace-detail">${escHtml(detail)}</div>` : ''}
+    </div>
+  `;
+  
+  body.innerHTML += stepHtml;
+  body.scrollTop = body.scrollHeight;
+}
+
+function completeTracePanel(panelType) {
+  const bodyId = panelType === 'mission' ? 'mission-trace-body' : 'terminal-trace-body';
+  const body = document.getElementById(bodyId);
+  
+  if (!body) return;
+  
+  addTraceStep(panelType, '✅', 'Execution complete', 'All steps finished successfully');
 }
 
 // ===== CHAT ATTACHMENTS (IMAGES & FILES) =====

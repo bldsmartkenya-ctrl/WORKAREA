@@ -1,9 +1,10 @@
 /**
  * Cloudflare Pages Function: /api/clone-repo
- * POST { sourceRepo, targetRepo, newBrandName, githubToken, cloudflareAccountId, cloudflareApiToken }
+ * POST { sourceRepo, targetRepo, newBrandName, githubToken, cloudflareAccountId?, cloudflareApiToken? }
  * Creates targetRepo under bldsmartkenya-ctrl, copies entire file tree from sourceRepo
  * via GitHub Git Trees/Blobs API, replaces brand names/rates, commits ready-to-deploy site,
  * then deploys via Cloudflare Pages Direct Upload (no GitHub source) so https://${targetRepo}.pages.dev goes live immediately.
+ * Cloudflare credentials fall back to server env: CLOUDFLARE_ACCOUNT_ID / CLOUDFLARE_API_TOKEN
  */
 
 const CORS = {
@@ -19,6 +20,7 @@ const ORG = 'bldsmartkenya-ctrl';
 export async function onRequestPost(context) {
   try {
     const body = await context.request.json();
+    const env = context.env || {};
     const {
       sourceRepo = '',
       targetRepo = '',
@@ -26,8 +28,14 @@ export async function onRequestPost(context) {
       githubToken = '',
       cloudflareAccountId = '',
       cloudflareApiToken = '',
+      cfAccountId = '',
+      cfToken = '',
       brandReplacements = null
     } = body;
+
+    // Fallback to server environment variables
+    const accountId = cloudflareAccountId || cfAccountId || env.CLOUDFLARE_ACCOUNT_ID;
+    const cfTokenResolved = cloudflareApiToken || cfToken || env.CLOUDFLARE_API_TOKEN;
 
     if (!sourceRepo || !targetRepo) {
       return json({ error: 'Missing required: sourceRepo and targetRepo' }, 400);
@@ -37,8 +45,8 @@ export async function onRequestPost(context) {
       return json({ error: 'GitHub token required for clone operation' }, 400);
     }
 
-    if (!cloudflareAccountId || !cloudflareApiToken) {
-      return json({ error: 'Cloudflare accountId and apiToken required for Direct Upload deployment' }, 400);
+    if (!accountId || !cfTokenResolved) {
+      return json({ error: 'Cloudflare accountId and apiToken required (body or server env CLOUDFLARE_ACCOUNT_ID / CLOUDFLARE_API_TOKEN)' }, 400);
     }
 
     const headers = {
@@ -248,12 +256,12 @@ export async function onRequestPost(context) {
     let deployId = '';
     try {
       const cfHeaders = {
-        'Authorization': `Bearer ${cloudflareApiToken}`
+        'Authorization': `Bearer ${cfTokenResolved}`
       };
 
       // 7a: Create Pages project (Direct Upload - no source object)
       const projectRes = await fetch(
-        `https://api.cloudflare.com/client/v4/accounts/${cloudflareAccountId}/pages/projects`,
+        `https://api.cloudflare.com/client/v4/accounts/${accountId}/pages/projects`,
         {
           method: 'POST',
           headers: { ...cfHeaders, 'Content-Type': 'application/json' },
@@ -282,7 +290,7 @@ export async function onRequestPost(context) {
 
       // 7c: Deploy directly
       const deployRes = await fetch(
-        `https://api.cloudflare.com/client/v4/accounts/${cloudflareAccountId}/pages/projects/${targetRepo}/deployments`,
+        `https://api.cloudflare.com/client/v4/accounts/${accountId}/pages/projects/${targetRepo}/deployments`,
         {
           method: 'POST',
           headers: cfHeaders,

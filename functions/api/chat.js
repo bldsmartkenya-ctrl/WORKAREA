@@ -5,6 +5,9 @@ const CORS_HEADERS = {
   'Access-Control-Allow-Headers': 'Content-Type, Authorization, x-admin-key'
 };
 
+// Default model when none provided - fast, active, good for drafting
+const DEFAULT_MODEL = 'meta/llama-3.3-70b-instruct';
+
 const ACTION_SYSTEM_DIRECTIVE = `
 LIVE EXECUTION CAPABILITY (workarea.pages.dev):
 You ARE directly connected to our live GitHub REST API executor via workarea.pages.dev with live read/write access to all bldsmartkenya-ctrl repositories (including WORKAREA, workspace-hub, global-auditor-api, Gari_Smart, LEASE, shambashield, freight, buildsmart-kenya2, auditor-automations).
@@ -17,28 +20,34 @@ Supported "type" values: "github_write", "add_task", "add_lead", "social_post".`
  * Cloudflare Pages Function: /api/chat
  * Proxies POST requests to NVIDIA NIM / OpenRouter LLM endpoints server-side.
  * Explicitly forces stream=false and robustly parses SSE data chunks if returned.
+ * Falls back to env.NVIDIA_API_KEY when browser doesn't provide one.
  */
 export async function onRequestPost(context) {
   try {
-    const { request } = context;
+    const { request, env } = context;
     const body = await request.json();
     const { endpoint, apiKey, payload, customHeaders, method, enableActions } = body;
 
+    // Use server-side env key if browser doesn't provide one
+    const effectiveApiKey = apiKey || env?.NVIDIA_API_KEY;
     const targetEndpoint = endpoint || 'https://integrate.api.nvidia.com/v1/chat/completions';
     const isRenderApi = targetEndpoint.startsWith('https://global-auditor-api.onrender.com');
     const httpMethod = (method || (targetEndpoint.includes('/models') || targetEndpoint.includes('/health') ? 'GET' : 'POST')).toUpperCase();
     const isGet = httpMethod === 'GET' || httpMethod === 'HEAD';
 
-    if (!apiKey && !isRenderApi) {
-      return new Response(JSON.stringify({ error: 'API key is required' }), {
+    if (!effectiveApiKey && !isRenderApi) {
+      return new Response(JSON.stringify({ error: 'API key is required (provide in request or set NVIDIA_API_KEY env)' }), {
         status: 400,
         headers: CORS_HEADERS
       });
     }
 
-    // Explicitly set stream to false for LLM chat completions and reinforce live action protocol
+    // Ensure payload has a model - use fast active default if none provided
     if (payload && !isRenderApi && !isGet) {
       payload.stream = false;
+      if (!payload.model) {
+        payload.model = DEFAULT_MODEL;
+      }
       if (Array.isArray(payload.messages) && enableActions) {
         const sysIdx = payload.messages.findIndex(m => m && m.role === 'system');
         if (sysIdx >= 0) {
@@ -55,8 +64,8 @@ export async function onRequestPost(context) {
     const fetchHeaders = {
       'Content-Type': 'application/json'
     };
-    if (apiKey) {
-      fetchHeaders['Authorization'] = `Bearer ${apiKey}`;
+    if (effectiveApiKey) {
+      fetchHeaders['Authorization'] = `Bearer ${effectiveApiKey}`;
     }
     if (customHeaders && typeof customHeaders === 'object') {
       for (const [k, v] of Object.entries(customHeaders)) {

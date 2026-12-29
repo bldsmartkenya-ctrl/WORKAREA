@@ -1584,7 +1584,7 @@ async function fetchGithubRepos() {
     const headers = { 'Accept': 'application/vnd.github.v3+json' };
     if (token) headers['Authorization'] = `token ${token}`;
 
-    const res = await fetch('https://api.github.com/users/bldsmartkenya-ctrl/repos?per_page=50', { headers });
+    const res = await fetch('https://api.github.com/orgs/buildsmartkenya-agents/repos?per_page=50', { headers });
     if (!res.ok) throw new Error(`GitHub API error: ${res.status}`);
     const repos = await res.json();
 
@@ -2334,7 +2334,7 @@ async function runBotForCard(cardId) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           endpoint,
-          apiKey,
+
           payload: {
             model,
             stream: false,
@@ -2937,7 +2937,7 @@ async function saveGoal(withAiPlan = false) {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             endpoint: 'https://integrate.api.nvidia.com/v1/chat/completions',
-            apiKey,
+  
             payload: {
               model: localStorage.getItem('nvidia_model') || 'nvidia/nemotron-3.5-lightning-30b-a3b',
               stream: false,
@@ -3262,7 +3262,7 @@ async function executeTerminalCmd() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           endpoint: 'https://integrate.api.nvidia.com/v1/chat/completions',
-          apiKey,
+
           payload: {
             model,
             stream: false,
@@ -3899,7 +3899,7 @@ async function generateCampaign() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           endpoint: 'https://integrate.api.nvidia.com/v1/chat/completions',
-          apiKey,
+
           payload: {
             model: localStorage.getItem('nvidia_model') || 'nvidia/nemotron-3.5-lightning-30b-a3b',
             stream: false,

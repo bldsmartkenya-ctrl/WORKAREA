@@ -22,39 +22,40 @@ export async function onRequestPost(context) {
     const body = await context.request.json();
     const env = context.env || {};
     const {
-      sourceRepo = '',
-      targetRepo = '',
-      newBrandName = '',
-      githubToken = '',
-      cloudflareAccountId = '',
-      cloudflareApiToken = '',
-      cfAccountId = '',
-      cfToken = '',
-      brandReplacements = null
-    } = body;
+          sourceRepo = '',
+          targetRepo = '',
+          newBrandName = '',
+          githubToken = '',
+          cloudflareAccountId = '',
+          cloudflareApiToken = '',
+          cfAccountId = '',
+          cfToken = '',
+          brandReplacements = null
+        } = body;
 
-    // Fallback to server environment variables
-    const accountId = cloudflareAccountId || cfAccountId || env.CLOUDFLARE_ACCOUNT_ID;
-    const cfTokenResolved = cloudflareApiToken || cfToken || env.CLOUDFLARE_API_TOKEN;
+        // Fallback to server environment variables
+        const ghToken = githubToken || env.GITHUB_TOKEN;
+        const accountId = cloudflareAccountId || cfAccountId || env.CLOUDFLARE_ACCOUNT_ID;
+        const cfTokenResolved = cloudflareApiToken || cfToken || env.CLOUDFLARE_API_TOKEN;
 
     if (!sourceRepo || !targetRepo) {
       return json({ error: 'Missing required: sourceRepo and targetRepo' }, 400);
     }
 
-    if (!githubToken) {
-      return json({ error: 'GitHub token required for clone operation' }, 400);
-    }
+    if (!ghToken) {
+          return json({ error: 'GitHub token required for clone operation' }, 400);
+        }
 
     if (!accountId || !cfTokenResolved) {
       return json({ error: 'Cloudflare accountId and apiToken required (body or server env CLOUDFLARE_ACCOUNT_ID / CLOUDFLARE_API_TOKEN)' }, 400);
     }
 
     const headers = {
-      'Accept': 'application/vnd.github.v3+json',
-      'Content-Type': 'application/json',
-      'User-Agent': 'Caspian-Clone/1.0',
-      'Authorization': `Bearer ${githubToken}`
-    };
+          'Accept': 'application/vnd.github.v3+json',
+          'Content-Type': 'application/json',
+          'User-Agent': 'Caspian-Clone/1.0',
+          'Authorization': `Bearer ${ghToken}`
+        };
 
     async function gh(path, opts = {}) {
       const res = await fetch(`${GH_API}${path}`, { ...opts, headers: { ...headers, ...(opts.headers || {}) } });

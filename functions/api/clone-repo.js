@@ -1,8 +1,9 @@
 /**
  * Cloudflare Pages Function: /api/clone-repo
- * POST { sourceRepo, targetRepo, newBrandName, githubToken }
+ * POST { sourceRepo, targetRepo, newBrandName, githubToken, cloudflareAccountId, cloudflareApiToken }
  * Creates targetRepo under bldsmartkenya-ctrl, copies entire file tree from sourceRepo
- * via GitHub Git Trees/Blobs API, replaces brand names/rates, commits ready-to-deploy site.
+ * via GitHub Git Trees/Blobs API, replaces brand names/rates, commits ready-to-deploy site,
+ * then deploys via Cloudflare Pages Direct Upload (no GitHub source) so https://${targetRepo}.pages.dev goes live immediately.
  */
 
 const CORS = {
@@ -23,6 +24,8 @@ export async function onRequestPost(context) {
       targetRepo = '',
       newBrandName = '',
       githubToken = '',
+      cloudflareAccountId = '',
+      cloudflareApiToken = '',
       brandReplacements = null
     } = body;
 
@@ -32,6 +35,10 @@ export async function onRequestPost(context) {
 
     if (!githubToken) {
       return json({ error: 'GitHub token required for clone operation' }, 400);
+    }
+
+    if (!cloudflareAccountId || !cloudflareApiToken) {
+      return json({ error: 'Cloudflare accountId and apiToken required for Direct Upload deployment' }, 400);
     }
 
     const headers = {
@@ -55,7 +62,6 @@ export async function onRequestPost(context) {
     try {
       await gh(`/repos/${ORG}/${targetRepo}`);
     } catch {
-      // Repo doesn't exist, create it
       await gh(`/user/repos`, {
         method: 'POST',
         body: JSON.stringify({
@@ -69,7 +75,6 @@ export async function onRequestPost(context) {
         })
       });
       targetCreated = true;
-      // Wait for repo to be ready
       await new Promise(r => setTimeout(r, 3000));
     }
 
@@ -77,7 +82,6 @@ export async function onRequestPost(context) {
     const sourceInfo = await gh(`/repos/${ORG}/${sourceRepo}`);
     const defaultBranch = sourceInfo.default_branch || 'main';
 
-    // Get the full tree
     const tree = await gh(`/repos/${ORG}/${sourceRepo}/git/trees/${defaultBranch}?recursive=1`);
     const treeItems = (tree.tree || []).filter(t => t.type === 'blob');
 
@@ -94,19 +98,18 @@ export async function onRequestPost(context) {
       'bldsmartkenya': (newBrandName || targetRepo).toLowerCase().replace(/\s+/g, '-')
     };
 
-    // Step 4: Copy files in batches (GitHub API has rate limits)
+    // Step 4: Copy files in batches, collect file contents for Direct Upload
     const copiedFiles = [];
     const skippedFiles = [];
     const errors = [];
+    const deployFiles = new Map(); // path -> { content, contentType }
 
-    // Process in batches of 10 to avoid timeouts
     const batchSize = 10;
     for (let i = 0; i < treeItems.length; i += batchSize) {
       const batch = treeItems.slice(i, i + batchSize);
 
       for (const file of batch) {
         try {
-          // Get blob content
           const blob = await gh(`/repos/${ORG}/${sourceRepo}/git/blobs/${file.sha}`);
           let content = blob.encoding === 'base64'
             ? atob((blob.content || '').replace(/\n/g, ''))
@@ -120,7 +123,7 @@ export async function onRequestPost(context) {
             }
           }
 
-          // Create blob in target repo
+          // Create blob in target repo (for Git history)
           const newBlob = await gh(`/repos/${ORG}/${targetRepo}/git/blobs`, {
             method: 'POST',
             body: JSON.stringify({
@@ -135,6 +138,10 @@ export async function onRequestPost(context) {
             size: modified.length,
             modified: modified !== content
           });
+
+          // Store for Cloudflare Direct Upload
+          const contentType = getContentType(file.path);
+          deployFiles.set(file.path, { content: modified, contentType });
         } catch (err) {
           errors.push({ file: file.path, error: err.message });
           skippedFiles.push(file.path);
@@ -142,95 +149,178 @@ export async function onRequestPost(context) {
       }
     }
 
-    // Step 5: Create tree and commit
-    if (copiedFiles.length > 0) {
-      // Get or create initial tree for target repo
-      let targetTreeSha;
-      try {
-        const targetRef = await gh(`/repos/${ORG}/${targetRepo}/git/refs/heads/main`);
-        targetTreeSha = targetRef.object.sha;
-      } catch {
-        // No commits yet, create empty tree
-        const emptyTree = await gh(`/repos/${ORG}/${targetRepo}/git/trees`, {
-          method: 'POST',
-          body: JSON.stringify({ tree: [] })
-        });
-        targetTreeSha = emptyTree.sha;
-      }
+    // Step 5: Create tree and commit to GitHub
+    if (copiedFiles.length === 0) {
+      return json({ success: false, error: 'No files were copied', errors, skipped: skippedFiles }, 500);
+    }
 
-      // Build new tree with all copied files
-      const newTreeItems = copiedFiles.map(f => ({
-        path: f.path,
-        mode: '100644',
-        type: 'blob',
-        sha: f.sha
-      }));
-
-      const newTree = await gh(`/repos/${ORG}/${targetRepo}/git/trees`, {
+    let targetTreeSha;
+    try {
+      const targetRef = await gh(`/repos/${ORG}/${targetRepo}/git/refs/heads/main`);
+      targetTreeSha = targetRef.object.sha;
+    } catch {
+      const emptyTree = await gh(`/repos/${ORG}/${targetRepo}/git/trees`, {
         method: 'POST',
-        body: JSON.stringify({
-          tree: newTreeItems,
-          base_tree: targetTreeSha
-        })
+        body: JSON.stringify({ tree: [] })
       });
+      targetTreeSha = emptyTree.sha;
+    }
 
-      // Get parent commit
-      let parentSha = '';
-      try {
-        const ref = await gh(`/repos/${ORG}/${targetRepo}/git/refs/heads/main`);
-        parentSha = ref.object.sha;
-      } catch {
-        // No parent, this is the first commit
-      }
+    const newTreeItems = copiedFiles.map(f => ({
+      path: f.path,
+      mode: '100644',
+      type: 'blob',
+      sha: f.sha
+    }));
 
-      // Create commit
-      const commitBody = {
-        message: `Caspian clone: ${sourceRepo} → ${targetRepo}${newBrandName ? ` (branded: ${newBrandName})` : ''}\n\nCopied ${copiedFiles.length} files from ${sourceRepo}@${defaultBranch}`,
-        tree: newTree.sha
-      };
-      if (parentSha) commitBody.parents = [parentSha];
+    const newTree = await gh(`/repos/${ORG}/${targetRepo}/git/trees`, {
+      method: 'POST',
+      body: JSON.stringify({ tree: newTreeItems, base_tree: targetTreeSha })
+    });
 
-      const commit = await gh(`/repos/${ORG}/${targetRepo}/git/commits`, {
+    let parentSha = '';
+    try {
+      const ref = await gh(`/repos/${ORG}/${targetRepo}/git/refs/heads/main`);
+      parentSha = ref.object.sha;
+    } catch {
+      // First commit
+    }
+
+    const commitBody = {
+      message: `Caspian clone: ${sourceRepo} → ${targetRepo}${newBrandName ? ` (branded: ${newBrandName})` : ''}\n\nCopied ${copiedFiles.length} files from ${sourceRepo}@${defaultBranch}`,
+      tree: newTree.sha
+    };
+    if (parentSha) commitBody.parents = [parentSha];
+
+    const commit = await gh(`/repos/${ORG}/${targetRepo}/git/commits`, {
+      method: 'POST',
+      body: JSON.stringify(commitBody)
+    });
+
+    try {
+      await gh(`/repos/${ORG}/${targetRepo}/git/refs/heads/main`, {
+        method: 'PATCH',
+        body: JSON.stringify({ sha: commit.sha })
+      });
+    } catch {
+      await gh(`/repos/${ORG}/${targetRepo}/git/refs`, {
         method: 'POST',
-        body: JSON.stringify(commitBody)
-      });
-
-      // Update or create ref
-      try {
-        await gh(`/repos/${ORG}/${targetRepo}/git/refs/heads/main`, {
-          method: 'PATCH',
-          body: JSON.stringify({ sha: commit.sha })
-        });
-      } catch {
-        await gh(`/repos/${ORG}/${targetRepo}/git/refs`, {
-          method: 'POST',
-          body: JSON.stringify({ ref: 'refs/heads/main', sha: commit.sha })
-        });
-      }
-
-      return json({
-        success: true,
-        source: `${ORG}/${sourceRepo}`,
-        target: `${ORG}/${targetRepo}`,
-        brand: newBrandName,
-        created: targetCreated,
-        files_copied: copiedFiles.length,
-        files_modified: copiedFiles.filter(f => f.modified).length,
-        files_skipped: skippedFiles.length,
-        errors: errors.length,
-        commit_sha: commit.sha,
-        commit_url: `https://github.com/${ORG}/${targetRepo}/commit/${commit.sha}`,
-        deploy_url: `https://${targetRepo}.pages.dev`,
-        copied_at: new Date().toISOString()
+        body: JSON.stringify({ ref: 'refs/heads/main', sha: commit.sha })
       });
     }
 
+    // Step 6: Update Client Projects Registry in WORKAREA (best-effort)
+    try {
+      const projectsRes = await gh(`/repos/${ORG}/WORKAREA/contents/data/client-projects.json`);
+      let existingContent = '';
+      if (projectsRes.message === 'Not Found') {
+        existingContent = '{"projects":[]}';
+      } else if (projectsRes.content) {
+        existingContent = atob(projectsRes.content.replace(/_/g, '/').replace(/-/g, '+'));
+      }
+      const projectsData = JSON.parse(existingContent);
+      projectsData.projects.push({
+        id: Date.now().toString(),
+        clientName: newBrandName || targetRepo,
+        templateSource: sourceRepo,
+        repoName: targetRepo,
+        liveUrl: `https://${targetRepo}.pages.dev`,
+        kesPrice: 0,
+        status: 'Demo',
+        createdAt: new Date().toISOString()
+      });
+      projectsData.last_updated = new Date().toISOString();
+      const newContent = btoa(JSON.stringify(projectsData, null, 2));
+      await gh(`/repos/${ORG}/WORKAREA/contents/data/client-projects.json`, {
+        method: 'PATCH',
+        body: JSON.stringify({
+          message: `Caspian clone: add ${newBrandName || targetRepo} client project`,
+          content: newContent,
+          ...(projectsRes.sha && { sha: projectsRes.sha })
+        })
+      });
+    } catch (e) {
+      // Best-effort: don't block the clone response if registry update fails
+    }
+
+    // Step 7: Cloudflare Pages Direct Upload deployment
+    let deployUrl = `https://${targetRepo}.pages.dev`;
+    let deployId = '';
+    try {
+      const cfHeaders = {
+        'Authorization': `Bearer ${cloudflareApiToken}`
+      };
+
+      // 7a: Create Pages project (Direct Upload - no source object)
+      const projectRes = await fetch(
+        `https://api.cloudflare.com/client/v4/accounts/${cloudflareAccountId}/pages/projects`,
+        {
+          method: 'POST',
+          headers: { ...cfHeaders, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: targetRepo,
+            production_branch: 'main'
+          })
+        }
+      );
+
+      const projectData = await projectRes.json();
+      if (!projectRes.ok) {
+        // Project might already exist, continue to deployment
+        if (!projectData.errors?.some(e => e.code === 10016 || e.message?.includes('already exists'))) {
+          throw new Error(`Cloudflare project create failed: ${JSON.stringify(projectData.errors)}`);
+        }
+      }
+
+      // 7b: Build FormData for deployment
+      const formData = new FormData();
+      for (const [path, { content, contentType }] of deployFiles) {
+        // Cloudflare expects files under a "files" key with path as filename
+        const blob = new Blob([content], { type: contentType });
+        formData.append('files', blob, path);
+      }
+
+      // 7c: Deploy directly
+      const deployRes = await fetch(
+        `https://api.cloudflare.com/client/v4/accounts/${cloudflareAccountId}/pages/projects/${targetRepo}/deployments`,
+        {
+          method: 'POST',
+          headers: cfHeaders,
+          body: formData
+        }
+      );
+
+      const deployData = await deployRes.json();
+      if (!deployRes.ok) {
+        throw new Error(`Cloudflare deployment failed: ${JSON.stringify(deployData.errors)}`);
+      }
+
+      deployId = deployData.result?.id || '';
+      // Deployment URL format: https://<project-name>.<deployment-id>.pages.dev or production
+      if (deployData.result?.url) {
+        deployUrl = deployData.result.url;
+      }
+    } catch (cfErr) {
+      // Don't fail the whole request if CF deploy fails - GitHub repo is ready
+      errors.push({ file: 'cloudflare-deploy', error: cfErr.message });
+    }
+
     return json({
-      success: false,
-      error: 'No files were copied',
-      errors,
-      skipped: skippedFiles
-    }, 500);
+      success: true,
+      source: `${ORG}/${sourceRepo}`,
+      target: `${ORG}/${targetRepo}`,
+      brand: newBrandName,
+      created: targetCreated,
+      files_copied: copiedFiles.length,
+      files_modified: copiedFiles.filter(f => f.modified).length,
+      files_skipped: skippedFiles.length,
+      errors: errors.length,
+      commit_sha: commit.sha,
+      commit_url: `https://github.com/${ORG}/${targetRepo}/commit/${commit.sha}`,
+      deploy_url: deployUrl,
+      deploy_id: deployId,
+      copied_at: new Date().toISOString()
+    });
 
   } catch (error) {
     return json({ error: error.message || 'Clone repo internal error' }, 500);
@@ -243,4 +333,29 @@ export async function onRequestOptions() {
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: CORS });
+}
+
+function getContentType(path) {
+  const ext = path.split('.').pop()?.toLowerCase();
+  const types = {
+    html: 'text/html',
+    css: 'text/css',
+    js: 'application/javascript',
+    json: 'application/json',
+    png: 'image/png',
+    jpg: 'image/jpeg',
+    jpeg: 'image/jpeg',
+    gif: 'image/gif',
+    svg: 'image/svg+xml',
+    ico: 'image/x-icon',
+    woff: 'font/woff',
+    woff2: 'font/woff2',
+    ttf: 'font/ttf',
+    eot: 'application/vnd.ms-fontobject',
+    txt: 'text/plain',
+    md: 'text/markdown',
+    xml: 'application/xml',
+    pdf: 'application/pdf'
+  };
+  return types[ext] || 'application/octet-stream';
 }

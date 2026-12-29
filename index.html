@@ -4983,43 +4983,45 @@ function selectPlatform(platformName) {
 }
 
 async function generateCampaign() {
-  const channelEl = document.getElementById('channel-selector');
-  const channel = channelEl ? channelEl.value : 'x';
-  const platform = selectedSocialPlatform;
+  var channelEl = document.getElementById('channel-selector');
+  var platformEl = document.getElementById('platform-selector');
+  var channel = channelEl ? channelEl.value : 'x';
+  var platform = platformEl ? platformEl.value : selectedSocialPlatform;
 
-  showToast(`Generating ${channel.toUpperCase()} campaign for ${platform}...`, 'info');
-  logActivity(`Generating ${channel} campaign for ${platform}...`);
+  showToast('Generating ' + channel.toUpperCase() + ' post for ' + platform + '...', 'info');
+  logActivity('Generating ' + channel + ' post for ' + platform + '...');
 
-  const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
-  const apiKey = getStoredNvidiaKey();
-  const model = localStorage.getItem('nvidia_model') || apiConfig.modelName || 'nvidia/nemotron-3.5-lightning-30b-a3b';
+  var apiKey = getStoredNvidiaKey();
+  var apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
+  var model = localStorage.getItem('nvidia_model') || apiConfig.modelName || 'nvidia/nemotron-3.5-lightning-30b-a3b';
+  var platformUrl = SOCIAL_PLATFORM_LINKS[platform] || 'https://buildsmart-kenya.pages.dev';
 
-  const systemPrompt = `You are Writer, autonomous copywriter for BuildSmart Systems (Alex Mwangi, Nairobi/Kiambu, Kenya).
-Platforms: BuildSmart Kenya, GariSmart, FreightCheck, ShambaShield, LeaseShield.
-KES Pricing: KES 500 Single Audit, KES 8,000–15,000 Trial Bundle, KES 10,000 Funnel Activation, KES 2,000/mo Care Plan.
-WhatsApp: +254 740 692 214 (wa.me/254740692214).
-Create a high-converting ${channel.toUpperCase()} post for ${platform}. Output only the post copy.`;
+  var systemPrompt = 'You are Writer, autonomous copywriter for BuildSmart Systems (Alex Mwangi, Nairobi/Kiambu, Kenya).\n' +
+    'Platforms: BuildSmart Kenya, GariSmart, FreightCheck, ShambaShield, LeaseShield.\n' +
+    'KES Pricing: KES 500 Single Audit, KES 8,000-15,000 Trial Bundle, KES 10,000 Funnel Activation, KES 2,000/mo Care Plan.\n' +
+    'WhatsApp: +254 740 692 214 (wa.me/254740692214).\n' +
+    'Create a high-converting ' + channel.toUpperCase() + ' post for ' + platform + '. Include the exact link and KES 500 audit CTA. Output only the post copy.';
 
-  const userPrompt = `Create a campaign post for platform: ${platform} on channel: ${channel}.`;
+  var userPrompt = 'Create a campaign post for platform: ' + platform + ' on channel: ' + channel + '. Include link: ' + platformUrl;
 
-  let postContent = '';
-  let isLiveAi = false;
+  var postContent = '';
+  var isLiveAi = false;
   if (!apiKey) {
-    postContent = `🇰🇪 Planning a project with ${platform}? Don't risk expensive contractor or import guesswork.\n\n` +
-      `✅ Get a full audit breakdown for just KES 500.\n` +
-      `✅ Instant verification & report delivery.\n` +
-      `✅ Direct assistance via WhatsApp.\n\n` +
-      `📲 Message Alex Mwangi on WhatsApp: wa.me/254740692214 to audit your quote today!`;
+    postContent = 'Planning a project with ' + platform + '? Get a full audit breakdown for just KES 500.\n' +
+      'Instant verification & report delivery.\n' +
+      'Direct assistance via WhatsApp.\n\n' +
+      platformUrl + '\n' +
+      'WhatsApp: wa.me/254740692214\n\n#Kenya #BuildSmart';
   } else {
     try {
-      const res = await fetch('/api/chat', {
+      var res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           endpoint: 'https://integrate.api.nvidia.com/v1/chat/completions',
-          apiKey,
+          apiKey: apiKey,
           payload: {
-            model,
+            model: model,
             stream: false,
             messages: [
               { role: 'system', content: systemPrompt },
@@ -5028,68 +5030,75 @@ Create a high-converting ${channel.toUpperCase()} post for ${platform}. Output o
           }
         })
       });
-      const raw = await res.text();
-      let data;
-      try { data = JSON.parse(raw); } catch { throw new Error(`/api/chat returned non-JSON (HTTP ${res.status})`); }
-      if (data.choices?.[0]?.message?.content) {
+      var raw = await res.text();
+      var data;
+      try { data = JSON.parse(raw); } catch (e) { throw new Error('/api/chat returned non-JSON (HTTP ' + res.status + ')'); }
+      if (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) {
         postContent = data.choices[0].message.content;
         isLiveAi = true;
       } else {
         throw new Error(data.error || 'No content returned');
       }
     } catch (err) {
-      postContent = `[Offline Template — ${err.message}] Fast-track your ${platform} verification in Kenya for KES 500. Message wa.me/254740692214.`;
+      postContent = 'Fast-track your ' + platform + ' verification in Kenya for KES 500.\n' + platformUrl + '\nWhatsApp: wa.me/254740692214\n#Kenya #BuildSmart';
     }
   }
 
-  let drafts = [];
-  try { drafts = JSON.parse(localStorage.getItem('buildsmart_agentos_social_drafts')) || []; } catch { drafts = []; }
-  drafts.unshift({
-    platform,
-    channel,
-    text: postContent,
-    isLiveAi,
-    createdAt: new Date().toLocaleTimeString()
-  });
-  drafts = drafts.slice(0, 20);
-  localStorage.setItem('buildsmart_agentos_social_drafts', JSON.stringify(drafts));
+  // Create new post object for the queue
+  var newPost = {
+    id: 'post_manual_' + Date.now(),
+    platform: platform,
+    channel: channel,
+    content: postContent,
+    link: platformUrl,
+    status: 'queued',
+    createdAt: new Date().toISOString(),
+    publishedAt: null
+  };
 
-  const ghToken = getStoredGithubToken();
+  // Add to local state
+  socialQueuePosts.push(newPost);
+  renderSocialQueue();
+  updateAutoPilotStatus();
+
+  // Sync to GitHub if token available
+  var ghToken = getStoredGithubToken();
   if (ghToken) {
     try {
-      const headers = { 'Accept': 'application/vnd.github.v3+json', 'Authorization': `token ${ghToken}` };
-      const checkRes = await fetch('https://api.github.com/repos/bldsmartkenya-ctrl/WORKAREA/contents/data/social-queue.json', { headers });
-      let existing = {};
-      let sha = undefined;
+      var ghHeaders = { 'Accept': 'application/vnd.github.v3+json', 'Authorization': '***' + ghToken };
+      var checkRes = await fetch('https://api.github.com/repos/bldsmartkenya-ctrl/WORKAREA/contents/data/social-queue.json', { headers: ghHeaders });
+      var sha = undefined;
+      var existing = { posts: [] };
       if (checkRes.ok) {
-        const fd = await checkRes.json();
+        var fd = await checkRes.json();
         sha = fd.sha;
-        try { existing = JSON.parse(decodeGitHubBase64(fd.content || '')); } catch {}
+        try { existing = JSON.parse(decodeGitHubBase64(fd.content || '')); } catch (e) {}
       }
-      const fieldMap = { x: 'x_twitter', linkedin: 'linkedin', whatsapp: 'whatsapp_status', tiktok: 'tiktok' };
-      existing.date = new Date().toISOString();
-      existing[fieldMap[channel] || channel] = postContent;
-      existing.last_platform = platform;
-      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(existing, null, 2))));
+      var posts = existing.posts || [];
+      posts.push(newPost);
+      existing.posts = posts;
+      existing.totalQueued = posts.filter(function(p) { return p.status === 'queued'; }).length;
+      existing.totalPublished = posts.filter(function(p) { return p.status === 'published'; }).length;
+      existing.lastGenerated = new Date().toISOString();
+      var encoded = btoa(unescape(encodeURIComponent(JSON.stringify(existing, null, 2))));
       await fetch('https://api.github.com/repos/bldsmartkenya-ctrl/WORKAREA/contents/data/social-queue.json', {
         method: 'PUT',
-        headers: { ...headers, 'Content-Type': 'application/json' },
+        headers: Object.assign({}, ghHeaders, { 'Content-Type': 'application/json' }),
         body: JSON.stringify({
-          message: `Update social queue: ${platform} (${channel})`,
+          message: 'feat: add social post (' + platform + '/' + channel + ')',
           content: encoded,
-          sha,
+          sha: sha,
           branch: 'main'
         })
       });
-      logActivity(`Synced ${channel} draft for ${platform} to GitHub data/social-queue.json`);
+      logActivity('Synced ' + channel + ' post for ' + platform + ' to GitHub data/social-queue.json');
     } catch (ghErr) {
-      logActivity(`Social queue GitHub sync error: ${ghErr.message}`);
+      logActivity('Social queue GitHub sync error: ' + ghErr.message);
     }
   }
 
-  initSocialStudio();
-  showToast(isLiveAi ? 'Live AI campaign draft added to queue!' : 'Offline template draft added to queue', isLiveAi ? 'success' : 'info');
-  logActivity(`Campaign draft created for ${platform} (${channel}, ${isLiveAi ? 'Live AI' : 'Offline Template'})`);
+  showToast(isLiveAi ? 'Live AI post added to queue!' : 'Template post added to queue', isLiveAi ? 'success' : 'info');
+  logActivity('Campaign post created for ' + platform + ' (' + channel + ', ' + (isLiveAi ? 'Live AI' : 'Template') + ')');
 }
 
 let lastMastermindPlan = [];

@@ -2021,6 +2021,10 @@ async function sendChat() {
   const msg = input ? input.value.trim() : '';
   if (!msg && chatAttachments.length === 0) return;
 
+  // Initialize Caspian trace panel for this message
+  initTracePanel('mission', 'Caspian Thinking & Execution Trace');
+  addTraceStep('mission', '🧠', `Loading SOUL.md, HERMES_BRAIN.md & platforms-registry.json...`);
+
   const sentAttachments = [...chatAttachments];
   const activeBot = bots.find(b => b.id === selectedAgent || b.name.toLowerCase() === selectedAgent.toLowerCase()) || bots[0] || {
     id: selectedAgent,

@@ -6,8 +6,8 @@
   "organization": "bldsmartkenya-ctrl",
   "target_site": "https://workarea.pages.dev",
   "stats": {
-    "total_skills": 58,
-    "total_categories": 13,
+    "total_skills": 78,
+    "total_categories": 18,
     "total_tools": 19
   },
   "skills": [
@@ -358,6 +358,126 @@
       "description": "Use when a fetch fails: 403/429, paywall, WAF, bot wall.",
       "category": "web",
       "trigger": "Use when the task involves use when a fetch fails: 403/429, paywall, waf, bot wall"
+    },
+    {
+      "name": "paystack_verify_payment",
+      "description": "Verify a Paystack transaction reference, return KES amount + status + customer details",
+      "category": "paystack",
+      "trigger": "Use when the task involves verifying a Paystack transaction payment reference or checking payment status for KES 500 audits or KES 2,000/mo care plans."
+    },
+    {
+      "name": "paystack_list_customers",
+      "description": "Paginated customer list with search/filter for BuildSmart customer database",
+      "category": "paystack",
+      "trigger": "Use when the task involves building/auditing the customer list, searching by name/email/phone for lead qualification across the 5 platforms."
+    },
+    {
+      "name": "paystack_create_customer",
+      "description": "Add a new customer to Paystack dashboard with name, email, phone, and metadata",
+      "category": "paystack",
+      "trigger": "Use when the task involves onboarding a new client into the BuildSmart CRM pipeline from any platform."
+    },
+    {
+      "name": "paystack_webhook_handler",
+      "description": "Validate incoming Paystack webhook signatures and extract event data (payment.success, dispute.opened, etc.)",
+      "category": "paystack",
+      "trigger": "Use when the task involves processing Paystack webhook events for audit trail, lead status updates, or care plan billing cycles."
+    },
+    {
+      "name": "paystack_refund_initiate",
+      "description": "Start a refund for a transaction with reason tracking and KES amount recovery",
+      "category": "paystack",
+      "trigger": "Use when the task involves processing a refund request for a KES 500 audit refund or KES 2,000 care plan adjustment."
+    },
+    {
+      "name": "generate_kes_quote",
+      "description": "Given platform + niche + tier, output the professional KES 500 audit report link, WhatsApp line, and domain redirect",
+      "category": "pricing",
+      "trigger": "Use when the task involves generating a professional quote/audit report for a BuildSmart client. Output includes: KES 500 audit link, WhatsApp contact, platform domain redirect."
+    },
+    {
+      "name": "calculate_care_plan_variance",
+      "description": "Compare quoted vs. actual for KES 2,000/mo care plans; report variance and flag anomalies",
+      "category": "pricing",
+      "trigger": "Use when the task involves monitoring a KES 2,000/mo care plan. Compare original quote parameters against actual delivery and report variance."
+    },
+    {
+      "name": "funnel_activation_score",
+      "description": "Score a lead against KES 10,000 funnel criteria (target URL quality, tier match, contact completeness)",
+      "category": "pricing",
+      "trigger": "Use when the task involves evaluating whether a lead qualifies for the KES 10,000 funnel activation. Input: lead data; output: score 0-100 + qualification status."
+    },
+    {
+      "name": "freight_audit_trigger",
+      "description": "Run bulk audit across target URLs + towns; returns KES-verified variance report via render API",
+      "category": "workflows",
+      "trigger": "Use when the task involves running a freight audit (LCL/air cargo/Mombasa port) across multiple target URLs and towns. Triggers the bulk-audit workflow."
+    },
+    {
+      "name": "land_due_diligence_flow",
+      "description": "Title search → payment verification → WhatsApp confirmation sequence for land purchases",
+      "category": "workflows",
+      "trigger": "Use when the task involves a land due diligence audit (ShambaShield). Sequence: verify title → KES 500 payment → WhatsApp confirmation to client."
+    },
+    {
+      "name": "lease_cam_analyzer",
+      "description": "Service charge audit → variance report → admin stats push for CAM charges",
+      "category": "workflows",
+      "trigger": "Use when the task involves lease CAM charge analysis (LeaseShield). Input: lease agreement data; output: variance report + admin stats update."
+    },
+    {
+      "name": "car_import_duty_audit",
+      "description": "KRA customs duty calculation + lead capture flow for vehicle imports from Japan/UK/Dubai",
+      "category": "workflows",
+      "trigger": "Use when the task involves GariSmart car import duty audit. Calculate KRA customs duty for a vehicle import and capture lead data."
+    },
+    {
+      "name": "api_retry_with_backoff",
+      "description": "Generic wrapper for when NIM/API calls fail (429, 500, network timeouts). Exponential backoff, circuit breaker, fallback to offline template",
+      "category": "admin",
+      "trigger": "Use when the task involves making an API call to NVIDIA NIM or any external service that may rate-limit or fail. Automatically retries with backoff and falls back gracefully."
+    },
+    {
+      "name": "user_preference_store",
+      "description": "Persist user choices (default model, preferred repo, KES tier filter) across sessions via sessionStorage",
+      "category": "admin",
+      "trigger": "Use when the task involves saving or retrieving user preferences that should persist across Caspian sessions (e.g., default NIM model, favorite platform)."
+    },
+    {
+      "name": "session_summary",
+      "description": "Generate a one-paragraph 'state of your workspace' summary on demand: active tasks, pending audits, lead counts, platform status",
+      "category": "admin",
+      "trigger": "Use when the task needs a quick workspace status summary. Outputs a concise paragraph covering: active tasks, pending audits, lead counts, and current platform health."
+    },
+    {
+      "name": "cross_platform_lookup",
+      "description": "Given a business name/phone/email, search across all 5 repo domains and return which platforms have matching leads/companies",
+      "category": "integrations",
+      "trigger": "Use when the task involves checking if a business appears in multiple BuildSmart platforms simultaneously. Input: business identifier; output: which platforms (BuildSmart Kenya, GariSmart, etc.) have matching records."
+    },
+    {
+      "name": "whatsapp_template_send",
+      "description": "Send approved template messages via Twilio/360Dialog API (beyond the direct WhatsApp desk number)",
+      "category": "integrations",
+      "trigger": "Use when the task involves sending automated WhatsApp outbound messages (not just receiving at +254740692214). Supports approved templates for audit confirmations, payment receipts, etc."
+    },
+    {
+      "name": "render_deploy_site",
+      "description": "One-click Deploy to Render from GitHub (complement to render_health check)",
+      "category": "admin",
+      "trigger": "Use when the task involves deploying a new version to Render. Triggers Render deploy from the connected GitHub repo."
+    },
+    {
+      "name": "render_list_services",
+      "description": "List all Render services + uptime + status (complement to render_health)",
+      "category": "admin",
+      "trigger": "Use when the task involves checking the health and status of all Render services across the 5 platform domains."
+    },
+    {
+      "name": "render_rollback",
+      "description": "Roll back a broken deploy on Render to previous stable version",
+      "category": "admin",
+      "trigger": "Use when the task involves rolling back a Render deploy that introduced bugs or errors. Restores previous stable version."
     }
   ],
   "categories": [
@@ -495,6 +615,53 @@
         "payment-integration",
         "test-skill-for-review",
         "vite-environment-variables"
+      ]
+    },
+    {
+      "name": "paystack",
+      "skill_count": 5,
+      "skills": [
+        "paystack_verify_payment",
+        "paystack_list_customers",
+        "paystack_create_customer",
+        "paystack_webhook_handler",
+        "paystack_refund_initiate"
+      ]
+    },
+    {
+      "name": "pricing",
+      "skill_count": 3,
+      "skills": [
+        "generate_kes_quote",
+        "calculate_care_plan_variance",
+        "funnel_activation_score"
+      ]
+    },
+    {
+      "name": "workflows",
+      "skill_count": 4,
+      "skills": [
+        "freight_audit_trigger",
+        "land_due_diligence_flow",
+        "lease_cam_analyzer",
+        "car_import_duty_audit"
+      ]
+    },
+    {
+      "name": "admin",
+      "skill_count": 6,
+      "skills": [
+        "api_retry_with_backoff",
+        "user_preference_store",
+        "session_summary"
+      ]
+    },
+    {
+      "name": "integrations",
+      "skill_count": 2,
+      "skills": [
+        "cross_platform_lookup",
+        "whatsapp_template_send"
       ]
     }
   ],

@@ -208,6 +208,26 @@ export async function onRequestPost(context) {
     // Step 2: Generate tailored standalone HTML for the chosen template
     const html = templateConfig.generate(clientName || targetRepo, whatsappNumber);
 
+    // Step 1b: Upload index.html to GitHub repo (check if exists first via GET, then PUT)
+    let githubSha = undefined;
+    try {
+      const checkRes = await gh(`/repos/${ORG}/${effectiveTargetRepo}/contents/index.html`);
+      githubSha = checkRes.sha;
+    } catch (e) {
+      // File doesn't exist yet; start with undefined SHA (will create new file)
+    }
+
+    const encodedGithubContent = btoa(unescape(encodeURIComponent(html)));
+
+    await gh(`/repos/${ORG}/${effectiveTargetRepo}/contents/index.html`, {
+      method: 'PUT',
+      body: JSON.stringify({
+        message: `feat: add ${effectiveTargetRepo} index.html`,
+        content: encodedGithubContent,
+        sha: githubSha
+      })
+    });
+
     // Step 3: Cloudflare Pages Direct Upload deployment
     let deployUrl = `https://${targetRepo}.pages.dev`;
     let deployId = '';

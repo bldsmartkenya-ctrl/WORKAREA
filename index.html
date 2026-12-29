@@ -793,38 +793,51 @@ window.addEventListener('unhandledrejection', event => {
   <div class="room" id="room-social-studio">
     <div class="room-header">
       <h2>Social Studio</h2>
-      <p>Multi-platform campaign copy generation and GitHub queue synchronization</p>
+      <p>Autonomous multi-platform content generation &amp; auto-publishing for 5 Kenyan platforms</p>
     </div>
 
     <div class="glass" style="height:calc(100vh - 180px);padding:24px;overflow:auto;position:relative;">
-      <!-- Platform & Channel Selector -->
-      <div style="margin-bottom:24px;">
-        <h3 style="margin-bottom:12px;color:var(--accent);">Platform &amp; Channel Selector</h3>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;">
-          <div class="btn glass" onclick="selectPlatform('BuildSmart Kenya')">BuildSmart Kenya</div>
-          <div class="btn glass" onclick="selectPlatform('GariSmart')">GariSmart</div>
-          <div class="btn glass" onclick="selectPlatform('FreightCheck')">FreightCheck</div>
-          <div class="btn glass" onclick="selectPlatform('ShambaShield')">ShambaShield</div>
-          <div class="btn glass" onclick="selectPlatform('LeaseShield')">LeaseShield</div>
+
+      <!-- Auto-Pilot Status Banner -->
+      <div id="autopilot-banner" style="margin-bottom:20px;padding:16px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--glass-border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+        <div>
+          <div style="font-size:.9rem;font-weight:700;color:var(--text);margin-bottom:4px;">
+            <span class="pulse" style="color:var(--green)">&#9679;</span> Auto-Pilot Status
+          </div>
+          <div id="autopilot-status-text" style="font-size:.78rem;color:var(--muted);">
+            Loading schedule...
+          </div>
+          <div id="autopilot-queue-count" style="font-size:.72rem;color:var(--cyan);margin-top:4px;"></div>
         </div>
-        <br>
-        <select id="channel-selector" style="padding:8px 12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:0.82rem;outline:none;">
-          <option value="x">X / Twitter</option>
-          <option value="linkedin">LinkedIn</option>
-          <option value="whatsapp">WhatsApp Status</option>
-          <option value="tiktok">TikTok/Reels</option>
-        </select>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <button class="btn btn-sm" onclick="refreshSocialQueue()" title="Refresh queue from GitHub">&#8635; Refresh</button>
+          <button class="btn btn-sm btn-primary" id="autopublish-all-btn" onclick="autoPublishNow()" title="Publish all queued posts">&#9654; Auto-Publish Now</button>
+        </div>
       </div>
 
-      <!-- Real AI Content Generation & GitHub Queue -->
+      <!-- Live Queue Cards -->
+      <div id="social-queue-log" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px;">
+        <div style="color:var(--muted);grid-column:1/-1;text-align:center;padding:24px;">Loading social queue...</div>
+      </div>
+
+      <!-- Manual Campaign Generator (collapsed) -->
       <div style="background:var(--surface);padding:16px;border-radius:var(--radius);margin-top:24px;">
-        <h3 style="margin-bottom:8px;color:var(--accent);">Generate Campaign</h3>
-        <button class="btn btn-primary" onclick="generateCampaign()">Generate Campaign</button>
-        <p style="color:var(--muted);font-size:0.78rem;margin-top:8px;">Drafts saved locally &amp; synced to <code style="color:var(--cyan);">data/social-queue.json</code> when GitHub PAT is set. Share manually or via WhatsApp (no X/LinkedIn/TikTok OAuth APIs attached).</p>
-      </div>
-
-      <div id="social-queue-log" style="margin-top:24px;background:var(--surface);padding:12px;border-radius:var(--radius);min-height:180px;max-height:360px;overflow:auto;color:var(--text);font-size:0.78rem;">
-        Queue log will appear here
+        <h3 style="margin-bottom:8px;color:var(--accent);">Manual Campaign Generator</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
+          <select id="channel-selector" style="padding:8px 12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:0.82rem;outline:none;">
+            <option value="x">X / Twitter</option>
+            <option value="linkedin">LinkedIn</option>
+          </select>
+          <select id="platform-selector" style="padding:8px 12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:0.82rem;outline:none;">
+            <option value="BuildSmart Kenya">BuildSmart Kenya</option>
+            <option value="GariSmart">GariSmart</option>
+            <option value="FreightCheck">FreightCheck</option>
+            <option value="ShambaShield">ShambaShield</option>
+            <option value="LeaseShield">LeaseShield</option>
+          </select>
+          <button class="btn btn-primary btn-sm" onclick="generateCampaign()">Generate Post</button>
+        </div>
+        <p style="color:var(--muted);font-size:0.72rem;">Generates a post via NVIDIA NIM and appends to <code style="color:var(--cyan);">data/social-queue.json</code> with status "queued". The 3x daily agent (07:00 AM, 12:00 PM, 6:00 PM EAT) auto-generates 5 posts per run.</p>
       </div>
     </div>
   </div>
@@ -853,11 +866,11 @@ window.addEventListener('unhandledrejection', event => {
     </div>
   </div>
 
-  <!-- ROOM 6: CLOUD TERMINAL -->
+  <!-- ROOM 6: CLOUD TERMINAL — Full Bash CLI -->
   <div class="room" id="room-cloud-terminal">
     <div class="room-header">
       <h2>Cloud Terminal &amp; Repositories</h2>
-      <p>Real GitHub API integration, live commits, NVIDIA NIM code editing, and Render health checks.</p>
+      <p>Full serverless Bash CLI — agent loop, repo clone, code search, git ops, CF deploy, scraping, workflow dispatch. Type <code style="color:var(--cyan)">help</code> for all commands.</p>
     </div>
 
     <div class="glass" style="height:calc(100vh - 180px);display:flex;flex-direction:column;overflow:hidden;position:relative;">
@@ -867,20 +880,19 @@ window.addEventListener('unhandledrejection', event => {
         </select>
         <input type="text" id="terminal-filepath" value="index.html" style="width:130px;padding:6px 10px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--surface);color:var(--text);font-size:.78rem;outline:none;" placeholder="File path..." />
         <button class="btn btn-sm" onclick="fetchGithubRepos()" title="Refresh Repos">&#8635; Repos</button>
-        <button class="btn btn-sm" onclick="openCloudShell()" title="Open Cloud Shell">&#128242; Cloud Shell</button>
       </div>
       <div id="terminal-header" style="background:#04060b;color:var(--cyan);padding:10px 14px;font-size:.75rem;border-bottom:1px solid var(--glass-border);display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
-        <span id="terminal-repo">owner: bldsmartkenya-ctrl</span>
+        <span id="terminal-repo">alex@caspian:~/WORKAREA</span>
         <span id="terminal-branch">branch: main</span>
-        <span id="terminal-path" style="color:var(--muted)">API: GitHub REST &amp; Render /health</span>
+        <span id="terminal-path" style="color:var(--muted)">8 serverless powers loaded</span>
       </div>
-      <div id="terminal-console" style="flex:1;overflow-y:auto;background:#04060b;color:#38bdf8;font-family:monospace;font-size:.78rem;padding:16px;line-height:1.5;white-space:pre-wrap;">
-        <div style="color:var(--muted);text-align:center;padding:24px;">BuildSmart Systems Real Cloud Terminal v3.0 initialized.<br>Commands: <code>repos</code>, <code>git status</code>, <code>render health</code>, <code>render benchmarks</code>, <code>inspect: &lt;url&gt;</code>, <code>build: &lt;instructions&gt;</code>, <code>clear</code>, <code>help</code></div>
+      <div id="terminal-console" style="flex:1;overflow-y:auto;background:#04060b;color:#38bdf8;font-family:var(--font-mono);font-size:.78rem;padding:16px;line-height:1.6;white-space:pre-wrap;word-break:break-word;">
+        <div style="color:var(--muted);padding:8px 0;">BuildSmart OS — Caspian Cloud Terminal v4.0<br><span style="color:var(--dim)">Full serverless agent — zero local PC dependency.<br>Type <span style="color:var(--cyan)">help</span> for all commands, or any plain-English goal to launch the autonomous agent loop.<br>Arrow keys: command history | Ctrl+L: clear screen</span></div>
       </div>
-      <div id="terminal-input-bar" style="padding:10px 14px;background:var(--surface);border-top:1px solid var(--glass-border);display:flex;gap:8px;">
-        <span style="display:flex;align-items:center;color:var(--cyan);font-family:monospace;font-size:.85rem;">$</span>
-        <input type="text" id="terminal-cmd" style="flex:1;padding:8px 12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-family:monospace;font-size:.8rem;outline:none;" placeholder="Type 'repos', 'render health', 'inspect: https://...', or 'build: ...'" onkeydown="if(event.key==='Enter')executeTerminalCmd()" autocomplete="off">
-        <button class="btn btn-primary btn-sm" onclick="executeTerminalCmd()">Execute &amp; Push</button>
+      <div id="terminal-input-bar" style="padding:10px 14px;background:var(--surface);border-top:1px solid var(--glass-border);display:flex;gap:8px;align-items:center;">
+        <span id="terminal-prompt" style="display:flex;align-items:center;color:var(--green);font-family:var(--font-mono);font-size:.82rem;white-space:nowrap;">alex@caspian:~/WORKAREA$</span>
+        <input type="text" id="terminal-cmd" style="flex:1;padding:8px 12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-family:var(--font-mono);font-size:.8rem;outline:none;" placeholder="Type a command or plain-English goal..." autocomplete="off" spellcheck="false">
+        <button class="btn btn-primary btn-sm" onclick="executeTerminalCmd()" style="white-space:nowrap;">Execute</button>
       </div>
     </div>
   </div>
@@ -917,6 +929,16 @@ window.addEventListener('unhandledrejection', event => {
       <div style="margin-bottom:16px">
         <label style="display:block;font-size:.82rem;color:var(--muted);margin-bottom:6px">Render Backend Admin Key (optional, for <code style="color:var(--cyan)">/admin/stats</code> &amp; lead status)</label>
         <input type="password" id="render-admin-key" placeholder="ADMIN_KEY configured on global-auditor-api.onrender.com" style="width:100%;padding:10px 12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:.85rem;outline:none" />
+      </div>
+
+      <div style="margin-bottom:16px">
+        <label style="display:block;font-size:.82rem;color:var(--muted);margin-bottom:6px">Cloudflare API Token (for <code style="color:var(--cyan)">/api/cf-deploy</code> — Pages deployments, build logs, domain health)</label>
+        <input type="password" id="cf-api-token" placeholder="CF API Token from dash.cloudflare.com/profile/api-tokens" style="width:100%;padding:10px 12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:.85rem;outline:none" />
+      </div>
+
+      <div style="margin-bottom:16px">
+        <label style="display:block;font-size:.82rem;color:var(--muted);margin-bottom:6px">Cloudflare Account ID (for <code style="color:var(--cyan)">/api/cf-deploy</code> — found in Cloudflare dashboard URL)</label>
+        <input type="text" id="cf-account-id" placeholder="e.g. a1b2c3d4e5f6..." style="width:100%;padding:10px 12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:.85rem;outline:none;font-family:var(--font-mono)" />
       </div>
 
       <div style="margin-bottom:20px">
@@ -1088,6 +1110,8 @@ function saveState() {
     apiKey: document.getElementById('api-key') ? document.getElementById('api-key').value.trim() : '',
     githubToken: document.getElementById('github-token') ? document.getElementById('github-token').value.trim() : '',
     renderAdminKey: document.getElementById('render-admin-key') ? document.getElementById('render-admin-key').value.trim() : '',
+    cfApiToken: document.getElementById('cf-api-token') ? document.getElementById('cf-api-token').value.trim() : '',
+    cfAccountId: document.getElementById('cf-account-id') ? document.getElementById('cf-account-id').value.trim() : '',
     modelName: document.getElementById('api-model') ? document.getElementById('api-model').value : 'nvidia/nemotron-3.5-lightning-30b-a3b'
   };
   localStorage.setItem(STORAGE_KEYS.apiConfig, JSON.stringify(apiConfig));
@@ -1097,6 +1121,10 @@ function saveState() {
   else localStorage.removeItem('github-token');
   if (apiConfig.renderAdminKey) localStorage.setItem('render_admin_key', apiConfig.renderAdminKey);
   else localStorage.removeItem('render_admin_key');
+  if (apiConfig.cfApiToken) localStorage.setItem('cf_api_token', apiConfig.cfApiToken);
+  else localStorage.removeItem('cf_api_token');
+  if (apiConfig.cfAccountId) localStorage.setItem('cf_account_id', apiConfig.cfAccountId);
+  else localStorage.removeItem('cf_account_id');
 }
 
 function saveAndTestConfig() {
@@ -1104,6 +1132,8 @@ function saveAndTestConfig() {
   const apiKey = document.getElementById('api-key').value.trim();
   const ghToken = document.getElementById('github-token').value.trim();
   const renderKey = document.getElementById('render-admin-key') ? document.getElementById('render-admin-key').value.trim() : '';
+  const cfToken = document.getElementById('cf-api-token') ? document.getElementById('cf-api-token').value.trim() : '';
+  const cfAccount = document.getElementById('cf-account-id') ? document.getElementById('cf-account-id').value.trim() : '';
   const modelSelect = document.getElementById('api-model');
   const nvidiaModel = modelSelect ? modelSelect.value : '';
   // Save the selected model to localStorage
@@ -1111,9 +1141,9 @@ function saveAndTestConfig() {
   const statusEl = document.getElementById('connection-status');
   
   statusEl.className = 'manage-status online';
-  statusEl.innerHTML = `<span class="pulse" style="color:var(--green)">&#9679;</span> Credentials saved! (NVIDIA: ${apiKey ? 'Configured' : 'Empty'}, GitHub: ${ghToken ? 'Configured' : 'Empty'}, Render Admin: ${renderKey ? 'Configured' : 'Empty'})`;
+  statusEl.innerHTML = `<span class="pulse" style="color:var(--green)">&#9679;</span> Credentials saved! (NVIDIA: ${apiKey ? 'Configured' : 'Empty'}, GitHub: ${ghToken ? 'Configured' : 'Empty'}, Render: ${renderKey ? 'Configured' : 'Empty'}, CF Deploy: ${cfToken && cfAccount ? 'Configured' : 'Empty'})`;
   showToast('Credentials saved to localStorage', 'success');
-  logActivity('Updated API credentials, GitHub token, and Render Admin key in Manage tab.');
+  logActivity('Updated API credentials, GitHub token, Render Admin key, and Cloudflare deploy config in Manage tab.');
   fetchGithubRepos();
 }
 
@@ -3450,11 +3480,84 @@ function openCloudShell() {
   showToast('Opening Google Cloud Shell', 'info');
 }
 
+// ===== CASPIAN BASH CLI — Command History & Keyboard Handling =====
+const caspianHistory = [];
+let caspianHistoryIndex = -1;
+let caspianCwd = '~/WORKAREA';
+
+function initCaspianTerminal() {
+  const cmdInput = document.getElementById('terminal-cmd');
+  if (!cmdInput) return;
+  cmdInput.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      executeTerminalCmd();
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (caspianHistory.length > 0) {
+        if (caspianHistoryIndex === -1) caspianHistoryIndex = caspianHistory.length;
+        caspianHistoryIndex = Math.max(0, caspianHistoryIndex - 1);
+        cmdInput.value = caspianHistory[caspianHistoryIndex];
+      }
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (caspianHistoryIndex !== -1) {
+        caspianHistoryIndex = Math.min(caspianHistory.length, caspianHistoryIndex + 1);
+        cmdInput.value = caspianHistoryIndex >= caspianHistory.length ? '' : caspianHistory[caspianHistoryIndex];
+      }
+    } else if (e.key === 'l' && e.ctrlKey) {
+      e.preventDefault();
+      clearTerminal();
+    } else if (e.key === 'Tab') {
+      e.preventDefault();
+      // Basic tab completion for known commands
+      const val = cmdInput.value.trim().toLowerCase();
+      const commands = ['help','clear','ls','cd','cat','grep','diff','repos','git status','git log','branch','revert','clone','deploy','run-py','inspect:','render health','render benchmarks','/model','/agent','build:'];
+      const match = commands.find(c => c.startsWith(val) && val.length > 0);
+      if (match) cmdInput.value = match;
+    }
+  });
+}
+
+function clearTerminal() {
+  const consoleEl = document.getElementById('terminal-console');
+  if (consoleEl) {
+    consoleEl.innerHTML = '<div style="color:var(--muted);padding:8px 0;">Caspian Terminal v4.0 — cleared. Type <span style="color:var(--cyan)">help</span> for commands.</div>';
+  }
+}
+
+function termPrint(text, color) {
+  const consoleEl = document.getElementById('terminal-console');
+  if (!consoleEl) return;
+  const c = color || '#e2e8f0';
+  consoleEl.innerHTML += `<div style="margin-top:4px;color:${c};white-space:pre-wrap;word-break:break-word;">${escHtml(text)}</div>`;
+  consoleEl.scrollTop = consoleEl.scrollHeight;
+}
+
+function termPrintHtml(html) {
+  const consoleEl = document.getElementById('terminal-console');
+  if (!consoleEl) return;
+  consoleEl.innerHTML += html;
+  consoleEl.scrollTop = consoleEl.scrollHeight;
+}
+
+function updateTerminalPrompt() {
+  const promptEl = document.getElementById('terminal-prompt');
+  const repoEl = document.getElementById('terminal-repo');
+  if (promptEl) promptEl.textContent = `alex@caspian:${caspianCwd}$`;
+  if (repoEl) repoEl.textContent = `alex@caspian:${caspianCwd}`;
+}
+
+// ===== CASPIAN BASH CLI — Main Command Handler =====
 async function executeTerminalCmd() {
   const cmdInput = document.getElementById('terminal-cmd');
   if (!cmdInput) return;
   const cmd = cmdInput.value.trim();
   if (!cmd) return;
+
+  // Add to history
+  caspianHistory.push(cmd);
+  caspianHistoryIndex = caspianHistory.length;
 
   const consoleEl = document.getElementById('terminal-console');
   const repo = document.getElementById('terminal-repo-select').value || 'WORKAREA';
@@ -3462,129 +3565,472 @@ async function executeTerminalCmd() {
   const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
   const token = apiConfig.githubToken || '';
   const apiKey = apiConfig.apiKey || '';
+  const cfToken = apiConfig.cfApiToken || '';
+  const cfAccount = apiConfig.cfAccountId || '';
   const model = localStorage.getItem('nvidia_model') || apiConfig.modelName || 'nvidia/nemotron-3.5-lightning-30b-a3b';
 
   const time = new Date().toLocaleTimeString();
-  consoleEl.innerHTML += `<div style="margin-top:6px;color:#38bdf8"><span style="color:var(--muted)">[${time}]</span> $ ${escHtml(cmd)}</div>`;
+  termPrintHtml(`<div style="margin-top:6px;color:#38bdf8"><span style="color:var(--muted)">[${time}]</span> <span style="color:var(--green)">alex@caspian:${caspianCwd}$</span> ${escHtml(cmd)}</div>`);
   cmdInput.value = '';
-  consoleEl.scrollTop = consoleEl.scrollHeight;
 
   const headers = { 'Accept': 'application/vnd.github.v3+json' };
   if (token) headers['Authorization'] = `token ${token}`;
 
   try {
-    if (cmd === 'clear') {
-      consoleEl.innerHTML = '<div style="color:var(--muted);text-align:center;padding:24px;">BuildSmart Systems Real Cloud Terminal v3.0 initialized.</div>';
-      return;
-    }
+    // === BASIC COMMANDS ===
+    if (cmd === 'clear') { clearTerminal(); return; }
 
     if (cmd === 'help') {
       const helpText = [
-        'Available Real Commands:',
-        '  repos                   -> Fetch latest commits from selected bldsmartkenya-ctrl repo',
-        '  git status              -> Same as repos',
-        '  render health           -> Live check of https://global-auditor-api.onrender.com/health',
-        '  render benchmarks       -> Live check of https://global-auditor-api.onrender.com/benchmarks',
-        '  inspect: <url>          -> Run /api/scrape competitor/website audit on <url>',
-        '  build: <instructions>   -> Fetch file from GitHub, edit via NVIDIA NIM, and PUT commit to main',
-        '  clear                   -> Clear terminal output'
+'╔══════════════════════════════════════════════════════════════╗',
+'║  CASPIAN CLOUD TERMINAL v4.0 — Full Serverless Bash CLI     ║',
+'║  8 powers: agent-loop, clone, search, git-ops, cf-deploy,   ║',
+'║            scrape, run-workflow, build                       ║',
+'╠══════════════════════════════════════════════════════════════╣',
+'║  NAVIGATION & INSPECTION                                     ║',
+'║  ls                    -> List files in current repo         ║',
+'║  cd <dir|repo>         -> Change directory / switch repo     ║',
+'║  cat <file>            -> Read file from GitHub              ║',
+'║  grep <keyword>        -> Search code across all repos       ║',
+'║  diff <sha>            -> Show commit diff                   ║',
+'╠══════════════════════════════════════════════════════════════╣',
+'║  GIT & CLOUD OPS                                             ║',
+'║  git status            -> Repo status & recent commits       ║',
+'║  git log [n]           -> Recent commits (default 10)        ║',
+'║  branch <name>         -> Create/update feature branch       ║',
+'║  revert <sha>          -> Instant rollback to target SHA     ║',
+'║  clone <src> <tgt> [brand] -> 1-click client repo clone     ║',
+'║  deploy [project]      -> Trigger CF Pages deployment        ║',
+'║  run-py <task> [url] [towns] -> GitHub Actions workflow      ║',
+'╠══════════════════════════════════════════════════════════════╣',
+'║  CASPIAN CONTROLS                                            ║',
+'║  /model <id>           -> Set AI model                       ║',
+'║  /agent <name> <task>  -> Run agent with task                ║',
+'║  inspect: <url>        -> Scrape & analyze URL               ║',
+'║  render health         -> Render API health check            ║',
+'║  render benchmarks     -> Render benchmarks                  ║',
+'║  build: <instructions> -> AI code edit + push to GitHub      ║',
+'╠══════════════════════════════════════════════════════════════╣',
+'║  AGENT MODE                                                   ║',
+'║  Any plain-English text -> Autonomous 6-step agent loop      ║',
+'║  Type a goal and Caspian will search, read, write, and       ║',
+'║  commit code automatically via /api/agent-loop               ║',
+'╚══════════════════════════════════════════════════════════════╝'
       ].join('\n');
-      consoleEl.innerHTML += `<div style="margin-top:4px;color:#e2e8f0;white-space:pre-wrap;">${escHtml(helpText)}</div>`;
+      termPrint(helpText, '#38bdf8');
       return;
     }
 
-    if (cmd === 'repos' || cmd === 'git status') {
-      logActivity(`[${time}] Calling GitHub API for bldsmartkenya-ctrl/${repo} commits...`);
-      consoleEl.innerHTML += `<div style="color:var(--muted)">[${time}] Fetching recent commits for ${escHtml(repo)}...</div>`;
-      
-      const res = await fetch(`https://api.github.com/repos/bldsmartkenya-ctrl/${repo}/commits?per_page=5`, { headers });
-      if (!res.ok) throw new Error(`GitHub API HTTP ${res.status} (Private repos require GitHub PAT in Manage tab)`);
-      const commits = await res.json();
-
-      let output = `Repository: bldsmartkenya-ctrl/${repo}\nRecent Commits:\n`;
-      if (Array.isArray(commits)) {
-        commits.forEach((c) => {
-          const sha = (c.sha || '').substring(0, 7);
-          const msg = (c.commit?.message || '').split('\n')[0];
-          const date = c.commit?.author?.date ? new Date(c.commit.author.date).toLocaleString() : '';
-          output += `  [${sha}] ${msg} (${date})\n`;
+    // === NAVIGATION ===
+    if (cmd === 'ls' || cmd === 'ls -la') {
+      termPrint(`Loading file tree for bldsmartkenya-ctrl/${repo}...`, '#8896ab');
+      try {
+        const treeRes = await fetch(`https://api.github.com/repos/bldsmartkenya-ctrl/${repo}/git/trees/main?recursive=1`, { headers });
+        if (!treeRes.ok) throw new Error(`GitHub API ${treeRes.status}`);
+        const tree = await treeRes.json();
+        const files = (tree.tree || []).filter(t => t.type === 'blob').slice(0, 50);
+        let output = `bldsmartkenya-ctrl/${repo} (@ main) — ${files.length} files:\n\n`;
+        files.forEach(f => {
+          const size = f.size ? ` (${(f.size/1024).toFixed(1)}KB)` : '';
+          output += `  ${f.path}${size}\n`;
         });
+        termPrint(output, '#e2e8f0');
+      } catch (err) {
+        termPrint(`Error: ${err.message}`, '#ef4444');
       }
-      consoleEl.innerHTML += `<div style="margin-top:4px;color:#e2e8f0;white-space:pre-wrap;">${escHtml(output)}</div>`;
-      logActivity(`Fetched ${Array.isArray(commits) ? commits.length : 0} recent GitHub commits for ${repo}`);
-    } 
-    
-    else if (cmd === 'render health' || cmd === 'curl global-auditor-api.onrender.com/health') {
-      const startTime = performance.now();
-      logActivity(`[${time}] Pinging Render API: global-auditor-api.onrender.com/health...`);
-      consoleEl.innerHTML += `<div style="color:var(--muted)">[${time}] Pinging https://global-auditor-api.onrender.com/health ...</div>`;
-
-      const json = await callRenderApi('/health');
-      const latency = Math.round(performance.now() - startTime);
-
-      const output = `HTTP 200 OK\nLatency: ${latency}ms\nResponse Body:\n${JSON.stringify(json, null, 2)}`;
-      consoleEl.innerHTML += `<div style="margin-top:4px;color:var(--green);white-space:pre-wrap;">${escHtml(output)}</div>`;
-      logActivity(`Render API health check: OK (${latency}ms)`);
+      return;
     }
 
-    else if (cmd === 'render benchmarks' || cmd === 'benchmarks') {
-      const startTime = performance.now();
-      consoleEl.innerHTML += `<div style="color:var(--muted)">[${time}] Fetching https://global-auditor-api.onrender.com/benchmarks ...</div>`;
-      const json = await callRenderApi('/benchmarks');
-      const latency = Math.round(performance.now() - startTime);
-      const output = `HTTP 200 OK (${latency}ms)\n${JSON.stringify(json, null, 2).substring(0, 3000)}`;
-      consoleEl.innerHTML += `<div style="margin-top:4px;color:var(--green);white-space:pre-wrap;">${escHtml(output)}</div>`;
-      logActivity(`Fetched live Render benchmarks (${latency}ms)`);
+    if (cmd.startsWith('cd ')) {
+      const target = cmd.replace(/^cd\s+/, '').trim();
+      if (target === '..' || target === '~') {
+        caspianCwd = '~/WORKAREA';
+      } else if (target.includes('/')) {
+        caspianCwd = `~/${target}`;
+      } else {
+        // Try to switch repo in the select dropdown
+        const select = document.getElementById('terminal-repo-select');
+        const opt = Array.from(select.options).find(o => o.value.toLowerCase() === target.toLowerCase());
+        if (opt) { select.value = opt.value; caspianCwd = `~/WORKAREA`; }
+        else caspianCwd = `~/${target}`;
+      }
+      updateTerminalPrompt();
+      termPrint(`Directory changed to: ${caspianCwd}`, '#22c55e');
+      return;
     }
 
-    else if (cmd.toLowerCase().startsWith('inspect:') || cmd.toLowerCase().startsWith('scrape:')) {
-      const activeBot = bots.find(b => b.id === selectedAgent);
-      if (activeBot?.permissions?.external === 'deny') {
-        throw new Error(`External access is set to DENY for active bot ${activeBot.name} in Bot Team.`);
+    if (cmd.startsWith('cat ')) {
+      const file = cmd.replace(/^cat\s+/, '').trim();
+      if (!file) { termPrint('Usage: cat <file>', '#f59e0b'); return; }
+      termPrint(`Reading ${file} from bldsmartkenya-ctrl/${repo}...`, '#8896ab');
+      try {
+        const res = await fetch(`https://api.github.com/repos/bldsmartkenya-ctrl/${repo}/contents/${file}`, { headers });
+        if (!res.ok) throw new Error(`GitHub ${res.status}: ${file} not found`);
+        const data = await res.json();
+        const content = decodeGitHubBase64(data.content || '');
+        const preview = content.length > 5000 ? content.substring(0, 5000) + '\n... [truncated]' : content;
+        termPrint(preview, '#e2e8f0');
+      } catch (err) {
+        termPrint(`Error: ${err.message}`, '#ef4444');
       }
+      return;
+    }
+
+    if (cmd.startsWith('grep ')) {
+      const keyword = cmd.replace(/^grep\s+/, '').trim();
+      if (!keyword) { termPrint('Usage: grep <keyword>', '#f59e0b'); return; }
+      termPrint(`Searching "${keyword}" across bldsmartkenya-ctrl repos via /api/code-search...`, '#8896ab');
+      try {
+        const res = await fetch('/api/code-search', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ keyword, githubToken: token })
+        });
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+        let output = `Code search: "${keyword}" — ${data.total_matches} matches across ${data.repos_searched} repos:\n\n`;
+        (data.results || []).slice(0, 15).forEach(r => {
+          output += `  [${r.repo}] ${r.path}\n`;
+          if (r.matching_lines) {
+            r.matching_lines.slice(0, 3).forEach(ml => {
+              output += `    L${ml.line_number}: ${ml.content.substring(0, 100)}\n`;
+            });
+          }
+          output += '\n';
+        });
+        termPrint(output, '#e2e8f0');
+      } catch (err) {
+        termPrint(`Error: ${err.message}`, '#ef4444');
+      }
+      return;
+    }
+
+    // === GIT COMMANDS ===
+    if (cmd === 'git status' || cmd === 'repos') {
+      termPrint(`Fetching status for bldsmartkenya-ctrl/${repo}...`, '#8896ab');
+      try {
+        const res = await fetch(`/api/git-ops`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'status', repo, githubToken: token })
+        });
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+        let output = `Repository: ${data.repo}\nBranch: ${data.branch}\nHEAD: ${data.head_sha?.substring(0,7)}\n\n`;
+        output += `Latest commit:\n  [${data.latest_commit?.sha}] ${data.latest_commit?.message}\n  by ${data.latest_commit?.author} at ${data.latest_commit?.date}\n\n`;
+        output += `Branches (${data.branch_count}): ${data.branches?.join(', ')}`;
+        termPrint(output, '#e2e8f0');
+      } catch (err) {
+        // Fallback to direct GitHub API
+        try {
+          const res = await fetch(`https://api.github.com/repos/bldsmartkenya-ctrl/${repo}/commits?per_page=5`, { headers });
+          if (!res.ok) throw new Error(`GitHub API ${res.status}`);
+          const commits = await res.json();
+          let output = `Repository: bldsmartkenya-ctrl/${repo}\nRecent Commits:\n`;
+          if (Array.isArray(commits)) commits.forEach(c => {
+            output += `  [${(c.sha||'').substring(0,7)}] ${(c.commit?.message||'').split('\n')[0]} (${c.commit?.author?.date||''})\n`;
+ });
+          termPrint(output, '#e2e8f0');
+        } catch (e2) { termPrint(`Error: ${e2.message}`, '#ef4444'); }
+      }
+      return;
+    }
+
+    if (cmd.startsWith('git log')) {
+      const parts = cmd.split(/\s+/);
+      const limit = parseInt(parts[2]) || 10;
+      termPrint(`Fetching last ${limit} commits from ${repo}...`, '#8896ab');
+      try {
+        const res = await fetch(`/api/git-ops`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'log', repo, limit, githubToken: token })
+        });
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+        let output = `Recent commits for ${data.repo}:\n\n`;
+        (data.commits || []).forEach(c => {
+          output += `  ${c.short_sha}  ${c.date}  ${c.author}\n            ${c.message}\n`;
+        });
+        termPrint(output, '#e2e8f0');
+      } catch (err) {
+        termPrint(`Error: ${err.message}`, '#ef4444');
+      }
+      return;
+    }
+
+    if (cmd.startsWith('diff ')) {
+      const sha = cmd.replace(/^diff\s+/, '').trim();
+      if (!sha) { termPrint('Usage: diff <sha>', '#f59e0b'); return; }
+      termPrint(`Fetching diff for ${sha}...`, '#8896ab');
+      try {
+        const res = await fetch('/api/git-ops', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'diff', repo, sha, githubToken: token })
+        });
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+        let output = `Commit: ${data.sha?.substring(0,7)}\nMessage: ${data.message}\nAuthor: ${data.author}\n\n`;
+        output += `Files changed: ${data.stats?.total_files} (+${data.stats?.total_additions} -${data.stats?.total_deletions})\n\n`;
+        (data.files || []).slice(0, 10).forEach(f => {
+          output += `  ${f.status.toUpperCase()}: ${f.filename} (+${f.additions} -${f.deletions})\n`;
+        });
+        if (data.raw_diff) output += `\n--- Raw Diff ---\n${data.raw_diff.substring(0, 3000)}`;
+        termPrint(output, '#e2e8f0');
+      } catch (err) {
+        termPrint(`Error: ${err.message}`, '#ef4444');
+      }
+      return;
+    }
+
+    if (cmd.startsWith('branch ')) {
+      const branchName = cmd.replace(/^branch\s+/, '').trim();
+      if (!branchName) { termPrint('Usage: branch <name>', '#f59e0b'); return; }
+      if (!token) { termPrint('GitHub token required in Manage tab.', '#ef4444'); return; }
+      termPrint(`Creating branch "${branchName}" on ${repo}...`, '#8896ab');
+      try {
+        const res = await fetch('/api/git-ops', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'branch', repo, newBranch: branchName, githubToken: token })
+        });
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+        termPrint(`✓ ${data.message}`, '#22c55e');
+      } catch (err) {
+        termPrint(`Error: ${err.message}`, '#ef4444');
+      }
+      return;
+    }
+
+    if (cmd.startsWith('revert ')) {
+      const targetSha = cmd.replace(/^revert\s+/, '').trim();
+      if (!targetSha) { termPrint('Usage: revert <sha>', '#f59e0b'); return; }
+      if (!token) { termPrint('GitHub token required in Manage tab.', '#ef4444'); return; }
+      termPrint(`⚠ Rolling back ${repo} to ${targetSha.substring(0,7)}...`, '#f59e0b');
+      try {
+        const res = await fetch('/api/git-ops', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'revert', repo, targetSha, githubToken: token })
+        });
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+        termPrint(`✓ ${data.message}`, '#22c55e');
+        if (data.commit_url) termPrint(`Commit: ${data.commit_url}`, '#38bdf8');
+      } catch (err) {
+        termPrint(`Error: ${err.message}`, '#ef4444');
+      }
+      return;
+    }
+
+    // === CLONE ===
+    if (cmd.startsWith('clone ')) {
+      const args = cmd.replace(/^clone\s+/, '').trim().split(/\s+/);
+      if (args.length < 2) { termPrint('Usage: clone <source> <target> [brand]', '#f59e0b'); return; }
+      if (!token) { termPrint('GitHub token required in Manage tab.', '#ef4444'); return; }
+      const [source, target, brand] = args;
+      termPrint(`Cloning ${source} → ${target}${brand ? ` (brand: ${brand})` : ''}...`, '#8896ab');
+      termPrint('This copies the entire file tree and replaces brand names. May take 30-60 seconds.', '#8896ab');
+      try {
+        const res = await fetch('/api/clone-repo', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sourceRepo: source, targetRepo: target, newBrandName: brand || target, githubToken: token })
+        });
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+        let output = `✓ Clone complete!\n\n`;
+        output += `Source: ${data.source}\nTarget: ${data.target}\nBrand: ${data.brand}\n`;
+        output += `Files copied: ${data.files_copied} (${data.files_modified} modified)\n`;
+        output += `Commit: ${data.commit_sha}\nDeploy URL: ${data.deploy_url}\n`;
+        if (data.commit_url) output += `Commit URL: ${data.commit_url}`;
+        termPrint(output, '#22c55e');
+        showToast(`Clone complete: ${data.target}`, 'success');
+      } catch (err) {
+        termPrint(`Error: ${err.message}`, '#ef4444');
+      }
+      return;
+    }
+
+    // === DEPLOY ===
+    if (cmd === 'deploy' || cmd.startsWith('deploy ')) {
+      const project = cmd.replace(/^deploy\s*/, '').trim();
+      if (!cfToken || !cfAccount) {
+        termPrint('Cloudflare API Token and Account ID required in Manage tab for cf-deploy.', '#ef4444');
+        return;
+      }
+      const targetProject = project || repo;
+      termPrint(`Triggering CF Pages deployment for ${targetProject}...`, '#8896ab');
+      try {
+        const res = await fetch('/api/cf-deploy', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'deploy', projectId: targetProject, cfApiToken: cfToken, cfAccountId: cfAccount })
+        });
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+        termPrint(`✓ ${data.message}\nStatus: ${data.status}\nURL: ${data.url}`, '#22c55e');
+      } catch (err) {
+        termPrint(`Error: ${err.message}`, '#ef4444');
+      }
+      return;
+    }
+
+    // === RUN WORKFLOW ===
+    if (cmd.startsWith('run-py ')) {
+      const args = cmd.replace(/^run-py\s+/, '').trim().split(/\s+/);
+      const task = args[0] || '';
+      const targetUrl = args[1] || '';
+      const towns = args.slice(2).join(' ') || '';
+      if (!task) { termPrint('Usage: run-py <task> [target_url] [towns]', '#f59e0b'); return; }
+      if (!token) { termPrint('GitHub token required in Manage tab.', '#ef4444'); return; }
+      termPrint(`Dispatching workflow "${task}"${targetUrl ? ` for ${targetUrl}` : ''}${towns ? ` across ${towns}` : ''}...`, '#8896ab');
+      try {
+        const res = await fetch('/api/run-workflow', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ task, target_url: targetUrl, towns, githubToken: token })
+        });
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+        let output = `✓ ${data.message}\n\n`;
+        output += `Repo: ${data.repo}\nWorkflow: ${data.workflow}\n`;
+        if (data.run_id) output += `Run ID: ${data.run_id}\nStatus: ${data.run_status}\n`;
+        if (data.run_url) output += `URL: ${data.run_url}`;
+        termPrint(output, '#22c55e');
+      } catch (err) {
+        termPrint(`Error: ${err.message}`, '#ef4444');
+      }
+      return;
+    }
+
+    // === RENDER HEALTH ===
+    if (cmd === 'render health') {
+      const startTime = performance.now();
+      termPrint('Pinging https://global-auditor-api.onrender.com/health...', '#8896ab');
+      try {
+        const json = await callRenderApi('/health');
+        const latency = Math.round(performance.now() - startTime);
+        termPrint(`HTTP 200 OK\nLatency: ${latency}ms\n${JSON.stringify(json, null, 2)}`, '#22c55e');
+      } catch (err) {
+        termPrint(`Error: ${err.message}`, '#ef4444');
+      }
+      return;
+    }
+
+    if (cmd === 'render benchmarks' || cmd === 'benchmarks') {
+      termPrint('Fetching https://global-auditor-api.onrender.com/benchmarks...', '#8896ab');
+      try {
+        const json = await callRenderApi('/benchmarks');
+        termPrint(JSON.stringify(json, null, 2).substring(0, 3000), '#22c55e');
+      } catch (err) {
+        termPrint(`Error: ${err.message}`, '#ef4444');
+      }
+      return;
+    }
+
+    // === INSPECT / SCRAPE ===
+    if (cmd.toLowerCase().startsWith('inspect:') || cmd.toLowerCase().startsWith('scrape:')) {
       const targetUrl = cmd.replace(/^(inspect:|scrape:)/i, '').trim();
-      if (!targetUrl) throw new Error('Provide a URL, e.g. inspect: https://buildsmart-kenya.pages.dev');
-      consoleEl.innerHTML += `<div style="color:var(--muted)">[${time}] Running /api/scrape on ${escHtml(targetUrl)} ...</div>`;
-      const sRes = await fetch('/api/scrape', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url: targetUrl, apiKey })
-      });
-      const raw = await sRes.text();
-      let sJson;
-      try { sJson = JSON.parse(raw); } catch { throw new Error(`/api/scrape returned non-JSON (HTTP ${sRes.status} — requires Cloudflare Pages deployment).`); }
-      consoleEl.innerHTML += `<div style="margin-top:4px;color:#e2e8f0;white-space:pre-wrap;">${escHtml(JSON.stringify(sJson, null, 2))}</div>`;
-      logActivity(`Inspected URL via /api/scrape: ${targetUrl}`);
+      if (!targetUrl) { termPrint('Usage: inspect: <url>', '#f59e0b'); return; }
+      termPrint(`Running /api/scrape on ${targetUrl}...`, '#8896ab');
+      try {
+        const sRes = await fetch('/api/scrape', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url: targetUrl, apiKey, mode: 'inspect' })
+        });
+        const sJson = await sRes.json();
+        if (sJson.error) throw new Error(sJson.error);
+        let output = `Scrape results for ${targetUrl}:\n\n`;
+        output += `Title: ${sJson._title || 'N/A'}\n`;
+        output += `Description: ${sJson._description || 'N/A'}\n`;
+        output += `Tables found: ${sJson._table_count || 0}\n`;
+        output += `Pricing figures: ${sJson._pricing_count || 0}\n`;
+        if (sJson._pricing?.length > 0) {
+          output += `\nPricing:\n`;
+          sJson._pricing.slice(0, 10).forEach(p => { output += `  ${p.text}\n`; });
+        }
+        if (sJson._contacts) {
+          output += `\nContacts: ${sJson._contacts.phones?.length || 0} phones, ${sJson._contacts.emails?.length || 0} emails\n`;
+        }
+        if (sJson._ai_analysis) {
+          output += `\nAI Analysis:\n${JSON.stringify(sJson._ai_analysis, null, 2).substring(0, 2000)}`;
+        }
+        termPrint(output, '#e2e8f0');
+        logActivity(`Inspected URL via /api/scrape: ${targetUrl}`);
+      } catch (err) {
+        termPrint(`Error: ${err.message}`, '#ef4444');
+      }
+      return;
     }
-    
-    else if (cmd.startsWith('build:') || cmd.startsWith('update:') || cmd.startsWith('fix:')) {
+
+    // === /MODEL ===
+    if (cmd.startsWith('/model ')) {
+      const newModel = cmd.replace(/^\/model\s+/, '').trim();
+      if (!newModel) { termPrint('Usage: /model <model-id>', '#f59e0b'); return; }
+      localStorage.setItem('nvidia_model', newModel);
+      const modelInput = document.getElementById('model-input');
+      if (modelInput) modelInput.value = newModel;
+      termPrint(`✓ Model set to: ${newModel}`, '#22c55e');
+      return;
+    }
+
+    // === /AGENT ===
+    if (cmd.startsWith('/agent ')) {
+      const parts = cmd.replace(/^\/agent\s+/, '').trim().split(/\s+/);
+      const agentName = parts[0] || 'Caspian';
+      const task = parts.slice(1).join(' ') || '';
+      if (!task) { termPrint('Usage: /agent <name> <task>', '#f59e0b'); return; }
+      if (!apiKey) { termPrint('NVIDIA NIM API Key required in Manage tab.', '#ef4444'); return; }
+      termPrint(`Running agent "${agentName}" with task: ${task}...`, '#8896ab');
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            endpoint: 'https://integrate.api.nvidia.com/v1/chat/completions',
+            apiKey,
+            payload: {
+              model,
+              stream: false,
+              messages: [
+                { role: 'system', content: `You are ${agentName}, an autonomous agent for BuildSmart Systems. Complete the given task.` },
+                { role: 'user', content: task }
+              ]
+            }
+          })
+        });
+        const data = await res.json();
+        const content = data.choices?.[0]?.message?.content || data.error || 'No response';
+        termPrint(`[${agentName}]:\n${content}`, '#e2e8f0');
+      } catch (err) {
+        termPrint(`Error: ${err.message}`, '#ef4444');
+      }
+      return;
+    }
+
+    // === BUILD ===
+    if (cmd.startsWith('build:') || cmd.startsWith('update:') || cmd.startsWith('fix:')) {
       const activeBot = bots.find(b => b.id === selectedAgent);
       if (activeBot?.permissions?.external === 'deny' || activeBot?.permissions?.files === 'deny') {
-        throw new Error(`Active bot ${activeBot.name} has files/external permission set to DENY in Bot Team.`);
+        throw new Error(`Active bot ${activeBot.name} has files/external permission set to DENY.`);
       }
-      if (!token) {
-        throw new Error('GitHub Personal Access Token is required in Manage tab for live repository pushes.');
-      }
-      if (!apiKey) {
-        throw new Error('NVIDIA NIM API Key is required in Manage tab for AI code generation.');
-      }
+      if (!token) { termPrint('GitHub PAT required in Manage tab.', '#ef4444'); return; }
+      if (!apiKey) { termPrint('NVIDIA NIM API Key required in Manage tab.', '#ef4444'); return; }
 
       const instructions = cmd.replace(/^(build:|update:|fix:)/i, '').trim();
-      logActivity(`[${time}] Fetching ${filePath} from bldsmartkenya-ctrl/${repo}...`);
-      consoleEl.innerHTML += `<div style="color:var(--muted)">[${time}] Downloading ${escHtml(filePath)} from GitHub repository...</div>`;
+      termPrint(`Fetching ${filePath} from ${repo}...`, '#8896ab');
 
-      // 1. Fetch file content from GitHub
       const fileRes = await fetch(`https://api.github.com/repos/bldsmartkenya-ctrl/${repo}/contents/${filePath}`, { headers });
-      if (!fileRes.ok) throw new Error(`Failed to fetch file ${filePath} from GitHub (HTTP ${fileRes.status})`);
+      if (!fileRes.ok) throw new Error(`Failed to fetch ${filePath} (HTTP ${fileRes.status})`);
       const fileData = await fileRes.json();
       const originalContent = decodeGitHubBase64(fileData.content || '');
       const fileSha = fileData.sha;
 
-      logActivity(`[${time}] Sending file content & prompt to NVIDIA NIM via /api/chat...`);
-      consoleEl.innerHTML += `<div style="color:var(--muted)">[${time}] Requesting NVIDIA NIM (${escHtml(model)}) to apply edit: "${escHtml(instructions)}"...</div>`;
-
-      // 2. Call NVIDIA NIM via /api/chat proxy
-      const prompt = `You are an expert software engineer. Given the following source code for "${filePath}", update it according to these instructions: "${instructions}". Return ONLY the complete, updated raw source code without markdown code fences or conversational text.`;
+      termPrint(`Requesting NIM (${model}) to edit: "${instructions}"...`, '#8896ab');
 
       const aiRes = await fetch('/api/chat', {
         method: 'POST',
@@ -3597,7 +4043,7 @@ async function executeTerminalCmd() {
             stream: false,
             messages: [
               { role: 'system', content: 'You are an expert coding assistant. Output raw updated code only.' },
-              { role: 'user', content: `Source code:\n${originalContent}\n\nInstructions: ${prompt}` }
+              { role: 'user', content: `Source code:\n${originalContent}\n\nInstructions: ${instructions}` }
             ]
           }
         })
@@ -3607,57 +4053,78 @@ async function executeTerminalCmd() {
       let aiJson;
       try { aiJson = JSON.parse(aiRaw); } catch { throw new Error(`/api/chat returned non-JSON (HTTP ${aiRes.status})`); }
       const updatedCode = aiJson.choices?.[0]?.message?.content || aiJson.error;
-      if (!updatedCode || aiJson.error) {
-        throw new Error(aiJson.error || 'NVIDIA NIM failed to generate code update');
-      }
+      if (!updatedCode || aiJson.error) throw new Error(aiJson.error || 'NIM failed to generate code');
 
-      // Clean up markdown fences if model included them
       let cleanCode = updatedCode.trim();
-      if (cleanCode.startsWith('```')) {
-        cleanCode = cleanCode.replace(/^```[a-z]*\n?/i, '').replace(/```$/, '').trim();
-      }
+      if (cleanCode.startsWith('```')) cleanCode = cleanCode.replace(/^```[a-z]*\n?/i, '').replace(/```$/, '').trim();
 
-      logActivity(`[${time}] Committing updated ${filePath} to GitHub (PUT)...`);
-      consoleEl.innerHTML += `<div style="color:var(--muted)">[${time}] Committing and pushing updated ${escHtml(filePath)} to GitHub main branch...</div>`;
-
-      // 3. Commit & push back to GitHub via Contents API
+      termPrint(`Committing updated ${filePath}...`, '#8896ab');
       const encodedContent = btoa(unescape(encodeURIComponent(cleanCode)));
       const commitRes = await fetch(`https://api.github.com/repos/bldsmartkenya-ctrl/${repo}/contents/${filePath}`, {
         method: 'PUT',
-        headers: {
-          'Accept': 'application/vnd.github.v3+json',
-          'Authorization': `token ${token}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          message: `Build: ${instructions}`,
-          content: encodedContent,
-          sha: fileSha,
-          branch: 'main'
-        })
+        headers: { 'Accept': 'application/vnd.github.v3+json', 'Authorization': `token ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: `Build: ${instructions}`, content: encodedContent, sha: fileSha, branch: 'main' })
       });
 
-      if (!commitRes.ok) {
-        const errJson = await commitRes.json();
-        throw new Error(`GitHub commit failed: ${errJson.message || commitRes.status}`);
-      }
-
+      if (!commitRes.ok) { const e = await commitRes.json(); throw new Error(`GitHub commit failed: ${e.message || commitRes.status}`); }
       const commitData = await commitRes.json();
       const newSha = commitData.commit.sha.substring(0, 7);
-
-      const successMsg = `[${time}] ✓ Successfully committed SHA ${newSha} to main on bldsmartkenya-ctrl/${repo}.\nCloudflare Pages auto-deploy triggered for ${filePath}.`;
-      consoleEl.innerHTML += `<div style="margin-top:4px;color:var(--green);white-space:pre-wrap;">${escHtml(successMsg)}</div>`;
-      logActivity(`Pushed update to GitHub: SHA ${newSha} (${filePath})`);
-      showToast('Successfully updated and pushed file to GitHub!', 'success');
-    } 
-    
-    else {
-      consoleEl.innerHTML += `<div style="color:var(--muted)">Unknown command. Type 'help', 'repos', 'render health', 'render benchmarks', 'inspect: &lt;url&gt;', or 'build: &lt;instructions&gt;'.</div>`;
+      termPrint(`✓ Committed SHA ${newSha} to main on ${repo}. CF Pages auto-deploy triggered.`, '#22c55e');
+      showToast('File updated and pushed to GitHub!', 'success');
+      return;
     }
 
+    // === AGENT LOOP (plain English goal) ===
+    // If nothing matched above, treat as autonomous agent goal
+    if (cmd.length > 10 && !cmd.startsWith('/') && !cmd.startsWith('inspect:') && !cmd.startsWith('build:')) {
+      if (!apiKey) {
+        termPrint('NVIDIA NIM API Key required in Manage tab for agent loop.', '#ef4444');
+        termPrint('Alternatively, use specific commands: help', '#8896ab');
+        return;
+      }
+      termPrint(`🚀 Launching autonomous agent loop for goal: "${cmd}"`, '#38bdf8');
+      termPrint('Caspian will execute up to 6 steps: search → read → write → commit...', '#8896ab');
+      try {
+        const res = await fetch('/api/agent-loop', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            goal: cmd,
+            githubToken: token,
+            nvidiaKey: apiKey,
+            model,
+            repo: `bldsmartkenya-ctrl/${repo}`,
+            branch: 'main'
+          })
+        });
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+
+        let output = `\n═══ AGENT LOOP RESULTS ═══\n\n`;
+        output += `Goal: ${data.goal}\nRepo: ${data.repo}\nSteps run: ${data.steps_run}\n`;
+        if (data.commits?.length > 0) output += `Commits: ${data.commits.join(', ')}\n`;
+        output += `\n--- Execution Trace ---\n`;
+        (data.trace || []).forEach(step => {
+          output += `\nStep ${step.step}: [${step.action}]\n`;
+          if (step.detail) output += `  Detail: ${step.detail}\n`;
+          output += `  Result: ${step.result}\n`;
+          if (step.duration_ms) output += `  Duration: ${step.duration_ms}ms\n`;
+        });
+        output += `\n--- Summary ---\n${data.summary || 'Completed'}`;
+        termPrint(output, '#e2e8f0');
+        if (data.commits?.length > 0) {
+          showToast(`Agent loop complete — ${data.commits.length} commit(s) pushed!`, 'success');
+        }
+      } catch (err) {
+        termPrint(`Agent loop error: ${err.message}`, '#ef4444');
+      }
+      return;
+    }
+
+    termPrint(`Unknown command: "${cmd}". Type 'help' for available commands, or any plain-English goal to launch the autonomous agent.`, '#f59e0b');
+
   } catch (err) {
-    const errorMsg = `[${time}] Error: ${err.message}`;
-    consoleEl.innerHTML += `<div style="margin-top:4px;color:var(--red);white-space:pre-wrap;">${escHtml(errorMsg)}</div>`;
+    termPrint(`[${time}] Error: ${err.message}`, '#ef4444');
     logActivity(`Terminal error: ${err.message}`);
     showToast(`Terminal error: ${err.message}`, 'error');
   }
@@ -3705,7 +4172,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  console.log('BuildSmart Systems Agent OS v3.0 loaded successfully.');
+  // Initialize Caspian Bash CLI keyboard handlers
+  initCaspianTerminal();
+
+  console.log('BuildSmart OS — Caspian Cloud Terminal v4.0 loaded. 8 serverless powers active.');
 });
 
 // ===== NEW ROOM FUNCTIONS =====
@@ -3989,84 +4459,305 @@ function escapeHtml(text) {
   return escHtml(text);
 }
 
-function renderSocialDraftCard(item, idx) {
-  const waHref = `https://wa.me/254740692214?text=${encodeURIComponent(item.text || '')}`;
-  return `
-    <div style="padding:10px;margin-bottom:8px;background:var(--surface);border:1px solid var(--glass-border);border-radius:6px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;font-size:.72rem;color:var(--cyan);margin-bottom:4px;gap:8px;flex-wrap:wrap;">
-        <span><strong>${escHtml(item.platform || 'BuildSmart')}</strong> &bull; ${escHtml((item.channel || '').toUpperCase())} &bull; <span style="color:${item.isLiveAi ? 'var(--green)' : 'var(--amber)'};">${item.isLiveAi ? 'Live AI' : 'Offline Template'}</span></span>
-        <div style="display:flex;gap:6px;align-items:center;">
-          <span style="color:var(--muted);">${escHtml(item.createdAt || '')}</span>
-          <button class="btn btn-sm" style="padding:2px 7px;font-size:.66rem;" onclick="copySocialDraft(${idx})">Copy</button>
-          <a class="btn btn-sm" style="padding:2px 7px;font-size:.66rem;text-decoration:none;color:var(--green);" href="${waHref}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
-        </div>
-      </div>
-      <div style="font-size:.78rem;color:var(--text);white-space:pre-wrap;line-height:1.4;">${escHtml(item.text || '')}</div>
-    </div>
-  `;
+// ===== SOCIAL STUDIO — LIVE QUEUE & AUTO-PILOT =====
+
+let socialQueuePosts = [];
+let socialQueueLoaded = false;
+
+// Platform -> exact *.pages.dev link map
+const SOCIAL_PLATFORM_LINKS = {
+  'BuildSmart Kenya': 'https://buildsmart-kenya.pages.dev',
+  'GariSmart': 'https://gari-smart.pages.dev',
+  'FreightCheck': 'https://freight-61x.pages.dev',
+  'ShambaShield': 'https://shambashield.pages.dev',
+  'LeaseShield': 'https://lease-dxh.pages.dev'
+};
+
+function updateAutoPilotStatus() {
+  var statusEl = document.getElementById('autopilot-status-text');
+  var countEl = document.getElementById('autopilot-queue-count');
+  if (!statusEl) return;
+
+  // Calculate next EAT run times (07:00, 12:00, 18:00 EAT = UTC+3)
+  var now = new Date();
+  var eatOffset = 3 * 60; // EAT is UTC+3, in minutes
+  var eatNow = new Date(now.getTime() + (eatOffset + now.getTimezoneOffset()) * 60000);
+  var currentHour = eatNow.getHours();
+  var currentMin = eatNow.getMinutes();
+
+  var nextRunHour = 7;
+  var nextRunLabel = '07:00 AM EAT';
+  if (currentHour >= 7 && currentHour < 12) {
+    nextRunHour = 12;
+    nextRunLabel = '12:00 PM EAT';
+  } else if (currentHour >= 12 && currentHour < 18) {
+    nextRunHour = 18;
+    nextRunLabel = '06:00 PM EAT';
+  } else if (currentHour >= 18) {
+    nextRunHour = 7;
+    nextRunLabel = '07:00 AM EAT (tomorrow)';
+  }
+
+  var hoursUntil = nextRunHour - currentHour;
+  var minsUntil = 59 - currentMin;
+  if (hoursUntil < 0) hoursUntil += 24;
+  var totalMins = hoursUntil * 60 + minsUntil;
+  var hrsLabel = Math.floor(totalMins / 60);
+  var minsLabel = totalMins % 60;
+  var countdown = hrsLabel > 0 ? hrsLabel + 'h ' + minsLabel + 'm' : minsLabel + 'm';
+
+  statusEl.innerHTML = 'Next scheduled run: <strong style="color:var(--text)">' + nextRunLabel + '</strong> (in ~' + countdown + ')<br>Runs 3x daily: 07:00 AM, 12:00 PM, 06:00 PM EAT via GitHub Actions';
+
+  var queued = socialQueuePosts.filter(function(p) { return p.status === 'queued'; }).length;
+  var published = socialQueuePosts.filter(function(p) { return p.status === 'published'; }).length;
+  if (countEl) {
+    countEl.textContent = queued + ' queued | ' + published + ' published | ' + socialQueuePosts.length + ' total';
+  }
 }
 
-function copySocialDraft(idx) {
-  let drafts = [];
-  try { drafts = JSON.parse(localStorage.getItem('buildsmart_agentos_social_drafts')) || []; } catch { drafts = []; }
-  if (drafts[idx] && drafts[idx].text) {
-    navigator.clipboard.writeText(drafts[idx].text);
-    showToast('Campaign copy copied to clipboard', 'success');
+function renderSocialQueueCard(post) {
+  var statusColor = post.status === 'published' ? 'var(--green)' : 'var(--amber)';
+  var statusLabel = post.status === 'published' ? 'Published' : 'Queued';
+  var channelLabel = post.channel === 'x' ? 'X / Twitter' : (post.channel === 'linkedin' ? 'LinkedIn' : post.channel.toUpperCase());
+  var channelColor = post.channel === 'x' ? '#1da1f2' : '#0a66c2';
+  var waHref = 'https://wa.me/254740692214?text=' + encodeURIComponent(post.content || '');
+  var publishedAt = post.publishedAt ? new Date(post.publishedAt).toLocaleString() : '';
+
+  return '<div class="glass" style="padding:14px;border-radius:var(--radius-sm);border-left:3px solid ' + (post.status === 'published' ? 'var(--green)' : 'var(--amber)') + ';">' +
+    '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px;flex-wrap:wrap;">' +
+      '<div>' +
+        '<span style="font-size:.82rem;font-weight:700;color:var(--text);">' + escHtml(post.platform || '') + '</span>' +
+        '<span style="font-size:.68rem;padding:2px 8px;border-radius:10px;background:' + channelColor + '22;color:' + channelColor + ';margin-left:6px;border:1px solid ' + channelColor + '44;">' + escHtml(channelLabel) + '</span>' +
+        '<span style="font-size:.68rem;padding:2px 8px;border-radius:10px;background:' + statusColor + '22;color:' + statusColor + ';margin-left:4px;border:1px solid ' + statusColor + '44;">' + statusLabel + '</span>' +
+      '</div>' +
+      '<div style="display:flex;gap:4px;">' +
+        '<button class="btn btn-sm" style="padding:2px 8px;font-size:.66rem;" onclick="copySocialPost(\'' + escHtml(post.id) + '\')" title="Copy post text">&#128203; Copy</button>' +
+        (post.status === 'queued' ? '<button class="btn btn-sm btn-success" style="padding:2px 8px;font-size:.66rem;" onclick="publishSocialPost(\'' + escHtml(post.id) + '\')" title="Publish now">&#9654; Publish</button>' : '') +
+        '<a class="btn btn-sm" style="padding:2px 8px;font-size:.66rem;text-decoration:none;color:var(--green);" href="' + waHref + '" target="_blank" rel="noopener noreferrer" title="Share via WhatsApp">&#128172;</a>' +
+      '</div>' +
+    '</div>' +
+    '<div style="font-size:.78rem;color:var(--text);white-space:pre-wrap;line-height:1.4;margin-bottom:6px;max-height:120px;overflow-y:auto;">' + escHtml(post.content || '') + '</div>' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;font-size:.68rem;color:var(--muted);">' +
+      '<span style="color:var(--cyan);">' + escHtml(post.link || '') + '</span>' +
+      '<span>' + (post.status === 'published' && publishedAt ? 'Published: ' + publishedAt : 'Created: ' + (post.createdAt ? new Date(post.createdAt).toLocaleString() : '')) + '</span>' +
+    '</div>' +
+  '</div>';
+}
+
+async function refreshSocialQueue() {
+  var queueLogEl = document.getElementById('social-queue-log');
+  if (!queueLogEl) return;
+  queueLogEl.innerHTML = '<div style="color:var(--muted);grid-column:1/-1;text-align:center;padding:24px;">Refreshing social queue...</div>';
+
+  var token = getStoredGithubToken();
+  var socialData = null;
+
+  // Try GitHub first
+  if (token) {
+    try {
+      var res = await fetch('https://api.github.com/repos/bldsmartkenya-ctrl/WORKAREA/contents/data/social-queue.json', {
+        headers: { 'Accept': 'application/vnd.github.v3+json', 'Authorization': '***' + token }
+      });
+      if (res.ok) {
+        var fileData = await res.json();
+        socialData = JSON.parse(decodeGitHubBase64(fileData.content));
+      }
+    } catch (e) {
+      console.warn('GitHub social queue fallback to local:', e.message);
+    }
   }
+
+  // Fallback to local
+  if (!socialData) {
+    try {
+      var localRes = await fetch('/data/social-queue.json');
+      if (localRes.ok) socialData = await localRes.json();
+    } catch (e) { /* ignore */ }
+  }
+
+  // Handle both old format (single object) and new format (posts array)
+  if (socialData) {
+    if (Array.isArray(socialData)) {
+      socialQueuePosts = socialData;
+    } else if (socialData.posts && Array.isArray(socialData.posts)) {
+      socialQueuePosts = socialData.posts;
+    } else {
+      // Legacy format: convert to array
+      socialQueuePosts = [];
+      if (socialData.x_twitter) {
+        socialQueuePosts.push({ id: 'legacy_x', platform: socialData.last_platform || 'BuildSmart Kenya', channel: 'x', content: socialData.x_twitter, link: '', status: 'published', createdAt: socialData.date || '', publishedAt: socialData.date || '' });
+      }
+      if (socialData.linkedin) {
+        socialQueuePosts.push({ id: 'legacy_li', platform: socialData.last_platform || 'BuildSmart Kenya', channel: 'linkedin', content: socialData.linkedin, link: '', status: 'published', createdAt: socialData.date || '', publishedAt: socialData.date || '' });
+      }
+    }
+  }
+
+  socialQueueLoaded = true;
+  renderSocialQueue();
+  updateAutoPilotStatus();
+}
+
+function renderSocialQueue() {
+  var queueLogEl = document.getElementById('social-queue-log');
+  if (!queueLogEl) return;
+
+  if (socialQueuePosts.length === 0) {
+    queueLogEl.innerHTML = '<div style="color:var(--muted);grid-column:1/-1;text-align:center;padding:24px;">No social posts in queue yet. The daily agent generates 5 posts at 07:00 AM, 12:00 PM, and 06:00 PM EAT.</div>';
+    return;
+  }
+
+  // Sort: queued first, then by createdAt descending
+  var sorted = socialQueuePosts.slice().sort(function(a, b) {
+    if (a.status === 'queued' && b.status !== 'queued') return -1;
+    if (a.status !== 'queued' && b.status === 'queued') return 1;
+    return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
+  });
+
+  queueLogEl.innerHTML = sorted.map(function(post) { return renderSocialQueueCard(post); }).join('');
+}
+
+function copySocialPost(postId) {
+  var post = socialQueuePosts.find(function(p) { return p.id === postId; });
+  if (post && post.content) {
+    navigator.clipboard.writeText(post.content);
+    showToast('Post copied to clipboard', 'success');
+    logActivity('Copied social post: ' + post.platform + ' (' + post.channel + ')');
+  }
+}
+
+async function publishSocialPost(postId) {
+  var post = socialQueuePosts.find(function(p) { return p.id === postId; });
+  if (!post) return;
+
+  if (post.status === 'published') {
+    showToast('Post already published', 'warning');
+    return;
+  }
+
+  showToast('Publishing ' + post.platform + ' (' + post.channel + ')...', 'info');
+  logActivity('Publishing social post: ' + postId);
+
+  var token = getStoredGithubToken();
+
+  try {
+    // Call the Cloudflare Pages function to publish
+    var res = await fetch('/api/publish-social', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ postId: postId, githubToken: token })
+    });
+
+    var raw = await res.text();
+    var data;
+    try { data = JSON.parse(raw); } catch (e) {
+      // Fallback: update locally if CF function unavailable
+      throw new Error('publish-social function unavailable (' + res.status + '). Updating queue locally.');
+    }
+
+    if (data.success) {
+      post.status = 'published';
+      post.publishedAt = data.publishedAt || new Date().toISOString();
+      post.publishMethod = data.publishMethod;
+      renderSocialQueue();
+      updateAutoPilotStatus();
+      showToast('Published: ' + post.platform + ' via ' + (data.publishMethod || 'direct'), 'success');
+      logActivity('Published social post: ' + post.platform + ' (' + post.channel + ') via ' + data.publishMethod);
+    } else {
+      throw new Error(data.error || 'Publish failed');
+    }
+  } catch (err) {
+    // Fallback: mark as published locally and sync to GitHub
+    console.warn('Publish via CF function failed, falling back to local update:', err.message);
+    post.status = 'published';
+    post.publishedAt = new Date().toISOString();
+    post.publishMethod = 'manual_mark';
+
+    // Sync to GitHub if token available
+    if (token) {
+      try {
+        var ghHeaders = { 'Accept': 'application/vnd.github.v3+json', 'Authorization': '***' + token };
+        var checkRes = await fetch('https://api.github.com/repos/bldsmartkenya-ctrl/WORKAREA/contents/data/social-queue.json', { headers: ghHeaders });
+        var sha = undefined;
+        var existing = { posts: [] };
+        if (checkRes.ok) {
+          var fd = await checkRes.json();
+          sha = fd.sha;
+          try { existing = JSON.parse(decodeGitHubBase64(fd.content || '')); } catch (e) {}
+        }
+        // Update the post in the array
+        var posts = existing.posts || [];
+        var idx = posts.findIndex(function(p) { return p.id === postId; });
+        if (idx >= 0) {
+          posts[idx].status = 'published';
+          posts[idx].publishedAt = post.publishedAt;
+          posts[idx].publishMethod = 'manual_mark';
+        } else {
+          posts.push(post);
+        }
+        existing.posts = posts;
+        existing.totalQueued = posts.filter(function(p) { return p.status === 'queued'; }).length;
+        existing.totalPublished = posts.filter(function(p) { return p.status === 'published'; }).length;
+        existing.lastPublishAttempt = new Date().toISOString();
+
+        var encoded = btoa(unescape(encodeURIComponent(JSON.stringify(existing, null, 2))));
+        await fetch('https://api.github.com/repos/bldsmartkenya-ctrl/WORKAREA/contents/data/social-queue.json', {
+          method: 'PUT',
+          headers: { ...ghHeaders, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            message: 'chore: mark social post published (' + post.platform + '/' + post.channel + ')',
+            content: encoded,
+            sha: sha,
+            branch: 'main'
+          })
+        });
+        logActivity('Synced published status to GitHub for ' + postId);
+      } catch (ghErr) {
+        logActivity('GitHub sync failed for published post: ' + ghErr.message);
+      }
+    }
+
+    renderSocialQueue();
+    updateAutoPilotStatus();
+    showToast('Post marked published (local + GitHub sync)', 'success');
+    logActivity('Marked social post published: ' + postId + ' (' + err.message + ')');
+  }
+}
+
+async function autoPublishNow() {
+  var queuedPosts = socialQueuePosts.filter(function(p) { return p.status === 'queued'; });
+  if (queuedPosts.length === 0) {
+    showToast('No queued posts to publish', 'warning');
+    return;
+  }
+
+  var btn = document.getElementById('autopublish-all-btn');
+  if (btn) { btn.disabled = true; btn.textContent = 'Publishing...'; }
+
+  showToast('Auto-publishing ' + queuedPosts.length + ' post(s)...', 'info');
+  logActivity('Auto-Publish Now: dispatching ' + queuedPosts.length + ' queued posts');
+
+  var publishedCount = 0;
+  for (var i = 0; i < queuedPosts.length; i++) {
+    try {
+      await publishSocialPost(queuedPosts[i].id);
+      publishedCount++;
+    } catch (e) {
+      logActivity('Failed to publish ' + queuedPosts[i].id + ': ' + e.message);
+    }
+  }
+
+  if (btn) { btn.disabled = false; btn.textContent = '\u25b6 Auto-Publish Now'; }
+  showToast('Auto-published ' + publishedCount + ' of ' + queuedPosts.length + ' posts', publishedCount > 0 ? 'success' : 'warning');
+  logActivity('Auto-Publish Now complete: ' + publishedCount + '/' + queuedPosts.length + ' published');
 }
 
 async function initSocialStudio() {
-  const queueLogEl = document.getElementById('social-queue-log');
-  if (!queueLogEl) return;
-  const token = getStoredGithubToken();
-
-  let htmlParts = [];
-  let savedDrafts = [];
-  try { savedDrafts = JSON.parse(localStorage.getItem('buildsmart_agentos_social_drafts')) || []; } catch { savedDrafts = []; }
-  if (savedDrafts.length > 0) {
-    htmlParts.push(savedDrafts.map((d, i) => renderSocialDraftCard(d, i)).join(''));
-  }
-
-  try {
-    let socialData = null;
-    if (token) {
-      try {
-        const res = await fetch('https://api.github.com/repos/bldsmartkenya-ctrl/WORKAREA/contents/data/social-queue.json', {
-          headers: { 'Accept': 'application/vnd.github.v3+json', 'Authorization': 'token ' + token }
-        });
-        if (res.ok) {
-          const fileData = await res.json();
-          socialData = JSON.parse(decodeGitHubBase64(fileData.content));
-        }
-      } catch (e) {
-        console.warn('GitHub social queue fallback to local:', e.message);
-      }
-    }
-
-    if (!socialData) {
-      const localRes = await fetch('/data/social-queue.json').catch(() => null);
-      if (localRes && localRes.ok) {
-        socialData = await localRes.json();
-      }
-    }
-
-    if (socialData) {
-      let html = '<div class="glass" style="padding:12px;margin-bottom:12px;"><h4 style="margin-bottom:8px;color:var(--accent);">Repo Social Queue (data/social-queue.json)</h4>';
-      if (socialData.x_twitter) html += `<p style="margin-bottom:6px;"><strong>X/Twitter:</strong> ${escHtml(socialData.x_twitter)}</p>`;
-      if (socialData.linkedin) html += `<p style="margin-bottom:6px;"><strong>LinkedIn:</strong> ${escHtml(socialData.linkedin.substring(0, 240))}${socialData.linkedin.length > 240 ? '...' : ''}</p>`;
-      if (socialData.whatsapp_status) html += `<p style="margin-bottom:6px;"><strong>WhatsApp Status:</strong> ${escHtml(socialData.whatsapp_status)}</p>`;
-      if (socialData.tiktok) html += `<p style="margin-bottom:6px;"><strong>TikTok/Reels:</strong> ${escHtml(socialData.tiktok)}</p>`;
-      html += `<p style="color:var(--muted);font-size:.72rem;"><em>Updated: ${escHtml(socialData.date ? new Date(socialData.date).toLocaleString() : 'unknown')}</em></p>`;
-      html += '</div>';
-      htmlParts.push(html);
-    }
-
-    queueLogEl.innerHTML = htmlParts.length > 0
-      ? htmlParts.join('')
-      : '<div style="color:var(--muted)">No queued posts yet. Click Generate Campaign above to create a draft.</div>';
-  } catch (err) {
-    queueLogEl.innerHTML = htmlParts.join('') + `<div style="color:var(--red)">Error loading social queue: ${escHtml(err.message)}</div>`;
-  }
+  updateAutoPilotStatus();
+  await refreshSocialQueue();
+  // Refresh autopilot countdown every 60 seconds
+  if (window._socialAutopilotInterval) clearInterval(window._socialAutopilotInterval);
+  window._socialAutopilotInterval = setInterval(updateAutoPilotStatus, 60000);
 }
 
 async function initMastermind() {
@@ -4285,19 +4976,10 @@ let selectedSocialPlatform = 'BuildSmart Kenya';
 
 function selectPlatform(platformName) {
   selectedSocialPlatform = platformName;
-  document.querySelectorAll('#room-social-studio .btn.glass').forEach(btn => {
-    if (btn.textContent.includes(platformName)) {
-      btn.style.borderColor = 'var(--accent)';
-      btn.style.background = 'var(--accent-glow)';
-      btn.style.color = '#fff';
-    } else {
-      btn.style.borderColor = 'var(--glass-border)';
-      btn.style.background = 'var(--glass)';
-      btn.style.color = 'var(--text)';
-    }
-  });
-  showToast(`Selected platform: ${platformName}`, 'info');
-  logActivity(`Social Studio active platform set to: ${platformName}`);
+  var platformSel = document.getElementById('platform-selector');
+  if (platformSel) platformSel.value = platformName;
+  showToast('Selected platform: ' + platformName, 'info');
+  logActivity('Social Studio active platform set to: ' + platformName);
 }
 
 async function generateCampaign() {

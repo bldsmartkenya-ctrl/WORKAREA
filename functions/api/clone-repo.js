@@ -68,6 +68,52 @@ export async function onRequestPost({ request, env }) {
       return json({ ok: false, error: 'Cloudflare Direct Upload failed: ' + JSON.stringify(depData.errors || depData) }, 500);
     }
 
+    // Step 5: Update client-projects.json on GitHub with new project entry
+    const newProject = {
+      id: 'cp_' + Date.now(),
+      clientName: clientName || targetRepo,
+      repoName: `bldsmartkenya-ctrl/${targetRepo}`,
+      template: templateConfig.id,
+      templateName: templateConfig.name,
+      liveUrl: deployUrl,
+      priceKes: templateConfig.priceKes,
+      cfStatus: cfStatus,
+      createdAt: new Date().toISOString()
+    };
+
+    // Try to preserve existing projects from GitHub
+    let existingProjects = [];
+    let currentSha = undefined;
+    try {
+      const currentFile = await gh(`/repos/${ORG}/WORKAREA/contents/data/client-projects.json`);
+      if (currentFile && currentFile.content) {
+        const existingContent = decodeURIComponent(escape(atob(currentFile.content)));
+        const parsed = JSON.parse(existingContent);
+        existingProjects = parsed.projects || [];
+        currentSha = currentFile.sha;
+      }
+    } catch (e) {
+      // File doesn't exist yet; start with empty projects
+    }
+
+    existingProjects.unshift(newProject);
+
+    // Upload updated file to GitHub
+    const encodedContent = btoa(unescape(encodeURIComponent(JSON.stringify({
+      projects: existingProjects,
+      last_updated: new Date().toISOString(),
+      owner: 'Alex Mwangi'
+    }, null, 2))));
+
+    await gh(`/repos/${ORG}/WORKAREA/contents/data/client-projects.json`, {
+      method: 'PUT',
+      body: JSON.stringify({
+        message: `feat: add ${clientName || targetRepo} client project to portfolio`,
+        content: encodedContent,
+        sha: currentSha
+      })
+    });
+
     return json({
       ok: true,
       slug,

@@ -1,1 +1,72 @@
-[]
+[
+  {
+    "id": 1,
+    "title": "Task 1",
+    "status": "Backlog"
+  },
+  {
+    "id": 2,
+    "title": "Task 2",
+    "status": "In Progress"
+  },
+  {
+    "id": 3,
+    "title": "Task 3",
+    "status": "Blocked"
+  },
+  {
+    "id": 4,
+    "title": "Task 4",
+    "status": "Finished"
+  },
+  {
+    "id": "task_1798493411604",
+    "title": "Enable 5 Agents to Auto-Ingest & Cross-Reference Core Documents (SOUL.md, HERMES_BRAIN.md, PORTFOLIO.md, STATUS.md, platforms-registry.json)",
+    "bot": "Scout",
+    "column": "backlog",
+    "platform": "WORKAREA",
+    "priority": "normal",
+    "createdAt": "2026-12-28T21:30:11.604Z",
+    "source": "Mission Control Chat"
+  },
+  {
+    "id": "task_1798494936073",
+    "title": "Research Kenyan construction cost trends for Q1 2025 and update quote calculator parameters",
+    "bot": "Scout",
+    "column": "backlog",
+    "platform": "BuildSmart Kenya",
+    "priority": "normal",
+    "createdAt": "2026-12-28T21:55:36.073Z",
+    "source": "Mission Control Chat"
+  },
+  {
+    "id": "task_1798495680926",
+    "title": "Caspian persona integration and skills alignment with agents",
+    "bot": "Hermes",
+    "column": "backlog",
+    "platform": "WORKAREA",
+    "priority": "normal",
+    "createdAt": "2026-12-28T22:08:00.926Z",
+    "source": "Mission Control Chat"
+  },
+  {
+    "id": "task_1798498753372",
+    "title": "Launch Kiambu & Nairobi car dealer outreach for GariSmart",
+    "bot": "Caspian",
+    "column": "backlog",
+    "platform": "workarea.pages.dev",
+    "priority": "normal",
+    "createdAt": "2026-12-28T22:59:13.372Z",
+    "source": "Mission Control Chat"
+  },
+  {
+    "id": "task_1798519441614",
+    "title": "Check GariSmart website functionality",
+    "bot": "Caspian",
+    "column": "backlog",
+    "platform": "workarea.pages.dev",
+    "priority": "normal",
+    "createdAt": "2026-12-29T04:44:01.614Z",
+    "source": "Mission Control Chat"
+  }
+]

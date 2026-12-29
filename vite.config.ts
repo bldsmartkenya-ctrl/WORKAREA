@@ -19,11 +19,21 @@ export default defineConfig(() => {
           if (error) {
             return;
           }
-          const distDir = path.resolve(__dirname, 'dist');
-          const srcAssets = path.resolve(__dirname, 'src/assets');
+          const rootDir = import.meta.dirname;
+          const distDir = path.resolve(rootDir, 'dist');
+          const srcAssets = path.resolve(rootDir, 'src/assets');
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+          }
+          const dataDir = path.resolve(rootDir, 'data');
+          const distDataDir = path.resolve(distDir, 'data');
+          if (fs.existsSync(distDir) && fs.existsSync(dataDir)) {
+            fs.cpSync(dataDir, distDataDir, {recursive: true, force: true});
+          }
+          const rootReg = path.resolve(rootDir, 'platforms-registry.json');
+          if (fs.existsSync(distDir) && fs.existsSync(rootReg)) {
+            fs.copyFileSync(rootReg, path.resolve(distDir, 'platforms-registry.json'));
           }
         },
       },
@@ -36,7 +46,7 @@ export default defineConfig(() => {
     resolve: {
       dedupe: ['react', 'react-dom'],
       alias: {
-        '@': path.resolve(__dirname, '.'),
+        '@': path.resolve(import.meta.dirname, '.'),
       },
     },
     server: {

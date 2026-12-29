@@ -15,7 +15,7 @@ const CORS = {
 };
 
 const GH_API = 'https://api.github.com';
-const ORG = 'bldsmartkenya-ctrl';
+const ORG = 'buildsmartkenya-agents';
 
 // 9 Product Templates grouped by category
 const TEMPLATES = {
@@ -189,7 +189,7 @@ export async function onRequestPost(context) {
     try {
       await gh(`/repos/${ORG}/${targetRepo}`);
     } catch {
-      await gh(`/user/repos`, {
+      await gh(`/orgs/${ORG}/repos`, {
         method: 'POST',
         body: JSON.stringify({
           name: targetRepo,
@@ -295,7 +295,7 @@ export async function onRequestPost(context) {
     const newProject = {
       id: 'cp_' + Date.now(),
       clientName: clientName || targetRepo,
-      repoName: `bldsmartkenya-ctrl/${targetRepo}`,
+      repoName: `buildsmartkenya-agents/${targetRepo}`,
       template: templateConfig.id,
       templateName: templateConfig.name,
       liveUrl: deployUrl,
@@ -308,7 +308,7 @@ export async function onRequestPost(context) {
     let existingProjects = [];
     let currentSha = undefined;
     try {
-      const currentFile = await gh(`/repos/${ORG}/WORKAREA/contents/data/client-projects.json`);
+      const currentFile = await gh(`/repos/bldsmartkenya-ctrl/WORKAREA/contents/data/client-projects.json`);
       if (currentFile && currentFile.content) {
         const existingContent = decodeURIComponent(escape(atob(currentFile.content)));
         const parsed = JSON.parse(existingContent);
@@ -328,7 +328,7 @@ export async function onRequestPost(context) {
       owner: 'Alex Mwangi'
     }, null, 2))));
 
-    await gh(`/repos/${ORG}/WORKAREA/contents/data/client-projects.json`, {
+    await gh(`/repos/bldsmartkenya-ctrl/WORKAREA/contents/data/client-projects.json`, {
       method: 'PUT',
       body: JSON.stringify({
         message: `feat: add ${clientName || targetRepo} client project to portfolio`,

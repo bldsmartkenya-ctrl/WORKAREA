@@ -259,10 +259,13 @@ export async function onRequestPost(context) {
         }
       }
 
-      // 3b: Build FormData for deployment (only index.html)
+           // 3b: Build FormData for Cloudflare Direct Upload (SHA-256 manifest)
+      const bytes = new TextEncoder().encode(html);
+      const hashBuf = await crypto.subtle.digest('SHA-256', bytes);
+      const hashHex = Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 32);
       const formData = new FormData();
-      const blob = new Blob([html], { type: 'text/html' });
-      formData.append('files', blob, 'index.html');
+      formData.append('manifest', JSON.stringify({ '/index.html': hashHex }));
+      formData.append(hashHex, new Blob([bytes], { type: 'text/html' }), 'index.html');
 
       // 3c: Deploy directly
       const deployRes = await fetch(
@@ -369,9 +372,7 @@ function json(data, status = 200) {
 }
 
 function escapeHtml(text) {
-  const div = document.createElement('div');
-  div.textContent = text;
-  return div.innerHTML;
+  return String(text || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
 // ==================== TEMPLATE GENERATORS ====================

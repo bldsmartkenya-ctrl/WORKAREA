@@ -1,0 +1,43 @@
+name: Social Pilot 3x Daily (07:00, 12:00, 18:00 EAT)
+
+on:
+  schedule:
+    # 07:00 EAT = 04:00 UTC | 12:00 EAT = 09:00 UTC | 18:00 EAT = 15:00 UTC
+    - cron: '0 4,9,15 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  social-autoposter:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Generate & Publish 3x/Day Social Wave
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          FACEBOOK_PAGE_ID: ${{ secrets.FACEBOOK_PAGE_ID }}
+          FACEBOOK_PAGE_ACCESS_TOKEN: ${{ secrets.FACEBOOK_PAGE_ACCESS_TOKEN }}
+          LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
+          LINKEDIN_AUTHOR_URN: ${{ secrets.LINKEDIN_AUTHOR_URN }}
+          X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
+          SOCIAL_WEBHOOK_URL: ${{ secrets.SOCIAL_WEBHOOK_URL }}
+        run: node scripts/social-autoposter.js
+
+      - name: Commit social queue & daily brief
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/social-queue.json data/daily-brief.json
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: social pilot 3x/day wave update"
+            git push origin main
+          fi

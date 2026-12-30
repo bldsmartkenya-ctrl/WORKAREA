@@ -1,0 +1,269 @@
+{
+  "name": "06 - Content & Video Factory Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 06 - Content & Video Factory\nEvery 3 days: audits a rotating SAMPLE document (US, UK, Kenya), then Gemini writes a Shorts script, LinkedIn/X post and Dev.to intro. Emailed to you; labelled as a sample, not a real bill.\n\n**v5:** needs credentials `Auditor API Key` (Header Auth: name `x-api-key`), `Gemini API Key` and Gmail - see README.",
+        "height": 102,
+        "width": 520,
+        "color": 4
+      },
+      "id": "35297500-5c27-490c-bf0f-a0da0e6dc790",
+      "name": "Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "daysInterval": 3
+            }
+          ]
+        }
+      },
+      "id": "5107e288-b234-4566-8765-b0c25a72841f",
+      "name": "Every 3 Days",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        16,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\n// Rotates through sample documents by day so each run produces different content.\nconst samples = [\n  { niche: 'medical', country: 'United States', currency: 'USD', text: 'ER Visit Statement: 99284 Emergency Dept Visit $1,850, IV Saline Bag 1000mL $320, Ibuprofen 800mg tab $45, Duplicate Lab Panel 80053 $410, 80053 $410. Total: $3,035.' },\n  { niche: 'mechanic', country: 'United Kingdom', currency: 'GBP', text: 'Garage quote: front brake pads GBP 95, discs GBP 180, labour 3 hrs GBP 270, diagnostic fee GBP 60, shop supplies GBP 35. Total GBP 640.' },\n  { niche: 'solar', country: 'United States', currency: 'USD', text: '12x 450W panels $5,400, 5kW inverter $2,200, 10kWh battery $4,800, install $2,130. Total $14,530.' },\n  { niche: 'construction', country: 'Kenya', currency: 'KES', text: 'Roofing quote 3-bedroom house: 120 mabati sheets KES 780 each, timber KES 95,000, nails and ridge KES 18,000, fundi labour KES 120,000, transport KES 25,000. Total KES 351,600.' },\n  { niche: 'lease', country: 'United States', currency: 'USD', text: 'Monthly rent $1,800, security deposit $5,400, admin fee $350, early termination fee 3 months rent, annual 8% escalation.' }\n];\nconst day = Math.floor(Date.now() / 86400000);\nreturn [{ json: samples[day % samples.length] }];\n"
+      },
+      "id": "047fe878-fa4f-4e37-a72f-5d4d9c6d3f33",
+      "name": "Pick Sample Audit",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        48,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://global-auditor-api.onrender.com/audit/{{ $json.niche }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.text, document_urls: [], context_hint: 'Auto-detect', country: $json.country, currency: $json.currency }) }}",
+        "options": {
+          "timeout": 240000
+        }
+      },
+      "id": "80ff2ef4-4928-4688-82c4-0705bad629e7",
+      "name": "Run Sample Audit",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        256,
+        256
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "igQrC3TwaVLGhfO1",
+          "name": "Auditor API Key"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const a = $input.first().json || {};\nif (a.error) throw new Error('Sample audit failed: ' + JSON.stringify(a.error).slice(0, 200));\nconst auditStr = JSON.stringify(a).slice(0, 3500);\nconst prompt = `Turn this AI audit of a SAMPLE document into 3 concise marketing assets pointing to https://kiigu.gumroad.com and https://global-auditor-api.onrender.com/docs. Say it is a sample/example document - do not claim it is a real customer's bill.\\n1) A 30-second YouTube Shorts / TikTok voiceover script.\\n2) A 4-line LinkedIn/X teardown post.\\n3) A short Dev.to tutorial intro with a curl snippet.\\n\\nAudit JSON:\\n${auditStr}`;\nreturn [{ json: { prompt } }];"
+      },
+      "id": "7b8c234d-9f33-46ff-8abd-3d4d67ed9f23",
+      "name": "Build Content Prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        528,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ contents: [{ parts: [{ text: $json.prompt }] }] }) }}",
+        "options": {
+          "timeout": 180000
+        }
+      },
+      "id": "03898565-50ff-4be8-b66e-1e7cac34c8f8",
+      "name": "Generate 3 Content Assets",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        784,
+        256
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "DCZi115vIhqtk42p",
+          "name": "Gemini API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const text = $input.first().json?.candidates?.[0]?.content?.parts?.[0]?.text || '';\nreturn [{ json: { date: new Date().toISOString().slice(0, 10), content_pack: text } }];"
+      },
+      "id": "6e55bc54-c8b4-4ed4-baf2-831c1f271c21",
+      "name": "Output Content Pack",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1024,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "bldsmartkenya@gmail.com",
+        "subject": "=Content pack {{ $json.date }}",
+        "message": "={{ $json.content_pack }}",
+        "options": {}
+      },
+      "id": "9f5c59ee-8683-42cf-8d04-80e7e599e721",
+      "name": "Email Content Pack",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1008,
+        336
+      ],
+      "webhookId": "4e50660e-36f8-4753-8f09-4ef57fa4b44a",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Q27A76utVxb2Ew48",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Every 3 Days": {
+      "main": [
+        [
+          {
+            "node": "Pick Sample Audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick Sample Audit": {
+      "main": [
+        [
+          {
+            "node": "Run Sample Audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Sample Audit": {
+      "main": [
+        [
+          {
+            "node": "Build Content Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Content Prompt": {
+      "main": [
+        [
+          {
+            "node": "Generate 3 Content Assets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate 3 Content Assets": {
+      "main": [
+        [
+          {
+            "node": "Output Content Pack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Output Content Pack": {
+      "main": [
+        [
+          {
+            "node": "Email Content Pack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "h24SonDOAqFs3nio",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "6e9f4514-1bb3-48e8-aeef-21760382f473",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8d982950e5174da5b841c1b3cf6a8e133e6aa8e263404291eb672e10689a580c"
+  },
+  "nodeGroups": [],
+  "id": "CJG5cWUCRyFNHCCw",
+  "tags": []
+}

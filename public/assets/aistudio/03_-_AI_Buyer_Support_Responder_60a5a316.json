@@ -1,0 +1,154 @@
+{
+  "name": "03 - AI Buyer Support Responder",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 03 - AI Buyer Support Responder\nPOST `{ \"question\": \"...\", \"email\": \"...\" }`. Returns the reply as JSON. `needs_human: true` means Gemini failed. Edit the FAQ text in *Prepare Support Prompt*.\n\n**v5:** needs only the `Gemini API Key` credential (Header Auth: name `x-goog-api-key`).",
+        "height": 140,
+        "width": 460,
+        "color": 4
+      },
+      "id": "e9f71328-6f59-4a90-8fc8-a64da7cec2ac",
+      "name": "Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "buyer-support",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "1b44cf7f-21aa-485e-b324-7c5224dd46e8",
+      "name": "Support Question Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        16,
+        256
+      ],
+      "webhookId": "24fd436f-ee34-4d21-8d9d-8f541ab7d8ac"
+    },
+    {
+      "parameters": {
+        "jsCode": "const b = $input.first().json.body || $input.first().json;\nconst q = String(b.question || b.text || '').slice(0, 1000);   // cap input size\nif (!q) throw new Error('Missing question');\n// TODO: edit this FAQ to match what you actually sell\nconst kb = 'FAQ: (1) Unzip the download. (2) In n8n: ... menu -> Import from File -> choose a .json. (3) Open the Setup note inside the workflow and add the credentials it lists (Gemini API key, Gmail, Google Sheets). (4) Your personal API key (starts with sk_) came in your purchase email: create a Header Auth credential named Auditor API Key, header x-api-key. (5) Monthly audit quota depends on your plan; if you hit it, reply to the purchase email to upgrade. (6) For anything else, reply to the purchase email.';\nreturn [{ json: { from_email: b.email || '', question: q, prompt: `You are Alex Mwangi's friendly support assistant. Answer concisely using only these facts. If the answer is not covered, say you will pass it to Alex.\\n${kb}\\n\\nQuestion: ${q}` } }];"
+      },
+      "id": "49dc1bff-fb84-4b46-8f9c-9bb18d72dfa1",
+      "name": "Prepare Support Prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        256,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ contents: [{ parts: [{ text: $json.prompt }] }] }) }}",
+        "options": {
+          "timeout": 45000
+        }
+      },
+      "id": "ab958ec6-0916-4a34-8109-d44b742488cf",
+      "name": "Generate Support Reply",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        528,
+        256
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "DCZi115vIhqtk42p",
+          "name": "Gemini API Key"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const src = $('Prepare Support Prompt').first().json;\nconst reply = $input.first().json?.candidates?.[0]?.content?.parts?.[0]?.text;\nif (!reply) return [{ json: { to_email: src.from_email, original_question: src.question, support_reply: 'Thanks for your question - Alex will reply by email shortly.', needs_human: true } }];\nreturn [{ json: { to_email: src.from_email, original_question: src.question, support_reply: reply, needs_human: false } }];"
+      },
+      "id": "a6a47adb-f639-40a6-bf0b-f4ce0b68845e",
+      "name": "Extract Support Reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        784,
+        256
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Support Question Trigger": {
+      "main": [
+        [
+          {
+            "node": "Prepare Support Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Support Prompt": {
+      "main": [
+        [
+          {
+            "node": "Generate Support Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Support Reply": {
+      "main": [
+        [
+          {
+            "node": "Extract Support Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "h24SonDOAqFs3nio",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "8158b9ef-77cf-459d-83cf-cdc4cc5acadb",
+  "meta": {
+    "instanceId": "8d982950e5174da5b841c1b3cf6a8e133e6aa8e263404291eb672e10689a580c"
+  },
+  "nodeGroups": [],
+  "id": "Xt3NS53M2Hd8q319",
+  "tags": []
+}

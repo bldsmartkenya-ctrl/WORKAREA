@@ -1,0 +1,269 @@
+{
+  "name": "08 - 24/7 QA & Health Monitor Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 08 - QA & Health Monitor\nEvery 6 hours: GET /health + a synthetic /audit/mechanic call (with your API key). Failures email you and every check is logged to `health_checks`. Set your address in *Email Alert*.\n\n**v5:** needs credentials `Auditor DB` (Postgres) and `Auditor API Key` (Header Auth: name `x-api-key`) - see README.",
+        "height": 140,
+        "width": 500,
+        "color": 4
+      },
+      "id": "b3e93430-aca9-4a16-b2f4-d7be605aa937",
+      "name": "Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 6
+            }
+          ]
+        }
+      },
+      "id": "69f712d1-e8e6-4a27-b3f1-24d4b9f74eaa",
+      "name": "Every 6 Hours",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        16,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://global-auditor-api.onrender.com/health",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "0a0a44ae-4efd-4b93-821d-e74952a311e8",
+      "name": "Check Render Health",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        256,
+        256
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://global-auditor-api.onrender.com/audit/mechanic",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"text\":\"Brake pads $280, labor $455, total $735\",\"document_urls\":[],\"context_hint\":\"Auto-detect\",\"country\":\"Auto-detect\",\"currency\":\"Auto-detect\"}",
+        "options": {
+          "timeout": 90000
+        }
+      },
+      "id": "ab724493-6b7a-4659-b6e1-6227dacdbdc0",
+      "name": "Synthetic Audit Test",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        528,
+        256
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "igQrC3TwaVLGhfO1",
+          "name": "Auditor API Key"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const health = $('Check Render Health').first().json || {};\nconst audit = $input.first().json || {};\nconst healthOk = !health.error && health.status === 'ok';\nconst auditOk = !audit.error && (audit.document_type !== undefined || audit.quoted_total !== undefined);\nconst healthy = healthOk && auditOk;\nreturn [{ json: { checked_at: new Date().toISOString(), healthy, alert_needed: !healthy, health_ok: healthOk, audit_ok: auditOk, health_status: health.status || 'error', detail: (health.error ? 'health: ' + JSON.stringify(health.error).slice(0, 200) + ' ' : '') + (audit.error ? 'audit: ' + JSON.stringify(audit.error).slice(0, 200) : '') } }];"
+      },
+      "id": "8b3d18cd-0358-405a-ae7a-f12641b7bf85",
+      "name": "Evaluate QA Status",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        784,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "21d7e4cd-a96d-4af8-b722-8694227d07ca",
+              "leftValue": "={{ $json.alert_needed }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b2767ddd-2804-4d31-b351-dfdb70187bcf",
+      "name": "Alert Needed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1008,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "bldsmartkenya@gmail.com",
+        "subject": "ALERT: Auditor API check failed",
+        "message": "=Checked at {{ $json.checked_at }}\nhealth ok: {{ $json.health_ok }}\naudit ok: {{ $json.audit_ok }}\n{{ $json.detail }}",
+        "options": {}
+      },
+      "id": "5f2bfbca-bf0f-4156-90ca-cfd2af999f6b",
+      "name": "Email Alert",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1248,
+        304
+      ],
+      "webhookId": "476406ba-7295-4499-85bf-9106815922c1",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Q27A76utVxb2Ew48",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO health_checks (healthy, health_ok, audit_ok, detail) VALUES ($1::boolean,$2::boolean,$3::boolean,$4::text);",
+        "options": {
+          "queryReplacement": "={{ [$json.healthy, $json.health_ok, $json.audit_ok, $json.detail || ''] }}"
+        }
+      },
+      "id": "ee902327-30f9-40f7-ad2f-3cb91d638195",
+      "name": "Log Health",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1008,
+        144
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "ckYlE2XlyDpNFCAP",
+          "name": "Auditor DB"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Every 6 Hours": {
+      "main": [
+        [
+          {
+            "node": "Check Render Health",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Render Health": {
+      "main": [
+        [
+          {
+            "node": "Synthetic Audit Test",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Synthetic Audit Test": {
+      "main": [
+        [
+          {
+            "node": "Evaluate QA Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluate QA Status": {
+      "main": [
+        [
+          {
+            "node": "Alert Needed?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Log Health",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alert Needed?": {
+      "main": [
+        [
+          {
+            "node": "Email Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "h24SonDOAqFs3nio",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "ddda411e-643b-4aa8-b30a-f187090f1aef",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8d982950e5174da5b841c1b3cf6a8e133e6aa8e263404291eb672e10689a580c"
+  },
+  "nodeGroups": [],
+  "id": "mGKmffl4ZLbtXUiv",
+  "tags": []
+}

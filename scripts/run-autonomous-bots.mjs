@@ -1,23 +1,26 @@
 /**
  * Run Autonomous Bots — ES module wrapper
- * Delegates to the main autonomous-bot-runner.js implementation
- * Runs 24/7 via GitHub Actions schedule (every 6 hours) + workflow_dispatch
+ * Delegates to scripts/autonomous-bot-runner.js
+ * Runs 24/7 via GitHub Actions schedule + workflow_dispatch
  */
 
 import { execSync } from 'child_process';
-import { resolve } from 'path';
+import { dirname, resolve } from 'path';
+import { fileURLToPath } from 'url';
 
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
 const workspace = resolve(__dirname, '..');
 
-// Run the autonomous bot runner script
 console.log(`=== Starting Autonomous Bots at ${new Date().toISOString()} ===`);
 
 try {
-  // Execute the main runner script
-  const result = execSync(`node "${workspace}/scripts/autonomous-bot-runner.js"`, {
+  const args = process.argv.slice(2).join(' ');
+  const result = execSync(`node "${workspace}/scripts/autonomous-bot-runner.js" ${args}`, {
     cwd: workspace,
     encoding: 'utf8',
-    timeout: 300000 // 5 min timeout
+    timeout: 300000,
+    env: process.env
   });
 
   console.log(result);

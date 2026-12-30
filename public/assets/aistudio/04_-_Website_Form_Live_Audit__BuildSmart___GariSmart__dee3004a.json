@@ -1,0 +1,214 @@
+{
+  "name": "04 - Website Form Live Audit (BuildSmart & GariSmart)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 04 - Website Form Live Audit\nPOST `{ audit_type, text, email, country, currency, site }` from GariSmart or any site. Pass `country` and `currency` for better local accuracy. Add a hidden form field named `website` as a bot trap.\n\nResponds with `{ ok, summary, audit, confidence, disclaimer }`. Set `LOCK_FULL_REPORT = true` in *Attach Lead Info* when you add payments: users then get the summary only. Every request is logged to `audits` (email in `contact`).\n\n**v5:** needs credentials `Auditor DB` (Postgres) and `Auditor API Key` (Header Auth: name `x-api-key`) - see README.",
+        "height": 140,
+        "width": 480,
+        "color": 4
+      },
+      "id": "5229bcb2-c680-4177-bef7-ff3848dfe298",
+      "name": "Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "site-live-audit",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "1de9a06a-5e3e-41c0-acdf-c43919902cf2",
+      "name": "Website Form Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        16,
+        256
+      ],
+      "webhookId": "47e5c908-ea3a-49ed-b28a-5ae2aae01f1f"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst b = $input.first().json.body || $input.first().json;\nif (b.website) throw new Error('rejected');            // honeypot field\nconst allowed = ['construction', 'mechanic', 'solar', 'medical', 'lease'];\nconst t = allowed.includes(String(b.audit_type || '').toLowerCase()) ? String(b.audit_type).toLowerCase() : 'mechanic';\nconst text = String(b.text || '').slice(0, 3000);\nif (text.length < 10) throw new Error('text too short');\nreturn [{ json: { audit_type: t, visitor_email: String(b.email || '').slice(0, 200), text, country: String(b.country || 'Auto-detect').slice(0, 60), currency: String(b.currency || 'Auto-detect').slice(0, 10), site: String(b.site || 'web').slice(0, 40) } }];\n"
+      },
+      "id": "b4db8516-3838-411c-8f56-b49f74e15699",
+      "name": "Route Audit Type",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        256,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://global-auditor-api.onrender.com/audit/{{ $json.audit_type }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.text, document_urls: [], context_hint: 'Auto-detect', country: $json.country, currency: $json.currency }) }}",
+        "options": {
+          "timeout": 90000
+        }
+      },
+      "id": "e5d88b14-8250-48a8-a078-fafecd0e101e",
+      "name": "Run Render Audit",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        528,
+        256
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "igQrC3TwaVLGhfO1",
+          "name": "Auditor API Key"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const isOk = a => a && !a.error && (a.quoted_total !== undefined || a.billed_total !== undefined || a.document_type !== undefined);\nconst num = v => { const n = Number(String(v ?? '').replace(/[^0-9.\\-]/g, '')); return isFinite(n) && String(v ?? '') !== '' ? n : null; };\n\nconst LOCK_FULL_REPORT = true;   // set true once payments are wired: free users then get the summary only\nconst lead = $('Route Audit Type').first().json;\nconst a = $input.first().json || {};\nconst ok = isOk(a);\nconst flags = Array.isArray(a.red_flags) ? a.red_flags : [];\nconst q = a.quoted_total ?? a.billed_total ?? null;\nconst f = a.fair_target_total ?? null;\nconst summary = ok ? { currency: a.currency || lead.currency, quoted_total: q, fair_target_total: f, top_flag: flags[0] ?? null, flag_count: flags.length } : null;\nconst response = { ok, audit_type: lead.audit_type, summary, full_report_locked: LOCK_FULL_REPORT, audit: ok && !LOCK_FULL_REPORT ? a : null,\n  confidence: ok ? (a.confidence || (lead.country === 'Auto-detect' ? 'estimated' : 'estimated-local')) : null,\n  disclaimer: 'Estimates for information only. Not legal, medical, financial or professional advice; verify with a qualified professional.',\n  message: ok ? '' : 'Audit service is busy or waking up. Please try again in a minute.' };\nreturn [{ json: { response, channel: 'web:' + lead.site, niche: lead.audit_type, country: lead.country, currency: a.currency || lead.currency, quoted: num(q), fair: num(f), flag_count: flags.length, ok, contact: lead.visitor_email, raw_audit: ok ? a : {} } }];\n"
+      },
+      "id": "5bdad838-1729-4b11-a5b1-87a9edb34f44",
+      "name": "Attach Lead Info",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        544,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.response) }}",
+        "options": {}
+      },
+      "id": "967cfe95-94f2-42e5-b9c6-859a4fac0a62",
+      "name": "Respond to Site",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        784,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO audits (channel, niche, country, currency, quoted_total, fair_target_total, flags, ok, contact, raw) VALUES ($1::text,$2::text,$3::text,$4::text,$5::numeric,$6::numeric,$7::int,$8::boolean,$9::text,$10::jsonb) RETURNING id;",
+        "options": {
+          "queryReplacement": "={{ [$json.channel, $json.niche, $json.country, $json.currency, $json.quoted, $json.fair, $json.flag_count, $json.ok, $json.contact, JSON.stringify($json.raw_audit || {})] }}"
+        }
+      },
+      "id": "88508492-ef64-4102-8312-b4c017e451b7",
+      "name": "Log Audit",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        784,
+        448
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "ckYlE2XlyDpNFCAP",
+          "name": "Auditor DB"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Website Form Webhook": {
+      "main": [
+        [
+          {
+            "node": "Route Audit Type",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Audit Type": {
+      "main": [
+        [
+          {
+            "node": "Run Render Audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Render Audit": {
+      "main": [
+        [
+          {
+            "node": "Attach Lead Info",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Attach Lead Info": {
+      "main": [
+        [
+          {
+            "node": "Log Audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Audit": {
+      "main": [
+        [
+          {
+            "node": "Respond to Site",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "h24SonDOAqFs3nio",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "3c95a925-53fb-409b-af3f-9f92ed3c5de3",
+  "meta": {
+    "instanceId": "8d982950e5174da5b841c1b3cf6a8e133e6aa8e263404291eb672e10689a580c"
+  },
+  "nodeGroups": [],
+  "id": "zXiJIsiBCD2Wf1fX",
+  "tags": []
+}

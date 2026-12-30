@@ -1,4 +1,4 @@
-name: 24/7 Autonomous Bots
+name: 24/7 Autonomous Agent Chain
 
 on:
   schedule:
@@ -20,17 +20,23 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Run autonomous bots script
+      - name: Run autonomous agent chain + handoffs
         env:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          FACEBOOK_PAGE_ID: ${{ secrets.FACEBOOK_PAGE_ID }}
+          FACEBOOK_PAGE_ACCESS_TOKEN: ${{ secrets.FACEBOOK_PAGE_ACCESS_TOKEN }}
+          LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
+          LINKEDIN_AUTHOR_URN: ${{ secrets.LINKEDIN_AUTHOR_URN }}
+          X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
+          SOCIAL_WEBHOOK_URL: ${{ secrets.SOCIAL_WEBHOOK_URL }}
         run: node scripts/run-autonomous-bots.mjs
 
-      - name: Commit changes
+      - name: Commit agent outputs & handoffs
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add .
+          git add data/tasks.json data/social-queue.json data/daily-brief.json
           if ! git diff --staged --quiet; then
-            git commit -m "feat: add 24/7 autonomous GitHub Actions bot runner and fix API proxy"
+            git commit -m "chore: autonomous agent chain & handoff updates"
             git push origin main
           fi

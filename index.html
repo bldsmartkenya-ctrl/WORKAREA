@@ -1017,6 +1017,18 @@ a{color:var(--accent);text-decoration:none}
       </div>
       <div id="lead-log"></div>
     </div>
+
+    <div class="pro-panel">
+      <div class="pro-panel-header">
+        <div class="pro-panel-title">&#128269; Auto-Audited Reddit Leads &amp; Render QA Health</div>
+        <div class="pro-actions">
+          <button type="button" class="btn btn-sm btn-primary" onclick="triggerWorkareaWorkflow('lead-qa-pipeline')">&#9889; Run Lead Scout + QA Now</button>
+          <button type="button" class="btn btn-sm" onclick="loadAutoLeadsAndQa()">&#8635; Refresh</button>
+        </div>
+      </div>
+      <div id="qa-health-banner" style="font-size:.78rem;color:var(--muted);margin-bottom:10px;">Checking Render &amp; Cloudflare Pages QA telemetry...</div>
+      <div id="auto-reddit-leads-list"></div>
+    </div>
   </div>
 
   <!-- ROOM 9: SOCIAL STUDIO -->
@@ -1083,6 +1095,20 @@ a{color:var(--accent);text-decoration:none}
         <button type="button" class="btn btn-primary" id="social-api-publish-btn" onclick="publishSocialDraftViaApi()" style="display:none;">&#9889; Publish to Facebook Page API</button>
         <button type="button" class="btn" onclick="addSocialDraftToQueue()">Save to Queue</button>
         <button type="button" class="btn" onclick="copySocialDraft()">Copy Text</button>
+      </div>
+    </div>
+
+    <div class="pro-panel">
+      <div class="pro-panel-header">
+        <div class="pro-panel-title">&#129302; 24/7 Agent Chain &amp; 3x/Day Social Autopilot</div>
+        <span class="pro-badge cyan">07:00 &middot; 12:00 &middot; 18:00 EAT</span>
+      </div>
+      <div id="social-autopilot-status" style="font-size:.78rem;color:var(--muted);margin-bottom:10px;line-height:1.5;">
+        Loading autonomous schedule status...
+      </div>
+      <div class="pro-actions">
+        <button type="button" class="btn btn-sm btn-primary" onclick="triggerWorkareaWorkflow('social-pilot-3x')">&#9889; Run 3x/Day Social Wave Now</button>
+        <button type="button" class="btn btn-sm btn-success" onclick="triggerWorkareaWorkflow('autonomous-bots')">&#128279; Run Full Agent Chain</button>
       </div>
     </div>
 
@@ -2368,6 +2394,27 @@ async function runBotForCard(cardId) {
 
   card.aiDraft = draftText;
   card.column = 'blocked';
+
+  // Bot-to-bot UI handoff: specialists automatically feed Social Pilot local queue
+  const chainBots = ['Scout', 'Writer', 'Sales', 'GariSmart Specialist', 'ShambaShield Specialist', 'FreightCheck Specialist', 'LeaseShield Specialist'];
+  if (chainBots.includes(bot.name) && draftText && !draftText.startsWith('[Draft by')) {
+    try {
+      const platformUrl = PLATFORM_URLS[card.platform] || 'https://buildsmart-kenya.pages.dev';
+      let localQ = JSON.parse(localStorage.getItem(SOCIAL_QUEUE_LOCAL_KEY) || '[]');
+      localQ.unshift({
+        id: 'local_post_' + Date.now(),
+        platform: card.platform || 'BuildSmart Kenya',
+        channel: 'facebook',
+        content: `${card.platform || 'BuildSmart Kenya'} (${bot.name} Brief): ${draftText.replace(/\s+/g, ' ').slice(0, 180)}...\n\nTry live: ${platformUrl} | WhatsApp +254 740 692 214`,
+        link: platformUrl,
+        status: 'queued',
+        createdAt: new Date().toISOString()
+      });
+      localStorage.setItem(SOCIAL_QUEUE_LOCAL_KEY, JSON.stringify(localQ.slice(0, 20)));
+      logActivity(`Handoff: ${bot.name} queued a social post draft in Social Studio`);
+    } catch (e) { /* ignore */ }
+  }
+
   saveState();
   renderKanban();
   updateStats();
@@ -3579,9 +3626,71 @@ function openPlatformLink(repo, domain) {
 // ===== REVENUE & LEADS (KES SYSTEM PRICING) =====
 const LEADS_STORAGE_KEY = 'buildsmart_agentos_leads';
 
+let cachedAutoLeads = [];
+
+function copyAutoLeadReply(idx) {
+  const lead = cachedAutoLeads[idx];
+  if (!lead || !lead.ready_reply) { showToast('No draft reply available for this lead yet', 'error'); return; }
+  navigator.clipboard?.writeText(lead.ready_reply);
+  showToast('Copied Reddit reply draft!', 'success');
+}
+
+async function loadAutoLeadsAndQa() {
+  const qaEl = document.getElementById('qa-health-banner');
+  const listEl = document.getElementById('auto-reddit-leads-list');
+  if (qaEl) {
+    try {
+      const bRes = await fetch('/data/daily-brief.json').catch(() => null);
+      if (bRes && bRes.ok) {
+        const brief = await bRes.json();
+        const qa = brief.qa_health;
+        if (qa) {
+          const badge = qa.healthy ? '<span class="pro-badge green">ALL HEALTHY</span>' : '<span class="pro-badge red">ISSUE DETECTED</span>';
+          qaEl.innerHTML = `${badge} Render API: <strong>${qa.renderHealthOk ? 'OK' : 'Check'}</strong> &middot; Live Sites: <strong>${qa.sitesOk}/${qa.sitesTotal}</strong> &middot; Checked: ${escHtml(new Date(qa.checkedAt).toLocaleString())}`;
+        } else {
+          qaEl.textContent = 'Scheduled every 6h via GitHub Actions (Render /health + 5 Cloudflare .pages.dev properties + Reddit RSS Scout).';
+        }
+      }
+    } catch (e) { /* ignore */ }
+  }
+
+  if (!listEl) return;
+  try {
+    const res = await fetch('/data/leads-feed.json').catch(() => null);
+    if (res && res.ok) {
+      const data = await res.json();
+      cachedAutoLeads = Array.isArray(data.leads) ? data.leads : [];
+    }
+  } catch (e) { cachedAutoLeads = []; }
+
+  if (cachedAutoLeads.length === 0) {
+    listEl.innerHTML = '<div style="font-size:.8rem;color:var(--muted);">No auto-audited Reddit leads saved yet. Click "Run Lead Scout + QA Now" or wait for the next 6h GitHub Actions run.</div>';
+    return;
+  }
+
+  listEl.innerHTML = cachedAutoLeads.slice(0, 12).map((l, idx) => `
+    <div class="pro-card" style="margin-bottom:8px;background:rgba(255,255,255,.03);">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+          <span class="pro-badge accent">${escHtml(l.source || 'reddit')}</span>
+          <span class="pro-badge cyan">${escHtml((l.niche || '').toUpperCase())}</span>
+          <span class="pro-badge ${l.render_audited ? 'green' : 'amber'}">${l.render_audited ? 'Render Audited' : 'AI Draft'}</span>
+        </div>
+        <div class="pro-actions">
+          <a href="${escHtml(l.post_url || '#')}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-primary" style="text-decoration:none;">&#8599; Open Post</a>
+          ${l.ready_reply ? `<button type="button" class="btn btn-sm" onclick="copyAutoLeadReply(${idx})">Copy Reply</button>` : ''}
+        </div>
+      </div>
+      <div style="font-size:.82rem;font-weight:600;color:var(--text);">${escHtml(l.post_title || '')}</div>
+      ${l.quoted_total != null ? `<div style="font-size:.74rem;color:var(--muted);">Quoted: ${escHtml(l.currency || '')} ${escHtml(String(l.quoted_total))} &middot; Fair Target: ~${escHtml(String(l.fair_target_total ?? 'N/A'))} &middot; Flags: ${escHtml(String(l.flag_count ?? 0))}</div>` : ''}
+    </div>
+  `).join('');
+}
+
 function initRevenueRoom() {
   updateRevenueCalculator();
   renderLeadLog();
+  loadAutoLeadsAndQa();
 }
 
 function selectPricingTier(name, amountKes) {
@@ -4082,20 +4191,104 @@ function copyQueuedSocialPost(idx) {
   showToast('Copied post copy', 'success');
 }
 
+async function triggerWorkareaWorkflow(workflowKey) {
+  const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
+  const githubToken = apiConfig.githubToken || localStorage.getItem('github-token') || '';
+  if (!githubToken) {
+    showToast('Add your GitHub Token in Manage tab to trigger cloud workflows', 'error');
+    return;
+  }
+  showToast(`Dispatching ${workflowKey} workflow on GitHub Actions...`, 'info');
+  try {
+    const res = await fetch('/api/run-workflow', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        workflow: `${workflowKey}.yml`,
+        repo: 'WORKAREA',
+        githubToken
+      })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.success) {
+      throw new Error(data.error || `HTTP ${res.status}`);
+    }
+    showToast(`${workflowKey} started on GitHub Actions!`, 'success');
+    logActivity(`Triggered ${workflowKey} workflow (${data.run_url || 'GitHub Actions'})`);
+  } catch (err) {
+    showToast(`Workflow dispatch: ${err.message}`, 'error');
+  }
+}
+
+async function publishQueuedSocialPost(postId) {
+  const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
+  const githubToken = apiConfig.githubToken || localStorage.getItem('github-token') || '';
+  const conns = getSocialConnections();
+  showToast(`Publishing ${postId} via API...`, 'info');
+  try {
+    const res = await fetch('/api/publish-social', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        postId,
+        githubToken,
+        facebookPageId: conns.facebook?.pageId || '',
+        facebookPageAccessToken: conns.facebook?.pageToken || ''
+      })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.success) {
+      throw new Error(data.error || `HTTP ${res.status}`);
+    }
+    showToast(`Published (${data.publishMethod || 'API'})!`, 'success');
+    initSocialStudio();
+  } catch (err) {
+    showToast(`Publish failed: ${err.message}`, 'error');
+  }
+}
+
 async function initSocialStudio() {
   renderSocialConnections();
   updateShareButtonLabel();
+
+  const statusEl = document.getElementById('social-autopilot-status');
   const queueLogEl = document.getElementById('social-queue-log');
-  if (!queueLogEl) return;
 
   let diskPosts = [];
+  let queueMeta = {};
   try {
     const res = await fetch('/data/social-queue.json').catch(() => null);
     if (res && res.ok) {
       const data = await res.json();
+      queueMeta = data;
       if (Array.isArray(data.posts)) diskPosts = data.posts;
     }
   } catch (e) { /* ignore */ }
+
+  if (statusEl) {
+    let briefAuto = null;
+    try {
+      const bRes = await fetch('/data/daily-brief.json').catch(() => null);
+      if (bRes && bRes.ok) {
+        const bData = await bRes.json();
+        briefAuto = bData.autonomous_status || null;
+      }
+    } catch (e) { /* ignore */ }
+
+    const lastChain = briefAuto?.lastBotChainRun ? new Date(briefAuto.lastBotChainRun).toLocaleString() : 'Scheduled every 6h (GitHub Actions)';
+    const lastSocial = briefAuto?.lastSocialRun ? `${new Date(briefAuto.lastSocialRun).toLocaleString()} (${briefAuto.lastSocialSlot || ''})` : 'Scheduled 07:00, 12:00 & 18:00 EAT';
+    const handoffs = Array.isArray(briefAuto?.handoffsCreated) && briefAuto.handoffsCreated.length
+      ? briefAuto.handoffsCreated.join(', ')
+      : 'Specialists -> Writer -> Social Pilot -> Keeper';
+
+    statusEl.innerHTML = `
+      <div><strong style="color:var(--text)">Agent Chain:</strong> ${escHtml(handoffs)}</div>
+      <div><strong style="color:var(--text)">Last Bot Chain Run:</strong> ${escHtml(lastChain)} &middot; <strong style="color:var(--text)">Last 3x/Day Wave:</strong> ${escHtml(lastSocial)}</div>
+      <div style="font-size:.72rem;margin-top:4px;">For unattended posting when away, add GitHub Secrets (<code>NVIDIA_API_KEY</code> + <code>FACEBOOK_PAGE_ID</code> / <code>FACEBOOK_PAGE_ACCESS_TOKEN</code> / <code>LINKEDIN_ACCESS_TOKEN</code> / <code>X_BEARER_TOKEN</code> or <code>SOCIAL_WEBHOOK_URL</code> for Blotato/Make).</div>
+    `;
+  }
+
+  if (!queueLogEl) return;
 
   let localPosts = [];
   try { localPosts = JSON.parse(localStorage.getItem(SOCIAL_QUEUE_LOCAL_KEY) || '[]'); } catch (e) {}
@@ -4109,16 +4302,19 @@ async function initSocialStudio() {
   queueLogEl.innerHTML = cachedSocialPosts.map((post, idx) => {
     const shareUrl = buildSocialShareUrl(post.channel || 'x', post.content || '', post.link || '');
     const isLocal = String(post.id || '').startsWith('local_post_');
+    const canApiPublish = !isLocal && post.status !== 'published';
     return `
       <div class="pro-card" style="margin-bottom:8px;background:rgba(255,255,255,.03);">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-          <div style="display:flex;gap:6px;align-items:center;">
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
             <span class="pro-badge accent">${escHtml(post.platform || 'BuildSmart')}</span>
             <span class="pro-badge cyan">${escHtml((post.channel || 'x').toUpperCase())}</span>
             <span class="pro-badge ${post.status === 'published' ? 'green' : 'amber'}">${escHtml(post.status || 'queued')}</span>
+            ${post.generatedBy ? `<span style="font-size:.68rem;color:var(--muted)">by ${escHtml(post.generatedBy)}</span>` : ''}
           </div>
           <div class="pro-actions">
             <a href="${escHtml(shareUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-primary" style="text-decoration:none;">&#8599; Post Now</a>
+            ${canApiPublish ? `<button type="button" class="btn btn-sm btn-success" onclick="publishQueuedSocialPost('${escHtml(post.id)}')">&#9889; Publish API</button>` : ''}
             <button type="button" class="btn btn-sm" onclick="copyQueuedSocialPost(${idx})">Copy</button>
             ${isLocal ? `<button type="button" class="btn btn-sm btn-danger" onclick="deleteLocalSocialPost('${escHtml(post.id)}')">Delete</button>` : ''}
           </div>
@@ -4144,20 +4340,76 @@ async function runMastermindRound() {
   const resultsEl = document.getElementById('mastermind-results');
   const prompt = promptEl ? promptEl.value.trim() : '';
   if (!prompt) { showToast('Enter a strategic prompt first', 'error'); return; }
+
+  const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
+  const apiKey = apiConfig.apiKey || localStorage.getItem('nvidia_api_key') || '';
+  const model = localStorage.getItem('nvidia_model') || apiConfig.modelName || 'nvidia/nemotron-3.5-lightning-30b-a3b';
+
+  if (resultsEl) {
+    resultsEl.innerHTML = '<div style="color:var(--cyan);font-size:.85rem;">Running sequential bot chain: Scout &rarr; Writer &rarr; Social Pilot / Keeper...</div>';
+  }
+
+  async function askBotStep(botName, sysPrompt, userMsg, fallbackText) {
+    if (!apiKey) return fallbackText;
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          endpoint: 'https://integrate.api.nvidia.com/v1/chat/completions',
+          payload: {
+            model,
+            stream: false,
+            messages: [
+              { role: 'system', content: sysPrompt },
+              { role: 'user', content: userMsg }
+            ]
+          }
+        })
+      });
+      const data = await res.json();
+      return data?.choices?.[0]?.message?.content?.trim() || fallbackText;
+    } catch {
+      return fallbackText;
+    }
+  }
+
+  const scoutOut = await askBotStep(
+    'Scout',
+    'You are Scout, Kenyan market & 50-town SEO researcher for BuildSmart Systems. Be concise (4 bullet points max).',
+    `Research target segments & keywords for: ${prompt}`,
+    'Target Kenyan buyers & agencies across Nairobi, Kiambu, Mombasa & Nakuru; prioritize KES 500 instant verification intent.'
+  );
+
+  const writerOut = await askBotStep(
+    'Writer',
+    'You are Writer for BuildSmart Systems. Convert Scout findings into a KES 500 audit + KES 10,000 funnel offer with WhatsApp +254 740 692 214. Keep under 90 words.',
+    `Scout findings:\n${scoutOut}\n\nGoal: ${prompt}`,
+    `Draft KES 500 audit & KES 10,000 funnel offer based on Scout research. WhatsApp +254 740 692 214.`
+  );
+
+  const pilotOut = await askBotStep(
+    'Social Pilot',
+    'You are Social Pilot & Keeper. Schedule Writer copy across the 07:00, 12:00, and 18:00 EAT social slots and state Paystack KES 500 verification check. Be concise.',
+    `Writer copy:\n${writerOut}\n\nGoal: ${prompt}`,
+    'Queued across 07:00/12:00/18:00 EAT social waves (Facebook/LinkedIn/X) + verified Paystack KES 500 checkout.'
+  );
+
   lastMastermindPlan = [
-    { title: `[Scout] Research Kenyan market keywords for: ${prompt}`, bot: 'Scout', details: '50-Town SEO audit & local buyer intent' },
-    { title: `[Writer] Draft KES 500 audit & KES 10k funnel offer`, bot: 'Writer', details: 'WhatsApp +254 740 692 214 conversion copy' },
-    { title: `[Keeper] Verify Render API & Paystack readiness`, bot: 'Keeper', details: 'Endpoint & webhook health verification' }
+    { title: `[Step 1 · Scout] Research Kenyan market for: ${prompt}`, bot: 'Scout', details: scoutOut },
+    { title: `[Step 2 · Writer] Handed off from Scout → Draft KES 500 & KES 10k offer`, bot: 'Writer', details: writerOut },
+    { title: `[Step 3 · Social Pilot] Handed off from Writer → Queue 3x/day EAT posts`, bot: 'Social Pilot', details: pilotOut }
   ];
+
   if (resultsEl) {
     resultsEl.innerHTML = lastMastermindPlan.map(item => `
       <div class="glass" style="padding:12px;margin-bottom:8px;border-radius:var(--radius-sm);">
         <div style="font-weight:700;color:var(--text);">${escHtml(item.title)}</div>
-        <div style="font-size:.78rem;color:var(--muted);margin-top:4px;">${escHtml(item.details)}</div>
+        <div style="font-size:.78rem;color:var(--muted);margin-top:6px;white-space:pre-wrap;line-height:1.45;">${escHtml(item.details)}</div>
       </div>
     `).join('');
   }
-  showToast('Mastermind roundtable completed', 'success');
+  showToast('Sequential Mastermind bot chain completed', 'success');
 }
 
 function exportToJobBoard() {

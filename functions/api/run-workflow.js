@@ -42,12 +42,28 @@ const WORKFLOWS = {
     repo: 'WORKAREA',
     file: 'report-gen.yml',
     description: 'Generate weekly performance report'
+  },
+  'autonomous-bots': {
+    repo: 'WORKAREA',
+    file: 'autonomous-bots.yml',
+    description: 'Run 24/7 specialist agent chain and bot-to-bot handoffs'
+  },
+  'social-pilot-3x': {
+    repo: 'WORKAREA',
+    file: 'social-pilot-3x.yml',
+    description: 'Generate and publish scheduled Social Pilot wave (07:00, 12:00, 18:00 EAT)'
+  },
+  'lead-qa-pipeline': {
+    repo: 'WORKAREA',
+    file: 'lead-qa-pipeline.yml',
+    description: 'Scan Reddit leads, generate content/niche insights, and verify Render QA health'
   }
 };
 
 export async function onRequestPost(context) {
   try {
     const body = await context.request.json();
+    const env = context.env || {};
     const {
       task = '',
       target_url = '',
@@ -58,19 +74,21 @@ export async function onRequestPost(context) {
       inputs = {}
     } = body;
 
+    const ghToken = githubToken || env.GITHUB_TOKEN || '';
+
     if (!task && !workflow) {
       return json({ error: 'Missing required: task or workflow name' }, 400);
     }
 
-    if (!githubToken) {
-      return json({ error: 'GitHub token required to trigger workflows' }, 400);
+    if (!ghToken) {
+      return json({ error: 'GitHub token required to trigger workflows (add in Manage tab)' }, 400);
     }
 
     const headers = {
       'Accept': 'application/vnd.github.v3+json',
       'Content-Type': 'application/json',
       'User-Agent': 'Caspian-Workflow/1.0',
-      'Authorization': `Bearer ${githubToken}`
+      'Authorization': `Bearer ${ghToken}`
     };
 
     async function gh(path, opts = {}) {

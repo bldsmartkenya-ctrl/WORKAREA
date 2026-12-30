@@ -1,0 +1,301 @@
+{
+  "name": "07 - Personalized B2B Partner Outreach Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 07 - B2B Partner Outreach (draft-only)\nPOST `{ company, niche, email, country, currency, sample_text }` with your Header Auth token. Creates a 20-audit trial key, runs a sample audit, and emails YOU a pitch draft with the trial key attached. Never emails the prospect.\n\nCheck anti-spam / data-protection rules (CAN-SPAM, GDPR, Kenya DPA) before sending.\n\n**v5:** needs credentials `Auditor DB` (Postgres) and `Auditor API Key` (Header Auth: name `x-api-key`) - see README.",
+        "height": 150,
+        "width": 520,
+        "color": 4
+      },
+      "id": "83af2f13-9460-4a10-9556-4f15258c0fe1",
+      "name": "Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "b2b-outreach-draft",
+        "authentication": "headerAuth",
+        "options": {}
+      },
+      "id": "2351ddf6-c340-4db9-b0cb-a373a67deb4b",
+      "name": "Prospect Input Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        16,
+        256
+      ],
+      "webhookId": "8698ceeb-c616-4232-a4ce-81dfbb03c26b",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "4mSKrUC8m0TI4UPE",
+          "name": "Outreach Webhook Auth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const b = $input.first().json.body || $input.first().json;\nconst allowed = ['construction', 'mechanic', 'solar', 'medical', 'lease'];\nconst niche = allowed.includes(String(b.niche || '').toLowerCase()) ? String(b.niche).toLowerCase() : 'solar';\nreturn [{ json: { company: b.company || 'Partner Team', email: b.email || '', niche, country: b.country || 'Auto-detect', currency: b.currency || 'Auto-detect', sample_text: b.sample_text || '12x 450W panels $5,400, 5kW inverter $2,200, 10kWh battery $4,800, install $2,130. Total $14,530.' } }];"
+      },
+      "id": "c98318d5-ea23-4689-983a-d6bf8b77d28c",
+      "name": "Prepare Prospect",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        256,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "WITH k AS (SELECT 'sk_' || replace(gen_random_uuid()::text,'-','') || replace(gen_random_uuid()::text,'-','') AS key), ins AS (INSERT INTO api_keys (key_hash, email, plan, monthly_quota, sale_id) SELECT encode(sha256(convert_to(k.key,'UTF8')),'hex'), $1::text, 'trial', 20, $2::text FROM k RETURNING id) SELECT k.key AS trial_key FROM k, ins;",
+        "options": {
+          "queryReplacement": "={{ [$json.email || ('prospect-' + $json.company), 'trial-' + $json.company] }}"
+        }
+      },
+      "id": "b72c3e85-dc36-417b-bd35-d5d39f761535",
+      "name": "Issue Trial Key",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        256,
+        336
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "ckYlE2XlyDpNFCAP",
+          "name": "Auditor DB"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://global-auditor-api.onrender.com/audit/{{ $('Prepare Prospect').first().json.niche }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $('Prepare Prospect').first().json.sample_text, document_urls: [], context_hint: 'Auto-detect', country: $('Prepare Prospect').first().json.country, currency: $('Prepare Prospect').first().json.currency }) }}",
+        "options": {
+          "timeout": 90000
+        }
+      },
+      "id": "8bbfceea-ace9-471f-811f-5bef0080e0b2",
+      "name": "Run Custom Niche Audit",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        528,
+        256
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "igQrC3TwaVLGhfO1",
+          "name": "Auditor API Key"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const p = $('Prepare Prospect').first().json;\nconst raw = $input.first().json || {};\nif (raw.error) throw new Error('Audit failed');\nconst audit = JSON.stringify(raw).slice(0, 2500);\nconst prompt = `Write a short, friendly 120-word cold email to ${p.company} offering to embed a \"Free AI ${p.niche} Quote Check\" widget on their site powered by our API ($79/mo or $299 Done-For-You install). Include 2 specific findings from this sample audit to prove it works:\\n${audit}`;\nreturn [{ json: { to_email: p.email, company: p.company, prompt } }];"
+      },
+      "id": "23915090-b3b8-4e63-9c3b-91f8a4c822e4",
+      "name": "Build Pitch Prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        768,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ contents: [{ parts: [{ text: $json.prompt }] }] }) }}",
+        "options": {
+          "timeout": 45000
+        }
+      },
+      "id": "ebade7de-2e67-4e6e-ab2f-dbcf2ca4383a",
+      "name": "Draft Partner Email",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1008,
+        256
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "DCZi115vIhqtk42p",
+          "name": "Gemini API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst p = $('Build Pitch Prompt').first().json;\nconst key = $('Issue Trial Key').first().json.trial_key;\nconst draft = $input.first().json?.candidates?.[0]?.content?.parts?.[0]?.text;\nif (!draft) throw new Error('Gemini returned no draft');\nconst full = draft + `\\n\\nFree trial key (20 audits): ${key}\\nDocs: https://global-auditor-api.onrender.com/docs  (send it as header x-api-key)`;\nreturn [{ json: { prospect_company: p.company, prospect_email: p.to_email, draft_email: full, status: 'DRAFT - review before sending' } }];\n"
+      },
+      "id": "18cd4440-a978-4d7e-be5a-bcda81d631a0",
+      "name": "Extract Email Draft",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1024,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "bldsmartkenya@gmail.com",
+        "subject": "=Outreach draft: {{ $json.prospect_company }}",
+        "message": "=To: {{ $json.prospect_email }}\n\n{{ $json.draft_email }}",
+        "options": {}
+      },
+      "id": "b3c8567c-742b-4f8f-a233-6953f14f4654",
+      "name": "Send Draft To Me",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1248,
+        336
+      ],
+      "webhookId": "f972defa-bc1f-4413-9fac-98c54447ff28",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Q27A76utVxb2Ew48",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Prospect Input Webhook": {
+      "main": [
+        [
+          {
+            "node": "Prepare Prospect",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Prospect": {
+      "main": [
+        [
+          {
+            "node": "Issue Trial Key",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Issue Trial Key": {
+      "main": [
+        [
+          {
+            "node": "Run Custom Niche Audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Custom Niche Audit": {
+      "main": [
+        [
+          {
+            "node": "Build Pitch Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Pitch Prompt": {
+      "main": [
+        [
+          {
+            "node": "Draft Partner Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Draft Partner Email": {
+      "main": [
+        [
+          {
+            "node": "Extract Email Draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Email Draft": {
+      "main": [
+        [
+          {
+            "node": "Send Draft To Me",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "h24SonDOAqFs3nio",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "08f75ac8-3073-4928-a238-c89c63210f35",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8d982950e5174da5b841c1b3cf6a8e133e6aa8e263404291eb672e10689a580c"
+  },
+  "nodeGroups": [],
+  "id": "NefGVOUo2b5CR0nc",
+  "tags": []
+}

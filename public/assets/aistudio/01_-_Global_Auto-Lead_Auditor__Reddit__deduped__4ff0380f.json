@@ -1,0 +1,456 @@
+{
+  "name": "01 - Global Auto-Lead Auditor (Reddit, deduped)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 01 - Global Auto-Lead Auditor\nReddit only: r/solar, r/MechanicAdvice, r/Construction, r/Kenya, r/UKPersonalFinance, r/CarTalkUK. Each match is claimed in the `leads` table first (unique post URL), so a post is never audited twice. Max 5 new posts per run. Country/currency come from the subreddit.\n\n**Drafts only**, no promo link in replies; check each subreddit's self-promo rules. Output also lands in `audits`.\n\n**v5:** needs credentials `Auditor DB` (Postgres) and `Auditor API Key` (Header Auth: name `x-api-key`) - see README.",
+        "height": 220,
+        "width": 560,
+        "color": 4
+      },
+      "id": "8912c962-0fbd-4323-8779-3f980b8e0655",
+      "name": "Setup & Platform Notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 6
+            }
+          ]
+        }
+      },
+      "id": "93f2ae86-5f01-4155-ad9b-4aebbae39e3d",
+      "name": "Every 6 Hours",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://www.reddit.com/r/solar/new/.rss",
+        "options": {}
+      },
+      "id": "6e72ab7a-d69a-4074-b7c5-36388aea9d92",
+      "name": "Reddit Solar RSS",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1,
+      "position": [
+        256,
+        208
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "https://www.reddit.com/r/MechanicAdvice/new/.rss",
+        "options": {}
+      },
+      "id": "1b127fc1-6b65-4afc-b6e4-63bfa13df3f4",
+      "name": "Reddit Mechanic RSS",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1,
+      "position": [
+        256,
+        368
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "https://www.reddit.com/r/Construction/new/.rss",
+        "options": {}
+      },
+      "id": "b9701285-c593-4d80-aacc-d45f1457f2be",
+      "name": "Reddit Construction RSS",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1,
+      "position": [
+        256,
+        528
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "https://www.reddit.com/r/Kenya/new/.rss",
+        "options": {}
+      },
+      "id": "96e4788b-974c-483a-9c04-c4b73e1f42d2",
+      "name": "Reddit Kenya RSS",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1,
+      "position": [
+        80,
+        656
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "https://www.reddit.com/r/UKPersonalFinance/new/.rss",
+        "options": {}
+      },
+      "id": "d4d940b5-0ad6-41ed-a6de-e9af40e9e03f",
+      "name": "Reddit UK Finance RSS",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1,
+      "position": [
+        80,
+        784
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "https://www.reddit.com/r/CarTalkUK/new/.rss",
+        "options": {}
+      },
+      "id": "3b77fb69-c78b-4c76-9cae-ecc6dea87d63",
+      "name": "Reddit UK Cars RSS",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1,
+      "position": [
+        80,
+        896
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "numberInputs": 6
+      },
+      "id": "0510e5ef-0f06-4b82-8917-0fb4a5477ea9",
+      "name": "Combine All Feeds",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        528,
+        416
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const kw = /[$£€]\\s?\\d|\\b(ksh|kes)\\b|\\bquote\\b|\\bestimate\\b|\\bproposal\\b|\\bbid\\b|\\binvoice\\b|\\bbill\\b|\\bovercharg|\\blease\\b|\\bdeposit\\b|\\bkwh\\b|\\bkwp\\b|\\binverter\\b|\\bbrakes?\\b|\\brepair|\\bfundi\\b/i;\nconst regions = { kenya: ['Kenya','KES'], nairobi: ['Kenya','KES'], ukpersonalfinance: ['United Kingdom','GBP'], cartalkuk: ['United Kingdom','GBP'] };\nconst seen = new Set();\nconst out = [];\nfor (const it of $input.all()) {\n  if (it.json.error) continue;\n  const link = String(it.json.link || '');\n  if (!link || seen.has(link)) continue;\n  const title = String(it.json.title || '');\n  const body = String(it.json.contentSnippet || it.json.content || '').replace(/<[^>]+>/g, ' ').replace(/\\s+/g, ' ').trim();\n  const clean = (title + '\\n\\n' + body).slice(0, 4000);\n  if (!kw.test(clean)) continue;\n  let niche = null;\n  if (/\\b(solar|inverter|kwh|kwp|pv panels?|solar panels?)\\b/i.test(clean)) niche = 'solar';\n  else if (/\\b(mechanic|brakes?|rotors?|garage|engine|transmission|oil change|mot)\\b/i.test(clean)) niche = 'mechanic';\n  else if (/\\b(hospital|medical|dental|cpt|clinic|er visit|copay|nhif|sha)\\b/i.test(clean)) niche = 'medical';\n  else if (/\\b(lease|landlord|tenant|eviction|caretaker)\\b/i.test(clean)) niche = 'lease';\n  else if (/\\b(contractor|renovation|remodel|roof|foundation|boq|bid|fundi|mabati|cabro)\\b/i.test(clean)) niche = 'construction';\n  if (!niche) continue;\n  const m = link.match(/\\/r\\/([^/]+)/i);\n  const sub = m ? m[1].toLowerCase() : '';\n  const [country, currency] = regions[sub] || ['Auto-detect', 'Auto-detect'];\n  seen.add(link);\n  out.push({ json: { source: sub ? 'reddit/' + sub : 'rss', niche, country, currency, post_title: title, post_url: link, clean_text: clean } });\n  if (out.length >= 30) break;\n}\nreturn out;"
+      },
+      "id": "796aff90-efa4-4927-a287-d62f16965fe3",
+      "name": "Filter & Route by Niche",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        768,
+        416
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO leads (source, post_url, post_title, niche, country, currency, clean_text) VALUES ($1::text,$2::text,$3::text,$4::text,$5::text,$6::text,$7::text) ON CONFLICT (post_url) DO NOTHING RETURNING source, post_url, post_title, niche, country, currency, clean_text;",
+        "options": {
+          "queryReplacement": "={{ [$json.source, $json.post_url, $json.post_title, $json.niche, $json.country, $json.currency, $json.clean_text] }}"
+        }
+      },
+      "id": "230ac196-5379-490d-91ef-3f9b218f5326",
+      "name": "Claim New Posts",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1008,
+        400
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "ckYlE2XlyDpNFCAP",
+          "name": "Auditor DB"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "maxItems": 5
+      },
+      "id": "3c81138e-9c62-42b8-8859-5e951337be64",
+      "name": "Limit New Posts",
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://global-auditor-api.onrender.com/audit/{{ $json.niche }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.clean_text, document_urls: [], context_hint: 'Auto-detect', country: $json.country, currency: $json.currency }) }}",
+        "options": {
+          "timeout": 90000
+        }
+      },
+      "id": "d42c65e6-56cc-40ea-8570-44168d3d1cff",
+      "name": "Audit via Render API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1408,
+        400
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "igQrC3TwaVLGhfO1",
+          "name": "Auditor API Key"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const isOk = a => a && !a.error && (a.quoted_total !== undefined || a.billed_total !== undefined || a.document_type !== undefined);\nconst num = v => { const n = Number(String(v ?? '').replace(/[^0-9.\\-]/g, '')); return isFinite(n) && String(v ?? '') !== '' ? n : null; };\n\nconst srcList = $('Limit New Posts').all();\nconst res = [];\n$input.all().forEach((it, i) => {\n  const src = srcList[i] ? srcList[i].json : {};\n  const a = it.json || {};\n  const ok = isOk(a);\n  const cur = a.currency || src.currency || 'USD';\n  const q = a.quoted_total ?? a.billed_total ?? 'N/A';\n  const fair = a.fair_target_total ?? 'N/A';\n  const flagsRaw = a.red_flags || a.risk_flags || a.technical_and_risk_flags; const flags = Array.isArray(flagsRaw) ? flagsRaw : [];\n  const flagText = flags.slice(0, 3).map(x => '- ' + (typeof x === 'string' ? x : (x.issue || x.title || JSON.stringify(x)))).join('\\n');\n  const readyReply = ok ? [`Quick breakdown (${cur} ${q}):`, fair !== 'N/A' ? `Fair target: ~${cur} ${fair}` : '', flagText, '(Estimate only, not professional advice.)'].filter(Boolean).join('\\n\\n') : '';\n  const socialDraft = ok ? `Just audited a real ${src.niche || 'quote'} (${cur} ${q} vs ~${cur} ${fair} fair target). Full n8n pack + API: https://kiigu.gumroad.com` : '';\n  res.push({ json: { channel: 'reddit', niche: src.niche || '', country: src.country || 'Auto-detect', currency: cur, quoted: num(q), fair: num(fair), flag_count: flags.length, ok, contact: src.post_url || '', post_title: src.post_title || '', post_url: src.post_url || '', ready_reply: readyReply, social_post_draft: socialDraft, status: 'DRAFT - review before posting; check subreddit self-promo rules', raw_audit: a } });\n});\nreturn res;\n"
+      },
+      "id": "f3af4d98-e6c0-432f-a30a-ac52e4106098",
+      "name": "Format Reply & Social Post",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1600,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO audits (channel, niche, country, currency, quoted_total, fair_target_total, flags, ok, contact, raw) VALUES ($1::text,$2::text,$3::text,$4::text,$5::numeric,$6::numeric,$7::int,$8::boolean,$9::text,$10::jsonb);",
+        "options": {
+          "queryReplacement": "={{ [$json.channel, $json.niche, $json.country, $json.currency, $json.quoted, $json.fair, $json.flag_count, $json.ok, $json.contact, JSON.stringify($json.raw_audit || {})] }}"
+        }
+      },
+      "id": "dc915b12-a924-4335-ae41-d6d00ce43b5d",
+      "name": "Log Audit",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1808,
+        400
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "ckYlE2XlyDpNFCAP",
+          "name": "Auditor DB"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Every 6 Hours": {
+      "main": [
+        [
+          {
+            "node": "Reddit Solar RSS",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Reddit Mechanic RSS",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Reddit Construction RSS",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Reddit Kenya RSS",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Reddit UK Finance RSS",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Reddit UK Cars RSS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reddit Solar RSS": {
+      "main": [
+        [
+          {
+            "node": "Combine All Feeds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reddit Mechanic RSS": {
+      "main": [
+        [
+          {
+            "node": "Combine All Feeds",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Reddit Construction RSS": {
+      "main": [
+        [
+          {
+            "node": "Combine All Feeds",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Reddit Kenya RSS": {
+      "main": [
+        [
+          {
+            "node": "Combine All Feeds",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Reddit UK Finance RSS": {
+      "main": [
+        [
+          {
+            "node": "Combine All Feeds",
+            "type": "main",
+            "index": 4
+          }
+        ]
+      ]
+    },
+    "Reddit UK Cars RSS": {
+      "main": [
+        [
+          {
+            "node": "Combine All Feeds",
+            "type": "main",
+            "index": 5
+          }
+        ]
+      ]
+    },
+    "Combine All Feeds": {
+      "main": [
+        [
+          {
+            "node": "Filter & Route by Niche",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter & Route by Niche": {
+      "main": [
+        [
+          {
+            "node": "Claim New Posts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claim New Posts": {
+      "main": [
+        [
+          {
+            "node": "Limit New Posts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit New Posts": {
+      "main": [
+        [
+          {
+            "node": "Audit via Render API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Audit via Render API": {
+      "main": [
+        [
+          {
+            "node": "Format Reply & Social Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Reply & Social Post": {
+      "main": [
+        [
+          {
+            "node": "Log Audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "h24SonDOAqFs3nio",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "3d0ec9b4-18a9-4ccb-9187-8009347087bb",
+  "meta": {
+    "instanceId": "8d982950e5174da5b841c1b3cf6a8e133e6aa8e263404291eb672e10689a580c"
+  },
+  "nodeGroups": [],
+  "id": "dIgLvDhZdQ5eYqYj",
+  "tags": []
+}

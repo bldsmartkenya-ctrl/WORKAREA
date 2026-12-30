@@ -1,0 +1,79 @@
+{
+  "name": "00 - Global Error Alert",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 00 - Global Error Alert\nIn each workflow: Settings -> Error workflow -> pick this one. Emails you whenever a workflow execution fails. Set your address in *Email Error*."
+      },
+      "id": "d4ef5e7e-580f-428b-8679-2bd023999cf1",
+      "name": "Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "abef6f1b-2f92-4b17-9b9c-829ec5ae490f",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        304,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "bldsmartkenya@gmail.com",
+        "subject": "=n8n error: {{ $json.workflow.name }}",
+        "message": "=Workflow: {{ $json.workflow.name }}\nNode: {{ $json.execution.lastNodeExecuted }}\nError: {{ $json.execution.error.message }}\nExecution: {{ $json.execution.url }}",
+        "options": {}
+      },
+      "id": "e4997fde-bf32-4c1d-9864-cb2968e6e291",
+      "name": "Email Error",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        544,
+        144
+      ],
+      "webhookId": "f2e579b9-fe8f-4161-8ebf-467149a54d8e",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Q27A76utVxb2Ew48",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Email Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "dcbaaf79-3971-48e1-83ee-03233bfb9f72",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8d982950e5174da5b841c1b3cf6a8e133e6aa8e263404291eb672e10689a580c"
+  },
+  "nodeGroups": [],
+  "id": "h24SonDOAqFs3nio",
+  "tags": []
+}

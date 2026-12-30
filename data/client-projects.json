@@ -1,6 +1,17 @@
 {
   "projects": [
     {
+      "id": "cp_1798645836330",
+      "clientName": "kenya airways",
+      "repoName": "buildsmartkenya-agents/kenya-airways",
+      "template": "garismart-calculator",
+      "templateName": "Auto Import Duty Calculator",
+      "liveUrl": "https://kenya-airways.pages.dev",
+      "priceKes": 30000,
+      "cfStatus": "failed",
+      "createdAt": "2026-12-30T15:50:36.330Z"
+    },
+    {
       "id": "cp_1798644034015",
       "clientName": "Sheffield Logistics",
       "repoName": "buildsmartkenya-agents/sheffield-logistics",
@@ -56,6 +67,6 @@
       "createdAt": "2026-12-30T14:16:38.385Z"
     }
   ],
-  "last_updated": "2026-12-30T15:20:34.355Z",
+  "last_updated": "2026-12-30T15:50:36.680Z",
   "owner": "Alex Mwangi"
 }

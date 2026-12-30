@@ -1,6 +1,17 @@
 {
   "projects": [
     {
+      "id": "cp_1798653710912",
+      "clientName": "Sheffield Cargo Logistics",
+      "repoName": "buildsmartkenya-agents/sheffield-cargo-logistics",
+      "template": "land-redflag-scanner",
+      "templateName": "Lease/Land Red-Flag Scanner",
+      "liveUrl": "https://sheffield-cargo-logistics.pages.dev",
+      "priceKes": 15000,
+      "cfStatus": "success",
+      "createdAt": "2026-12-30T18:01:50.912Z"
+    },
+    {
       "id": "cp_1798653481948",
       "clientName": "Sheffield",
       "repoName": "buildsmartkenya-agents/sheffield",
@@ -89,6 +100,6 @@
       "createdAt": "2026-12-30T14:16:38.385Z"
     }
   ],
-  "last_updated": "2026-12-30T17:58:02.303Z",
+  "last_updated": "2026-12-30T18:01:51.263Z",
   "owner": "Alex Mwangi"
 }

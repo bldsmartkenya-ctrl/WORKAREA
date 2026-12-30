@@ -258,18 +258,46 @@ export async function onRequestPost(context) {
           throw new Error(`Cloudflare project create failed: ${JSON.stringify(projectData.errors)}`);
         }
       }
+      // 3b: Get JWT upload token
+      const tokenRes = await fetch(
+        `https://cloudflare.com{accountId}/pages/projects/${targetRepo}/upload-token`,
+        { headers: cfHeaders }
+      );
+      const tokenData = await tokenRes.json();
+      const jwt = tokenData.result?.jwt;
+      if (!jwt) throw new Error('Failed to get Cloudflare upload-token');
 
-           // 3b: Build FormData for Cloudflare Direct Upload (SHA-256 manifest)
-      const bytes = new TextEncoder().encode(html);
-      const hashBuf = await crypto.subtle.digest('SHA-256', bytes);
+      // 3c: Compute SHA-256 hash of base64 content & upload asset
+      const b64Html = btoa(unescape(encodeURIComponent(html)));
+      const b64Bytes = new TextEncoder().encode(b64Html);
+      const hashBuf = await crypto.subtle.digest('SHA-256', b64Bytes);
       const hashHex = Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 32);
+
+      const uploadRes = await fetch('https://cloudflare.com', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${jwt}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify([{
+          key: hashHex,
+          value: b64Html,
+          metadata: { contentType: 'text/html' },
+          base64: true
+        }])
+      });
+      if (!uploadRes.ok) throw new Error('Cloudflare asset upload failed: ' + await uploadRes.text());
+
+      // 3d: Register hash via upsert-hashes (prevents HTTP 500 on edge)
+      await fetch('https://cloudflare.com', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${jwt}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ hashes: [hashHex] })
+      });
+
+      // 3e: Create deployment with clean production URL (no preview hash subdomain)
       const formData = new FormData();
       formData.append('manifest', JSON.stringify({ '/index.html': hashHex }));
-      formData.append(hashHex, new Blob([bytes], { type: 'text/html' }), 'index.html');
 
-      // 3c: Deploy directly
       const deployRes = await fetch(
-        `https://api.cloudflare.com/client/v4/accounts/${accountId}/pages/projects/${targetRepo}/deployments`,
+        `https://cloudflare.com{accountId}/pages/projects/${targetRepo}/deployments`,
         {
           method: 'POST',
           headers: cfHeaders,
@@ -278,7 +306,7 @@ export async function onRequestPost(context) {
       );
 
       const deployData = await deployRes.json();
-      if (!deployRes.ok) {
+      if (!deployRes.ok || !deployData.success) {
         cfStatus = 'failed';
         cfError = deployData.errors ? JSON.stringify(deployData.errors) : `HTTP ${deployRes.status}`;
         throw new Error(`Cloudflare deployment failed: ${cfError}`);
@@ -286,10 +314,9 @@ export async function onRequestPost(context) {
 
       cfStatus = 'success';
       deployId = deployData.result?.id || '';
-      if (deployData.result?.url) {
-        deployUrl = deployData.result.url;
-      }
-    } catch (cfErr) {
+      deployUrl = `https://${targetRepo}.pages.dev`;
+
+           } catch (cfErr) {
       cfStatus = cfStatus === 'pending' ? 'failed' : cfStatus;
       cfError = cfError || cfErr.message;
     }

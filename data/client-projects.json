@@ -1,6 +1,17 @@
 {
   "projects": [
     {
+      "id": "cp_1798644034015",
+      "clientName": "Sheffield Logistics",
+      "repoName": "buildsmartkenya-agents/sheffield-logistics",
+      "template": "freight-calculator",
+      "templateName": "Freight & Clearing Calculator",
+      "liveUrl": "https://53204a68.sheffield-logistics.pages.dev",
+      "priceKes": 30000,
+      "cfStatus": "success",
+      "createdAt": "2026-12-30T15:20:34.015Z"
+    },
+    {
       "id": "cp_1798641565163",
       "clientName": "Sheffield Cargo Log",
       "repoName": "buildsmartkenya-agents/sheffield-cargo-log",
@@ -45,6 +56,6 @@
       "createdAt": "2026-12-30T14:16:38.385Z"
     }
   ],
-  "last_updated": "2026-12-30T14:39:25.511Z",
+  "last_updated": "2026-12-30T15:20:34.355Z",
   "owner": "Alex Mwangi"
 }

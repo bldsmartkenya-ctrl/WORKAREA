@@ -1,15 +1,18 @@
 /**
  * Cloudflare Pages Function: /api/publish-social
- * POST { postId, githubToken } — publishes a queued social post via configured credentials.
+ * POST { postId?, post?, githubToken?, facebookPageId?, facebookPageAccessToken? }
+ * Publishes a queued or direct social post via configured credentials.
  *
  * Environment Variables (Cloudflare Pages):
- *   SOCIAL_WEBHOOK_URL  — Optional. Make.com / Buffer / Zapier webhook endpoint
- *   X_BEARER_TOKEN      — Optional. X/Twitter API v2 Bearer Token
- *   LINKEDIN_ACCESS_TOKEN — Optional. LinkedIn API access token
- *   LINKEDIN_AUTHOR_URN — Optional. LinkedIn author URN (defaults to 'me')
+ *   SOCIAL_WEBHOOK_URL         — Optional. Make.com / Buffer / Zapier webhook endpoint
+ *   X_BEARER_TOKEN             — Optional. X/Twitter API v2 Bearer Token
+ *   LINKEDIN_ACCESS_TOKEN      — Optional. LinkedIn API access token
+ *   LINKEDIN_AUTHOR_URN        — Optional. LinkedIn author URN (defaults to 'me')
+ *   FACEBOOK_PAGE_ID           — Optional. Facebook Page ID for Graph API posting
+ *   FACEBOOK_PAGE_ACCESS_TOKEN — Optional. Facebook Page Access Token (pages_manage_posts)
  *
- * Supports: direct X posting, direct LinkedIn posting, or webhook dispatch.
- * Marks posts as "published" with timestamp in data/social-queue.json via GitHub API.
+ * Supports: direct X posting, direct LinkedIn posting, direct Facebook Page posting, or webhook dispatch.
+ * Marks queued posts as "published" with timestamp in data/social-queue.json via GitHub API.
  */
 
 const CORS = {
@@ -26,44 +29,58 @@ const QUEUE_PATH = 'data/social-queue.json';
 export async function onRequestPost(context) {
   try {
     const body = await context.request.json();
-    const { postId, githubToken = '' } = body;
+    const {
+      postId,
+      post: directPost = null,
+      githubToken = '',
+      facebookPageId = '',
+      facebookPageAccessToken = ''
+    } = body;
 
     const env = context.env || {};
     const SOCIAL_WEBHOOK_URL = env.SOCIAL_WEBHOOK_URL || '';
     const X_BEARER_TOKEN = env.X_BEARER_TOKEN || '';
     const LINKEDIN_ACCESS_TOKEN = env.LINKEDIN_ACCESS_TOKEN || '';
     const LINKEDIN_AUTHOR_URN = env.LINKEDIN_AUTHOR_URN || 'me';
+    const FACEBOOK_PAGE_ID = facebookPageId || env.FACEBOOK_PAGE_ID || '';
+    const FACEBOOK_PAGE_ACCESS_TOKEN = facebookPageAccessToken || env.FACEBOOK_PAGE_ACCESS_TOKEN || '';
 
-    if (!postId) {
-      return json({ error: 'Missing required: postId' }, 400);
+    if (!postId && (!directPost || !directPost.content)) {
+      return json({ error: 'Missing required: postId or post.content' }, 400);
     }
 
-    // Fetch current social queue from GitHub
     const headers = {
       'Accept': 'application/vnd.github.v3+json',
       'User-Agent': 'BuildSmart-Agent/1.0'
     };
     if (githubToken) headers['Authorization'] = `Bearer ${githubToken}`;
 
-    const queueRes = await fetch(`${GH_API}/repos/${REPO}/contents/${QUEUE_PATH}`, { headers });
-    if (!queueRes.ok) {
-      return json({ error: `Failed to fetch social queue from GitHub: HTTP ${queueRes.status}` }, 500);
-    }
+    let fileSha = '';
+    let queueContent = {};
+    let posts = [];
+    let postIdx = -1;
+    let post = directPost;
 
-    const queueData = await queueRes.json();
-    const fileSha = queueData.sha;
-    const queueContent = JSON.parse(decodeBase64(queueData.content || ''));
-    const posts = queueContent.posts || [];
+    if (postId) {
+      const queueRes = await fetch(`${GH_API}/repos/${REPO}/contents/${QUEUE_PATH}`, { headers });
+      if (!queueRes.ok) {
+        return json({ error: `Failed to fetch social queue from GitHub: HTTP ${queueRes.status}` }, 500);
+      }
 
-    // Find the target post
-    const postIdx = posts.findIndex(p => p.id === postId);
-    if (postIdx === -1) {
-      return json({ error: `Post not found: ${postId}` }, 404);
-    }
+      const queueData = await queueRes.json();
+      fileSha = queueData.sha;
+      queueContent = JSON.parse(decodeBase64(queueData.content || ''));
+      posts = queueContent.posts || [];
 
-    const post = posts[postIdx];
-    if (post.status === 'published') {
-      return json({ error: 'Post already published', postId, publishedAt: post.publishedAt }, 409);
+      postIdx = posts.findIndex(p => p.id === postId);
+      if (postIdx === -1) {
+        return json({ error: `Post not found: ${postId}` }, 404);
+      }
+
+      post = posts[postIdx];
+      if (post.status === 'published') {
+        return json({ error: 'Post already published', postId, publishedAt: post.publishedAt }, 409);
+      }
     }
 
     let published = false;
@@ -131,7 +148,37 @@ export async function onRequestPost(context) {
       }
     }
 
-    // Option 3: Webhook (Make.com / Buffer / Zapier)
+    // Option 3: Direct Facebook Page posting via Meta Graph API
+    if (FACEBOOK_PAGE_ID && FACEBOOK_PAGE_ACCESS_TOKEN && post.channel === 'facebook' && !published) {
+      try {
+        const fbBody = { message: post.content };
+        if (post.link) fbBody.link = post.link;
+        const fbRes = await fetch(
+          `https://graph.facebook.com/v21.0/${encodeURIComponent(FACEBOOK_PAGE_ID)}/feed`,
+          {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${FACEBOOK_PAGE_ACCESS_TOKEN}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(fbBody)
+          }
+        );
+        const fbData = await fbRes.json().catch(() => ({}));
+        if (fbRes.ok && fbData.id) {
+          publishResult = { method: 'facebook_api', postId: fbData.id };
+          published = true;
+          publishMethod = 'facebook_api';
+        } else {
+          const errMsg = fbData?.error?.message || `HTTP ${fbRes.status}`;
+          publishResult = { method: 'facebook_api', error: errMsg.substring(0, 250) };
+        }
+      } catch (e) {
+        publishResult = { method: 'facebook_api', error: e.message };
+      }
+    }
+
+    // Option 4: Webhook (Make.com / Buffer / Zapier)
     if (SOCIAL_WEBHOOK_URL && !published) {
       try {
         const whRes = await fetch(SOCIAL_WEBHOOK_URL, {
@@ -157,8 +204,22 @@ export async function onRequestPost(context) {
       }
     }
 
-    // If no publisher configured, mark as published anyway (manual publish fallback)
-    if (!published && !SOCIAL_WEBHOOK_URL && !X_BEARER_TOKEN && !LINKEDIN_ACCESS_TOKEN) {
+    const hasChannelCredential =
+      Boolean(SOCIAL_WEBHOOK_URL) ||
+      (post.channel === 'x' && Boolean(X_BEARER_TOKEN)) ||
+      (post.channel === 'linkedin' && Boolean(LINKEDIN_ACCESS_TOKEN)) ||
+      (post.channel === 'facebook' && Boolean(FACEBOOK_PAGE_ID && FACEBOOK_PAGE_ACCESS_TOKEN));
+
+    // If no publisher configured for queue items, mark as published manually; direct API posts require credentials
+    if (!published && !hasChannelCredential) {
+      if (!postId && post.channel === 'facebook') {
+        return json({
+          error: 'Add your Facebook Page ID and Page Access Token in Social Studio (or set FACEBOOK_PAGE_ID / FACEBOOK_PAGE_ACCESS_TOKEN) to auto-publish via API.',
+          postId: null,
+          platform: post.platform,
+          channel: post.channel
+        }, 400);
+      }
       published = true;
       publishMethod = 'manual_mark';
       publishResult = { method: 'manual_mark', note: 'No credentials configured — marked published manually' };
@@ -166,23 +227,38 @@ export async function onRequestPost(context) {
 
     if (!published) {
       return json({
-        error: 'Publishing failed',
-        postId,
+        error: publishResult?.error || 'Publishing failed',
+        postId: postId || null,
         platform: post.platform,
         channel: post.channel,
         publishResult
       }, 500);
     }
 
+    const publishedAt = new Date().toISOString();
+
+    // Direct post mode (no queue commit needed)
+    if (!postId) {
+      return json({
+        success: true,
+        postId: publishResult?.postId || `fb_${Date.now()}`,
+        platform: post.platform,
+        channel: post.channel,
+        publishMethod,
+        publishResult,
+        publishedAt
+      });
+    }
+
     // Update post status in the queue
     posts[postIdx].status = 'published';
-    posts[postIdx].publishedAt = new Date().toISOString();
+    posts[postIdx].publishedAt = publishedAt;
     posts[postIdx].publishMethod = publishMethod;
 
     const updatedContent = {
       ...queueContent,
       posts,
-      lastPublishAttempt: new Date().toISOString(),
+      lastPublishAttempt: publishedAt,
       totalQueued: posts.filter(p => p.status === 'queued').length,
       totalPublished: posts.filter(p => p.status === 'published').length
     };

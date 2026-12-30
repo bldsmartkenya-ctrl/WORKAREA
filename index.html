@@ -1029,7 +1029,7 @@ a{color:var(--accent);text-decoration:none}
     <div class="pro-panel">
       <div class="pro-panel-header">
         <div class="pro-panel-title">&#128279; Connect Your Social Accounts</div>
-        <span class="pro-badge green" id="social-conn-summary">4 Channels Ready</span>
+        <span class="pro-badge green" id="social-conn-summary">5 Channels Ready</span>
       </div>
       <div class="pro-grid" id="social-connections-grid"></div>
     </div>
@@ -1056,6 +1056,7 @@ a{color:var(--accent);text-decoration:none}
           <select id="channel-selector" class="pro-input" onchange="updateShareButtonLabel()">
             <option value="x">X / Twitter</option>
             <option value="linkedin">LinkedIn</option>
+            <option value="facebook">Facebook Page</option>
             <option value="whatsapp">WhatsApp Business / Status</option>
             <option value="tiktok">TikTok / Reels Script</option>
           </select>
@@ -1079,6 +1080,7 @@ a{color:var(--accent);text-decoration:none}
       <div class="pro-actions">
         <button type="button" class="btn btn-primary" onclick="generateCampaign()">&#10024; Generate Post Draft</button>
         <button type="button" class="btn btn-success" id="social-open-share-btn" onclick="openSocialComposeLink()">&#8599; Post Directly on X</button>
+        <button type="button" class="btn btn-primary" id="social-api-publish-btn" onclick="publishSocialDraftViaApi()" style="display:none;">&#9889; Publish to Facebook Page API</button>
         <button type="button" class="btn" onclick="addSocialDraftToQueue()">Save to Queue</button>
         <button type="button" class="btn" onclick="copySocialDraft()">Copy Text</button>
       </div>
@@ -3771,6 +3773,7 @@ function getSocialConnections() {
   const defaults = {
     x: { name: 'X / Twitter', handle: '@buildsmartke', profileUrl: 'https://x.com/buildsmartke', connectUrl: 'https://x.com/i/flow/login', connected: false },
     linkedin: { name: 'LinkedIn', handle: 'BuildSmart Systems Kenya', profileUrl: 'https://www.linkedin.com', connectUrl: 'https://www.linkedin.com/login', connected: false },
+    facebook: { name: 'Facebook Page', handle: 'BuildSmart Systems Kenya', pageId: '', pageToken: '', profileUrl: 'https://www.facebook.com', connectUrl: 'https://business.facebook.com', connected: false },
     whatsapp: { name: 'WhatsApp Business', handle: '+254740692214', profileUrl: 'https://wa.me/254740692214', connectUrl: 'https://web.whatsapp.com', connected: true },
     tiktok: { name: 'TikTok / Reels', handle: '@buildsmartke', profileUrl: 'https://www.tiktok.com', connectUrl: 'https://www.tiktok.com/upload', connected: false }
   };
@@ -3779,6 +3782,7 @@ function getSocialConnections() {
     return {
       x: { ...defaults.x, ...(saved.x || {}) },
       linkedin: { ...defaults.linkedin, ...(saved.linkedin || {}) },
+      facebook: { ...defaults.facebook, ...(saved.facebook || {}) },
       whatsapp: { ...defaults.whatsapp, ...(saved.whatsapp || {}) },
       tiktok: { ...defaults.tiktok, ...(saved.tiktok || {}) }
     };
@@ -3802,9 +3806,25 @@ function saveSocialConnection(key) {
     conns[key].profileUrl = `https://wa.me/${val.replace(/\D/g, '')}`;
   } else if (key === 'tiktok') {
     conns[key].profileUrl = `https://www.tiktok.com/@${val.replace(/^@/, '')}`;
+  } else if (key === 'facebook') {
+    if (val.includes('facebook.com')) {
+      conns[key].profileUrl = `https://${val.replace(/^https?:\/\//, '')}`;
+    } else if (/^[a-zA-Z0-9.]+$/.test(val.replace(/^@/, ''))) {
+      conns[key].profileUrl = `https://www.facebook.com/${val.replace(/^@/, '')}`;
+    } else {
+      conns[key].profileUrl = 'https://www.facebook.com/';
+    }
   } else if (key === 'linkedin') {
     conns[key].profileUrl = val.includes('linkedin.com') ? `https://${val.replace(/^https?:\/\//, '')}` : 'https://www.linkedin.com/feed/';
   }
+
+  if (key === 'facebook') {
+    const pageIdEl = document.getElementById('social-fb-page-id');
+    const pageTokEl = document.getElementById('social-fb-page-token');
+    if (pageIdEl) conns.facebook.pageId = pageIdEl.value.trim();
+    if (pageTokEl) conns.facebook.pageToken = pageTokEl.value.trim();
+  }
+
   localStorage.setItem(SOCIAL_CONN_STORAGE_KEY, JSON.stringify(conns));
   renderSocialConnections();
   showToast(`${conns[key].name} connected (${val})`, 'success');
@@ -3819,23 +3839,43 @@ function renderSocialConnections() {
   const sumEl = document.getElementById('social-conn-summary');
   if (sumEl) sumEl.textContent = `${connectedCount} / ${entries.length} Connected`;
 
-  grid.innerHTML = entries.map(([key, c]) => `
-    <div class="pro-card">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <strong style="font-size:.9rem;color:var(--text);">${escHtml(c.name)}</strong>
-        <span class="pro-badge ${c.connected ? 'green' : 'amber'}">${c.connected ? 'Connected' : 'Ready to Link'}</span>
+  grid.innerHTML = entries.map(([key, c]) => {
+    const isFbApiReady = key === 'facebook' && Boolean(c.pageId && c.pageToken);
+    const fbExtras = key === 'facebook' ? `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px;">
+        <div class="pro-field" style="margin:0;">
+          <label for="social-fb-page-id">Page ID (API Auto-Post)</label>
+          <input type="text" id="social-fb-page-id" class="pro-input" value="${escHtml(c.pageId || '')}" placeholder="e.g. 123456789012345">
+        </div>
+        <div class="pro-field" style="margin:0;">
+          <label for="social-fb-page-token">Page Access Token</label>
+          <input type="password" id="social-fb-page-token" class="pro-input" value="${escHtml(c.pageToken || '')}" placeholder="EAA... (Optional)">
+        </div>
       </div>
-      <div class="pro-field">
-        <label for="social-handle-${key}">Handle / Profile URL / Number</label>
-        <input type="text" id="social-handle-${key}" class="pro-input" value="${escHtml(c.handle || '')}" placeholder="Enter @handle or profile URL">
+    ` : '';
+
+    return `
+      <div class="pro-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+          <strong style="font-size:.9rem;color:var(--text);">${escHtml(c.name)}</strong>
+          <div style="display:flex;gap:4px;align-items:center;">
+            ${isFbApiReady ? '<span class="pro-badge cyan">API Ready</span>' : ''}
+            <span class="pro-badge ${c.connected ? 'green' : 'amber'}">${c.connected ? 'Connected' : 'Ready to Link'}</span>
+          </div>
+        </div>
+        <div class="pro-field">
+          <label for="social-handle-${key}">${key === 'facebook' ? 'Page Name, Handle, or Facebook URL' : 'Handle / Profile URL / Number'}</label>
+          <input type="text" id="social-handle-${key}" class="pro-input" value="${escHtml(c.handle || '')}" placeholder="${key === 'facebook' ? 'Enter Page URL or @pagehandle' : 'Enter @handle or profile URL'}">
+        </div>
+        ${fbExtras}
+        <div class="pro-actions">
+          <button type="button" class="btn btn-sm btn-primary" onclick="saveSocialConnection('${key}')">Save &amp; Connect</button>
+          <a href="${escHtml(c.profileUrl || c.connectUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm" style="text-decoration:none;">Open ${key === 'facebook' ? 'Page' : 'Profile'}</a>
+          <a href="${escHtml(c.connectUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm" style="text-decoration:none;">${key === 'facebook' ? 'Meta Business' : 'Login / Studio'}</a>
+        </div>
       </div>
-      <div class="pro-actions">
-        <button type="button" class="btn btn-sm btn-primary" onclick="saveSocialConnection('${key}')">Save &amp; Connect</button>
-        <a href="${escHtml(c.profileUrl || c.connectUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm" style="text-decoration:none;">Open Profile</a>
-        <a href="${escHtml(c.connectUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm" style="text-decoration:none;">Login / Studio</a>
-      </div>
-    </div>
-  `).join('');
+    `;
+  }).join('');
 }
 
 function selectPlatform(name, el) {
@@ -3850,20 +3890,30 @@ function selectPlatform(name, el) {
 function updateShareButtonLabel() {
   const ch = document.getElementById('channel-selector')?.value || 'x';
   const btn = document.getElementById('social-open-share-btn');
-  if (!btn) return;
-  const labels = {
-    x: '↗ Post Directly on X',
-    linkedin: '↗ Share on LinkedIn',
-    whatsapp: '↗ Send on WhatsApp',
-    tiktok: '↗ Open TikTok Upload'
-  };
-  btn.textContent = labels[ch] || '↗ Open Social Channel';
+  const apiBtn = document.getElementById('social-api-publish-btn');
+  if (btn) {
+    const labels = {
+      x: '↗ Post Directly on X',
+      linkedin: '↗ Share on LinkedIn',
+      facebook: '↗ Share on Facebook',
+      whatsapp: '↗ Send on WhatsApp',
+      tiktok: '↗ Open TikTok Upload'
+    };
+    btn.textContent = labels[ch] || '↗ Open Social Channel';
+  }
+  if (apiBtn) {
+    apiBtn.style.display = ch === 'facebook' ? 'inline-flex' : 'none';
+  }
 }
 
 function buildSocialShareUrl(channel, text, link) {
   const encodedText = encodeURIComponent(text);
   if (channel === 'x') return `https://x.com/intent/tweet?text=${encodedText}`;
   if (channel === 'linkedin') return `https://www.linkedin.com/feed/?shareActive=true&text=${encodedText}`;
+  if (channel === 'facebook') {
+    const targetUrl = link || PLATFORM_URLS[selectedSocialPlatform] || 'https://buildsmart-kenya.pages.dev';
+    return `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(targetUrl)}&quote=${encodedText}`;
+  }
   if (channel === 'whatsapp') {
     const waDigits = (getSocialConnections().whatsapp.handle || '254740692214').replace(/\D/g, '') || '254740692214';
     return `https://wa.me/${waDigits}?text=${encodedText}`;
@@ -3880,10 +3930,62 @@ function openSocialComposeLink() {
     const box = document.getElementById('social-draft-text');
     if (box) box.value = text;
   }
-  if (ch === 'tiktok') navigator.clipboard?.writeText(text);
+  if (ch === 'tiktok' || ch === 'facebook') navigator.clipboard?.writeText(text);
   const shareUrl = buildSocialShareUrl(ch, text, url);
   openExternalTab(shareUrl);
-  showToast(ch === 'tiktok' ? 'Caption copied & opening TikTok Upload!' : `Opening ${ch.toUpperCase()} with your post ready!`, 'success');
+  const msg = ch === 'tiktok'
+    ? 'Caption copied & opening TikTok Upload!'
+    : ch === 'facebook'
+      ? 'Post copy copied & opening Facebook share!'
+      : `Opening ${ch.toUpperCase()} with your post ready!`;
+  showToast(msg, 'success');
+}
+
+async function publishSocialDraftViaApi() {
+  const ch = document.getElementById('channel-selector')?.value || 'facebook';
+  const content = document.getElementById('social-draft-text')?.value?.trim() || '';
+  const link = PLATFORM_URLS[selectedSocialPlatform] || 'https://buildsmart-kenya.pages.dev';
+  if (!content) { showToast('Generate or enter post copy first', 'error'); return; }
+
+  const conns = getSocialConnections();
+  const fbPageId = conns.facebook?.pageId || '';
+  const fbPageToken = conns.facebook?.pageToken || '';
+
+  showToast('Publishing to Facebook Page via Graph API...', 'info');
+  try {
+    const res = await fetch('/api/publish-social', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        post: { platform: selectedSocialPlatform, channel: ch, content, link },
+        facebookPageId: fbPageId,
+        facebookPageAccessToken: fbPageToken
+      })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.success) {
+      throw new Error(data.error || `HTTP ${res.status}`);
+    }
+
+    let localQ = [];
+    try { localQ = JSON.parse(localStorage.getItem(SOCIAL_QUEUE_LOCAL_KEY) || '[]'); } catch (e) {}
+    localQ.unshift({
+      id: 'local_post_' + Date.now(),
+      platform: selectedSocialPlatform,
+      channel: ch,
+      content,
+      link,
+      status: 'published',
+      publishedAt: data.publishedAt || new Date().toISOString(),
+      createdAt: new Date().toISOString()
+    });
+    localStorage.setItem(SOCIAL_QUEUE_LOCAL_KEY, JSON.stringify(localQ));
+    initSocialStudio();
+    showToast(`Published to Facebook Page! (ID: ${data.postId})`, 'success');
+    logActivity(`Published ${selectedSocialPlatform} post to Facebook Page (${data.postId})`);
+  } catch (err) {
+    showToast(`Facebook API: ${err.message}`, 'error');
+  }
 }
 
 async function generateCampaign() {
@@ -3895,6 +3997,7 @@ async function generateCampaign() {
   const fallbackTemplates = {
     x: `${selectedSocialPlatform} in Kenya: Get an instant verified check for ${offer}. Live now at ${liveUrl} | WhatsApp desk: +254 740 692 214 #BuildSmartKenya #KenyaBusiness`,
     linkedin: `How Kenyan businesses save days of manual verification with ${selectedSocialPlatform}:\n\nWith our ${offer}, buyers and firms in Nairobi, Kiambu & Mombasa get instant structured insights before committing funds.\n\nTry ${selectedSocialPlatform}: ${liveUrl}\nWhite-label & Funnel setups: WhatsApp +254 740 692 214`,
+    facebook: `📌 ${selectedSocialPlatform} — Instant Verified Checks in Kenya\n\nAvoid costly surprises before you pay or sign. Get your structured ${offer} in minutes.\n\n👉 Try it live: ${liveUrl}\n💬 Need a custom setup or agency rollout? WhatsApp us: +254 740 692 214\n\n#BuildSmartKenya #KenyaBusiness #Nairobi`,
     whatsapp: `*${selectedSocialPlatform}*\nNeed fast numbers or risk checks in Kenya?\nOffer: *${offer}*\nTry live: ${liveUrl}\nReply here to activate your business funnel.`,
     tiktok: `[HOOK 0-3s] Stop guessing Kenyan property/import/project numbers in 2026!\n[BODY] Check out ${selectedSocialPlatform} (${liveUrl}) — ${offer} in 60 seconds.\n[CTA] Tap the link in bio or WhatsApp +254740692214!`
   };

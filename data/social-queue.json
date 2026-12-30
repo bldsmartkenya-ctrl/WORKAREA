@@ -29,6 +29,16 @@
       "status": "queued",
       "createdAt": "2026-12-30T07:10:00.000Z",
       "publishedAt": null
+    },
+    {
+      "id": "post_freight_fb_1",
+      "platform": "FreightCheck",
+      "channel": "facebook",
+      "content": "Shipping goods to Mombasa? Estimate sea/air freight, port clearing & 16% VAT in 60 seconds with FreightCheck (KES 500 instant audit or KES 10,000 agency funnel).\nhttps://freight-61x.pages.dev\nWhatsApp: +254 740 692 214",
+      "link": "https://freight-61x.pages.dev",
+      "status": "queued",
+      "createdAt": "2026-12-30T07:15:00.000Z",
+      "publishedAt": null
     }
   ]
 }

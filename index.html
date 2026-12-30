@@ -242,6 +242,42 @@ a{color:var(--accent);text-decoration:none}
 /* ===== STATUS DOT ANIMATION ===== */
 .pulse{animation:pulse 2s infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* ===== PRO WORKSPACE COMPONENTS ===== */
+.pro-kpi-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:20px}
+.pro-kpi{padding:14px 16px;border-radius:var(--radius-sm);background:var(--glass);border:1px solid var(--glass-border);display:flex;flex-direction:column;gap:4px}
+.pro-kpi-label{font-size:.7rem;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+.pro-kpi-val{font-size:1.35rem;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums}
+.pro-kpi-sub{font-size:.7rem;color:var(--muted)}
+.pro-panel{padding:20px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--glass-border);margin-bottom:18px}
+.pro-panel-header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.pro-panel-title{font-size:.95rem;font-weight:700;color:var(--text);display:flex;align-items:center;gap:8px}
+.pro-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}
+.pro-card{padding:16px;border-radius:var(--radius-sm);background:var(--glass);border:1px solid var(--glass-border);display:flex;flex-direction:column;gap:10px;transition:border-color .15s,transform .15s}
+.pro-card:hover{border-color:rgba(99,102,241,.45)}
+.pro-card.selected-card{border-color:var(--accent);background:rgba(99,102,241,.1)}
+.pro-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:6px;font-size:.68rem;font-weight:600;border:1px solid var(--glass-border);background:rgba(255,255,255,.04);color:var(--text);white-space:nowrap}
+.pro-badge.green{background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.3);color:var(--green)}
+.pro-badge.amber{background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.3);color:var(--amber)}
+.pro-badge.cyan{background:rgba(6,182,212,.12);border-color:rgba(6,182,212,.3);color:var(--cyan)}
+.pro-badge.accent{background:rgba(99,102,241,.15);border-color:rgba(99,102,241,.35);color:#a5b4fc}
+.pro-badge.red{background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.3);color:var(--red)}
+.pro-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.pro-tab{padding:6px 12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--muted);font-size:.76rem;font-weight:600;cursor:pointer;transition:all .15s}
+.pro-tab:hover{color:var(--text);border-color:var(--accent)}
+.pro-tab.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.pro-field{display:flex;flex-direction:column;gap:5px}
+.pro-field label{font-size:.73rem;font-weight:600;color:var(--muted)}
+.pro-input{width:100%;padding:9px 12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:.82rem;outline:none}
+.pro-input:focus{border-color:var(--accent)}
+.pro-form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:12px}
+.pro-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pro-milestone{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;background:rgba(255,255,255,.02);font-size:.78rem;cursor:pointer}
+.pro-milestone input[type="checkbox"]{accent-color:var(--green);width:15px;height:15px;cursor:pointer}
+.pro-milestone.done span{text-decoration:line-through;color:var(--muted)}
+.job-simple-list{display:flex;flex-direction:column;gap:10px}
+.job-row{padding:14px 16px;border-radius:var(--radius-sm);background:var(--surface);border:1px solid var(--glass-border);display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+.job-row:hover{border-color:rgba(99,102,241,.4)}
 </style>
 </head>
 <body>
@@ -299,7 +335,7 @@ window.addEventListener('unhandledrejection', event => {
       <span class="sidebar-icon">&#9776;</span>
       <div>
         <div class="sidebar-label">Job Board</div>
-        <div class="room-desc">Kanban tasks</div>
+        <div class="room-desc">Simple tasks &amp; AI drafts</div>
       </div>
     </div>
     <div class="sidebar-item" data-room="bot-team" onclick="switchRoom('bot-team')">
@@ -320,46 +356,42 @@ window.addEventListener('unhandledrejection', event => {
       <span class="sidebar-icon">&#9873;</span>
       <div>
         <div class="sidebar-label">Goal Mode</div>
-        <div class="room-desc">Pipeline launcher</div>
+        <div class="room-desc">Save goals &amp; follow-ups</div>
       </div>
     </div>
-    <!-- NEW: Platforms & Hub -->
     <div class="sidebar-item" data-room="platforms-hub" onclick="switchRoom('platforms-hub')">
-      <span class="sidebar-icon">🏭</span>
+      <span class="sidebar-icon">&#127981;</span>
       <div>
         <div class="sidebar-label">Platforms &amp; Hub</div>
-        <div class="room-desc">5 customer platforms &amp; infrastructure monitor</div>
+        <div class="room-desc">5 platforms &amp; Render health</div>
       </div>
     </div>
 
-    <!-- NEW: Revenue & Leads -->
     <div class="sidebar-item" data-room="revenue-leads" onclick="switchRoom('revenue-leads')">
-      <span class="sidebar-icon">💰</span>
+      <span class="sidebar-icon">&#128176;</span>
       <div>
         <div class="sidebar-label">Revenue &amp; Leads</div>
-        <div class="room-desc">KES pipeline &amp; automated follow-up</div>
+        <div class="room-desc">KES pricing &amp; client CRM</div>
       </div>
     </div>
 
-    <!-- NEW: Social Studio -->
     <div class="sidebar-item" data-room="social-studio" onclick="switchRoom('social-studio')">
-      <span class="sidebar-icon">📱</span>
+      <span class="sidebar-icon">&#128241;</span>
       <div>
         <div class="sidebar-label">Social Studio</div>
-        <div class="room-desc">Multi-platform content &amp; automation</div>
+        <div class="room-desc">Connected socials &amp; posts</div>
       </div>
     </div>
 
-    <!-- NEW: Mastermind -->
     <div class="sidebar-item" data-room="mastermind" onclick="switchRoom('mastermind')">
-      <span class="sidebar-icon">🧠</span>
+      <span class="sidebar-icon">&#129504;</span>
       <div>
         <div class="sidebar-label">Mastermind</div>
-        <div class="room-desc">Sequential multi-bot strategy roundtable</div>
+        <div class="room-desc">Multi-bot strategy desk</div>
       </div>
     </div>
 
-    <!-- CLOUD TERMINAL -->    <div class="sidebar-item" data-room="cloud-terminal" onclick="switchRoom('cloud-terminal')">
+    <div class="sidebar-item" data-room="cloud-terminal" onclick="switchRoom('cloud-terminal')">
       <span class="sidebar-icon">&#128241;</span>
       <div>
         <div class="sidebar-label">Cloud Terminal</div>
@@ -370,14 +402,14 @@ window.addEventListener('unhandledrejection', event => {
       <span class="sidebar-icon">&#9881;</span>
       <div>
         <div class="sidebar-label">Manage</div>
-        <div class="room-desc">API &amp; Tokens</div>
+        <div class="room-desc">API, GitHub &amp; Cloudflare</div>
       </div>
     </div>
     <div class="sidebar-item" data-room="client-projects" onclick="switchRoom('client-projects')">
-      <span class="sidebar-icon">&#9776;</span>
+      <span class="sidebar-icon">&#128193;</span>
       <div>
         <div class="sidebar-label">Client Projects</div>
-        <div class="room-desc">Customer folders and isolated per-client chat sessions</div>
+        <div class="room-desc">White-label clones &amp; deploy</div>
       </div>
     </div>
   </nav>
@@ -477,65 +509,147 @@ window.addEventListener('unhandledrejection', event => {
   <!-- ROOM: CLIENT PROJECTS -->
   <div class="room" id="room-client-projects">
     <div class="room-header">
-      <h2>Client Projects &amp; 1-Click Auto-Deploy</h2>
-      <p>Customer folders, automated Cloudflare Pages white-label clones via /api/clone-repo, and isolated per-client sessions.</p>
+      <h2>&#128193; Client Projects &amp; White-Label Deploy</h2>
+      <p>Clone BuildSmart Systems templates into client GitHub repos &amp; Cloudflare Pages sites, track KES packages, or remove old workspaces.</p>
     </div>
-    <div class="glass" style="height:calc(100vh - 180px);padding:24px;overflow:auto;position:relative;">
-      <div style="margin-bottom:24px;">
-        <h3 style="margin-bottom:12px;color:var(--accent);">Create &amp; Deploy Client Project</h3>
-        <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
-          <input type="text" id="new-client-name" placeholder="Client / Brand name (e.g. Rift Valley Motors)" style="padding:8px 12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:.82rem;outline:none;flex:1;min-width:160px;">
-          <select id="new-template-source" style="padding:8px 12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:.82rem;outline:none;flex:1;min-width:180px;">
+
+    <div class="pro-kpi-strip" id="client-projects-kpis">
+      <div class="pro-kpi"><span class="pro-kpi-label">Active Client Sites</span><span class="pro-kpi-val" id="cp-kpi-total">0</span><span class="pro-kpi-sub">White-label &amp; workspaces</span></div>
+      <div class="pro-kpi"><span class="pro-kpi-label">Care Plan MRR</span><span class="pro-kpi-val" id="cp-kpi-mrr" style="color:var(--green)">KES 0</span><span class="pro-kpi-sub">KES 2,000/mo recurring</span></div>
+      <div class="pro-kpi"><span class="pro-kpi-label">Setup Pipeline</span><span class="pro-kpi-val" id="cp-kpi-value" style="color:var(--cyan)">KES 0</span><span class="pro-kpi-sub">Template &amp; funnel value</span></div>
+      <div class="pro-kpi"><span class="pro-kpi-label">Deploy Credentials</span><span class="pro-kpi-val" id="cp-kpi-creds" style="font-size:.95rem">Checking...</span><span class="pro-kpi-sub"><a href="#" onclick="switchRoom('manage');return false;" style="color:var(--accent)">Configure in Manage</a></span></div>
+    </div>
+
+    <div class="pro-panel">
+      <div class="pro-panel-header">
+        <div class="pro-panel-title">&#128640; Create &amp; 1-Click Clone Client Project</div>
+        <span class="pro-badge cyan" id="cp-target-preview">Target: bldsmartkenya-ctrl/new-client</span>
+      </div>
+      <div class="pro-form-grid">
+        <div class="pro-field">
+          <label for="new-client-name">Client / Business Name</label>
+          <input type="text" id="new-client-name" class="pro-input" placeholder="e.g. Rift Valley Motors" oninput="updateClientTargetPreview()">
+        </div>
+        <div class="pro-field">
+          <label for="new-template-source">System Template (KES Price)</label>
+          <select id="new-template-source" class="pro-input" onchange="updateClientTargetPreview()">
             <option value="">Select template...</option>
-            <option value="freight-calculator" data-source="freight">Freight &amp; Clearing Calculator</option>
-            <option value="garismart-calculator" data-source="Gari_Smart">Auto Import Duty Calculator</option>
-            <option value="buildsmart-calculator" data-source="buildsmart-kenya2">Construction &amp; Solar Calculator</option>
-            <option value="shambashield-calculator" data-source="shambashield">Land Stamp Duty Calculator</option>
-            <option value="leaseshield-calculator" data-source="LEASE">Lease &amp; CAM Audit Calculator</option>
-            <option value="land-redflag-scanner" data-source="shambashield">Lease/Land Red-Flag Scanner</option>
-            <option value="seo-landing-50town" data-source="buildsmart-kenya2">50-Town SEO Landing Page</option>
-            <option value="whatsapp-funnel" data-source="buildsmart-kenya2">WhatsApp Lead Funnel</option>
-            <option value="ai-qa-widget" data-source="buildsmart-kenya2">AI Q&amp;A Widget</option>
+            <optgroup label="Calculators">
+              <option value="freight-calculator" data-source="freight" data-price="30000">Freight &amp; Clearing Calculator (KES 30,000)</option>
+              <option value="garismart-calculator" data-source="Gari_Smart" data-price="30000">Auto Import Duty Calculator (KES 30,000)</option>
+              <option value="buildsmart-calculator" data-source="buildsmart-kenya2" data-price="25000">Construction &amp; Solar Calculator (KES 25,000)</option>
+              <option value="shambashield-calculator" data-source="shambashield" data-price="20000">Land Stamp Duty Calculator (KES 20,000)</option>
+              <option value="leaseshield-calculator" data-source="LEASE" data-price="25000">Lease &amp; CAM Audit Calculator (KES 25,000)</option>
+            </optgroup>
+            <optgroup label="Funnels &amp; Scanners">
+              <option value="land-redflag-scanner" data-source="shambashield" data-price="15000">Lease/Land Red-Flag Scanner (KES 15,000)</option>
+              <option value="seo-landing-50town" data-source="buildsmart-kenya2" data-price="50000">50-Town SEO Landing Page (KES 50,000)</option>
+              <option value="whatsapp-funnel" data-source="buildsmart-kenya2" data-price="20000">WhatsApp Lead Funnel (KES 20,000)</option>
+              <option value="ai-qa-widget" data-source="buildsmart-kenya2" data-price="15000">AI Q&amp;A Widget (KES 15,000)</option>
+            </optgroup>
           </select>
-          <select id="new-client-tier" style="padding:8px 12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:.82rem;outline:none;min-width:170px;">
+        </div>
+        <div class="pro-field">
+          <label for="new-client-tier">BuildSmart Package Tier</label>
+          <select id="new-client-tier" class="pro-input">
             <option value="Funnel Activation (KES 10,000)">Funnel Activation (KES 10,000)</option>
-            <option value="Trial Bundle (KES 8,000-15,000)">Trial Bundle (KES 8k-15k)</option>
+            <option value="Trial Bundle (KES 8,000-15,000)">Trial Bundle (KES 8,000-15,000)</option>
             <option value="Care Plan (KES 2,000/mo)">Care Plan (KES 2,000/mo)</option>
             <option value="Single Audit (KES 500)">Single Audit (KES 500)</option>
+            <option value="Full Stack (KES 37,500 + KES 2,000/mo)">Full Stack (KES 37,500 + 2k/mo)</option>
           </select>
-          <button type="button" class="btn btn-primary" onclick="addNewClientProject()">1-Click Clone &amp; Deploy</button>
-          <button type="button" class="btn" onclick="registerClientProjectLocally()">Save Locally</button>
+        </div>
+        <div class="pro-field">
+          <label for="new-client-whatsapp">Client WhatsApp Desk</label>
+          <input type="text" id="new-client-whatsapp" class="pro-input" value="+254740692214" placeholder="+2547...">
         </div>
       </div>
-      <div id="client-projects-list" style="max-height:70vh;overflow:auto;">
-        <p style="color:var(--muted);font-size:.82rem;text-align:center;padding:24px;">No client projects yet. Use the form above to add a new client.</p>
+      <div class="pro-actions">
+        <button type="button" class="btn btn-primary" onclick="addNewClientProject()">&#9654; 1-Click Clone &amp; Deploy</button>
+        <button type="button" class="btn" onclick="registerClientProjectLocally()">Save Workspace Locally</button>
       </div>
+    </div>
+
+    <div class="pro-panel">
+      <div class="pro-panel-header">
+        <div class="pro-panel-title">&#128188; Client Portfolio</div>
+        <input type="text" id="client-projects-search" class="pro-input" style="max-width:260px;padding:6px 10px;" placeholder="Filter clients or repos..." oninput="renderClientProjects()">
+      </div>
+      <div id="client-projects-list"></div>
     </div>
   </div>
 
-  <!-- ROOM 2: JOB BOARD -->
+  <!-- ROOM 2: JOB BOARD (SIMPLE & SYSTEM-GROUNDED) -->
   <div class="room" id="room-job-board">
     <div class="room-header">
-      <h2>&#9776; The Job Board</h2>
-      <p>Kanban-style task management for BuildSmart Systems operations.</p>
+      <h2>&#9776; Simple Job Board</h2>
+      <p>Track BuildSmart Systems tasks in plain English &mdash; assign a bot to draft the work, review it, and mark it done.</p>
     </div>
 
-    <div class="add-card-form">
-      <input type="text" id="new-card-title" placeholder="New task title (e.g. Test Paystack webhook)..." onkeydown="if(event.key==='Enter')addCard()">
-      <select id="new-card-bot">
-        <option value="">Assign bot...</option>
-        <option value="Scout">Scout</option>
-        <option value="Writer">Writer</option>
-        <option value="Designer">Designer</option>
-        <option value="Mentor">Mentor</option>
-        <option value="Keeper">Keeper</option>
-      </select>
-      <button class="btn btn-primary btn-sm" onclick="addCard()">+ Add Card</button>
+    <div class="pro-kpi-strip">
+      <div class="pro-kpi"><span class="pro-kpi-label">To Do</span><span class="pro-kpi-val" id="jb-count-backlog">0</span><span class="pro-kpi-sub">Waiting to start</span></div>
+      <div class="pro-kpi"><span class="pro-kpi-label">Working On</span><span class="pro-kpi-val" id="jb-count-progress" style="color:var(--accent)">0</span><span class="pro-kpi-sub">Bots actively working</span></div>
+      <div class="pro-kpi"><span class="pro-kpi-label">Needs Your OK</span><span class="pro-kpi-val" id="jb-count-blocked" style="color:var(--amber)">0</span><span class="pro-kpi-sub">Draft ready for review</span></div>
+      <div class="pro-kpi"><span class="pro-kpi-label">Done</span><span class="pro-kpi-val" id="jb-count-finished" style="color:var(--green)">0</span><span class="pro-kpi-sub">Completed with proof</span></div>
     </div>
 
-    <div class="kanban-board" id="kanban-board">
-      <!-- Columns rendered by JS -->
+    <div class="pro-panel">
+      <div class="pro-panel-header">
+        <div class="pro-panel-title">&#10133; Add a Task (or Pick a 1-Click System Task)</div>
+        <div class="pro-actions">
+          <button type="button" class="btn btn-sm" onclick="addQuickSystemTask('Audit 50-Town SEO pages on BuildSmart & ShambaShield','BuildSmart Kenya','Scout')">+ 50-Town SEO</button>
+          <button type="button" class="btn btn-sm" onclick="addQuickSystemTask('Verify Paystack KES 500 instant report checkout','GariSmart','Keeper')">+ Paystack KES 500</button>
+          <button type="button" class="btn btn-sm" onclick="addQuickSystemTask('Send WhatsApp KES 10,000 funnel offer (+254740692214)','FreightCheck','Writer')">+ WhatsApp Funnel</button>
+        </div>
+      </div>
+      <div class="pro-form-grid">
+        <div class="pro-field" style="grid-column:span 2;">
+          <label for="new-card-title">What needs to be done?</label>
+          <input type="text" id="new-card-title" class="pro-input" placeholder="e.g. Check GariSmart KRA duty calculator for 2019 Toyota Harrier" onkeydown="if(event.key==='Enter')addCard()">
+        </div>
+        <div class="pro-field">
+          <label for="new-card-platform">Platform</label>
+          <select id="new-card-platform" class="pro-input">
+            <option value="All Systems">All 5 Platforms</option>
+            <option value="BuildSmart Kenya">BuildSmart Kenya</option>
+            <option value="GariSmart">GariSmart</option>
+            <option value="FreightCheck">FreightCheck</option>
+            <option value="ShambaShield">ShambaShield</option>
+            <option value="LeaseShield">LeaseShield</option>
+          </select>
+        </div>
+        <div class="pro-field">
+          <label for="new-card-bot">Bot Helper</label>
+          <select id="new-card-bot" class="pro-input">
+            <option value="Caspian">Caspian (#1 Orchestrator)</option>
+            <option value="Scout">Scout (SEO &amp; Research)</option>
+            <option value="Writer">Writer (KES Proposals &amp; Copy)</option>
+            <option value="Designer">Designer (Calculator UX)</option>
+            <option value="Mentor">Mentor (Pricing &amp; Strategy)</option>
+            <option value="Keeper">Keeper (API &amp; Health Guard)</option>
+          </select>
+        </div>
+      </div>
+      <div class="pro-actions">
+        <button type="button" class="btn btn-primary btn-sm" onclick="addCard()">+ Add Task</button>
+      </div>
     </div>
+
+    <div class="pro-panel-header">
+      <div class="pro-tabs" id="job-filter-tabs">
+        <button type="button" class="pro-tab active" data-filter="all" onclick="setJobFilter('all', this)">All Tasks</button>
+        <button type="button" class="pro-tab" data-filter="backlog" onclick="setJobFilter('backlog', this)">To Do</button>
+        <button type="button" class="pro-tab" data-filter="progress" onclick="setJobFilter('progress', this)">Working On</button>
+        <button type="button" class="pro-tab" data-filter="blocked" onclick="setJobFilter('blocked', this)">Needs Your OK</button>
+        <button type="button" class="pro-tab" data-filter="finished" onclick="setJobFilter('finished', this)">Done</button>
+      </div>
+      <div class="pro-actions">
+        <button type="button" class="btn btn-sm" id="job-view-simple-btn" onclick="setJobViewMode('simple')">Simple List</button>
+        <button type="button" class="btn btn-sm" id="job-view-board-btn" onclick="setJobViewMode('board')">4-Column Board</button>
+      </div>
+    </div>
+
+    <div id="kanban-board"></div>
   </div>
 
   <!-- ROOM 3: BOT TEAM -->
@@ -588,214 +702,382 @@ window.addEventListener('unhandledrejection', event => {
     </div>
   </div>
 
-  <!-- ROOM 5: GOAL MODE -->
+  <!-- ROOM 5: GOAL MODE (SAVE & FOLLOW-UP TRACKER) -->
   <div class="room" id="room-goal-mode">
     <div class="room-header">
-      <h2>&#9873; Goal Mode &amp; Pipeline</h2>
-      <p>Define your finish line. Launch autonomous goal pipelines for BuildSmart &amp; GariSmart.</p>
+      <h2>&#9873; Goal Mode &amp; Follow-Up Tracker</h2>
+      <p>Save strategic BuildSmart goals, break them into milestones, log follow-ups, and track completion across all 5 KES platforms.</p>
     </div>
 
-    <div class="goal-launcher glass">
-      <h3>&#127919; Launch a New Goal</h3>
-      <div class="goal-steps">
-        <div class="goal-step">
-          <div class="goal-step-num">1</div>
-          <div class="goal-step-content">
-            <label>Goal Title</label>
-            <input type="text" id="goal-title" placeholder="e.g. Deploy 75 Town SEO pages &amp; verify Paystack checkout">
-          </div>
-        </div>
-        <div class="goal-step">
-          <div class="goal-step-num">2</div>
-          <div class="goal-step-content">
-            <label>Finish Line (what does "done" look like?)</label>
-            <textarea id="goal-finish" placeholder="Describe the exact outcome you want..."></textarea>
-          </div>
-        </div>
-        <div class="goal-step">
-          <div class="goal-step-num">3</div>
-          <div class="goal-step-content">
-            <label>Assign Bot</label>
-            <select id="goal-bot">
-              <option value="Scout">Scout</option>
-              <option value="Writer">Writer</option>
-              <option value="Designer">Designer</option>
-              <option value="Mentor">Mentor</option>
-              <option value="Keeper">Keeper</option>
-            </select>
-          </div>
-        </div>
-        <div class="goal-step">
-          <div class="goal-step-num">4</div>
-          <div class="goal-step-content">
-            <label>Deadline (optional)</label>
-            <input type="date" id="goal-deadline">
-          </div>
-        </div>
-      </div>
-
-      <div class="goal-progress" id="goal-progress" style="display:none">
-        <div class="progress-text">
-          <span id="goal-progress-label">Launching...</span>
-          <span id="goal-progress-pct">0%</span>
-        </div>
-        <div class="progress-bar">
-          <div class="progress-fill" id="goal-progress-fill" style="width:0%"></div>
-        </div>
-        <div id="goal-progress-output" style="font-size:.78rem;color:var(--muted);margin-top:8px;max-height:120px;overflow-y:auto"></div>
-      </div>
-
-      <div style="margin-top:16px">
-        <button class="btn btn-primary" onclick="launchGoal()" id="launch-goal-btn">&#9654; Launch Goal Pipeline</button>
-      </div>
+    <div class="pro-kpi-strip">
+      <div class="pro-kpi"><span class="pro-kpi-label">Active Goals</span><span class="pro-kpi-val" id="gm-kpi-active" style="color:var(--accent)">0</span><span class="pro-kpi-sub">Saved &amp; in motion</span></div>
+      <div class="pro-kpi"><span class="pro-kpi-label">Follow-Ups Due</span><span class="pro-kpi-val" id="gm-kpi-due" style="color:var(--amber)">0</span><span class="pro-kpi-sub">Check-ins scheduled</span></div>
+      <div class="pro-kpi"><span class="pro-kpi-label">Completed</span><span class="pro-kpi-val" id="gm-kpi-done" style="color:var(--green)">0</span><span class="pro-kpi-sub">Delivered goals</span></div>
+      <div class="pro-kpi"><span class="pro-kpi-label">Target KES Impact</span><span class="pro-kpi-val" id="gm-kpi-kes" style="color:var(--cyan)">KES 0</span><span class="pro-kpi-sub">Active goal value</span></div>
     </div>
 
-    <div class="goal-history" id="goal-history">
-      <h3>&#128218; Completed Goals</h3>
-      <div id="goal-log-list">
-        <p style="color:var(--muted);font-size:.82rem">No goals completed yet.</p>
-      </div>
-    </div>
-  </div>
-
-  <!-- ROOM 7: PLATFORMS & HUB -->
-  <div class="room" id="room-platforms-hub">
-    <div class="room-header">
-      <h2>🏭 Platforms &amp; Hub</h2>
-      <p>Live Render health monitor and 5 platform action cards</p>
-    </div>
-
-    <div class="glass" style="height:calc(100vh - 180px);padding:24px;overflow:auto;position:relative;">
-      <!-- Render Health Monitor -->
-      <div class="glass" style="background:var(--surface);border:1px solid var(--glass-border);border-radius:var(--radius);padding:16px;margin-bottom:24px;">
-        <h3 style="margin-bottom:12px;color:var(--accent);">Render Health Monitor</h3>
-        <div id="render-health-status" style="color:var(--muted);">Checking...</div>
-        <button class="btn btn-sm btn-primary" onclick="checkRenderHealth()">Check Health</button>
-      </div>
-
-      <!-- 5 Platform Action Cards -->
-      <div class="quick-actions" style="flex-wrap:wrap;gap:12px;">
-        <!-- BuildSmart Kenya -->
-        <div class="btn glass" style="flex:1;min-width:120px;" onclick="openPlatformLink('buildsmart-kenya-ctrl/buildsmart-kenya', 'pages.dev')">
-          <span style="color:var(--text)">BuildSmart Kenya</span>
-          <br><small>buildsmart-kenya.pages.dev</small>
-        </div>
-        <!-- GariSmart -->
-        <div class="btn glass" style="flex:1;min-width:120px;" onclick="openPlatformLink('bldsmartkenya-ctrl/Gari_Smart', 'pages.dev')">
-          <span style="color:var(--text)">GariSmart</span>
-          <br><small>gari-smart.pages.dev</small>
-        </div>
-        <!-- FreightCheck -->
-        <div class="btn glass" style="flex:1;min-width:120px;" onclick="openPlatformLink('bldsmartkenya-ctrl/freight', 'pages.dev')">
-          <span style="color:var(--text)">FreightCheck</span>
-          <br><small>freight-61x.pages.dev</small>
-        </div>
-        <!-- ShambaShield -->
-        <div class="btn glass" style="flex:1;min-width:120px;" onclick="openPlatformLink('bldsmartkenya-ctrl/shambashield', 'pages.dev')">
-          <span style="color:var(--text)">ShambaShield</span>
-          <br><small>shambashield.pages.dev</small>
-        </div>
-        <!-- LeaseShield -->
-        <div class="btn glass" style="flex:1;min-width:120px;" onclick="openPlatformLink('bldsmartkenya-ctrl/LEASE', 'pages.dev')">
-          <span style="color:var(--text)">LeaseShield</span>
-          <br><small>lease-dxh.pages.dev</small>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ROOM 8: REVENUE & LEADS -->
-  <div class="room" id="room-revenue-leads">
-    <div class="room-header">
-      <h2>💰 Revenue &amp; Leads</h2>
-      <p>KES pricing tiers and lead/payment GitHub sync</p>
-    </div>
-
-    <div class="glass" style="height:calc(100vh - 180px);padding:24px;overflow:auto;position:relative;">
-      <div style="margin-bottom:24px;">
-        <h3 style="margin-bottom:12px;color:var(--accent);">KES Pricing Tiers</h3>
-        <div class="stat-cards" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;">
-          <div class="stat-card" style="background:var(--green);color:white;">
-            <div style="font-size:2rem;margin-bottom:4px;">KES 500</div>
-            <div style="font-size:0.75rem;">Single Audit</div>
-          </div>
-          <div class="stat-card" style="background:var(--amber);color:#000;">
-            <div style="font-size:2rem;margin-bottom:4px;">KES 8k-15k</div>
-            <div style="font-size:0.75rem;">Trial Bundle</div>
-          </div>
-          <div class="stat-card" style="background:var(--cyan);color:white;">
-            <div style="font-size:2rem;margin-bottom:4px;">KES 10k</div>
-            <div style="font-size:0.75rem;">Funnel Activation</div>
-          </div>
-          <div class="stat-card" style="background:var(--green);color:white;">
-            <div style="font-size:2rem;margin-bottom:4px;">KES 2k/mo</div>
-            <div style="font-size:0.75rem;">Care Plan</div>
-          </div>
+    <div class="pro-panel">
+      <div class="pro-panel-header">
+        <div class="pro-panel-title">&#127919; Create &amp; Save a Goal</div>
+        <div class="pro-actions">
+          <button type="button" class="btn btn-sm" onclick="applyGoalPreset('5 Care Plan Subscribers (KES 10k/mo)','Close 5 clients on KES 2,000/mo Care Plan with WhatsApp follow-up','All Systems','Writer',10000,'Audit active calculator users,Send WhatsApp Care Plan pitch (+254740692214),Activate Paystack monthly billing')">+ Care Plan MRR</button>
+          <button type="button" class="btn btn-sm" onclick="applyGoalPreset('50-Town SEO Funnel Launch','Deploy 50-town Kenyan SEO pages and connect WhatsApp lead capture','BuildSmart Kenya','Scout',50000,'Audit top 50 Kenyan towns,Generate county metadata & schema,Verify WhatsApp CTA & Paystack link')">+ 50-Town SEO</button>
+          <button type="button" class="btn btn-sm" onclick="applyGoalPreset('GariSmart Dealer Bundle Onboarding','Sign 2 Nairobi car dealers to KES 15,000 Trial Bundle','GariSmart','Mentor',30000,'Shortlist 10 Ngong Rd / Kiambu dealers,Demo KRA CRSP + 8-year KEBS calculator,Close 2 Trial Bundles')">+ Car Dealers</button>
         </div>
       </div>
 
-      <div style="margin-bottom:24px;">
-        <h3 style="margin-bottom:12px;color:var(--accent);">Lead &amp; Payment Log (GitHub Synced)</h3>
-        <div id="lead-log" style="background:var(--surface);padding:12px;border-radius:var(--radius);height:150px;overflow:auto;color:var(--text);font-size:0.78rem;">
-          Loading lead log...
+      <div class="pro-form-grid">
+        <div class="pro-field" style="grid-column:span 2;">
+          <label for="goal-title">Goal Title</label>
+          <input type="text" id="goal-title" class="pro-input" placeholder="e.g. Deploy 50-Town SEO pages &amp; verify Paystack KES 500 checkout">
         </div>
-      </div>
-
-      <div style="background:var(--surface);padding:12px;border-radius:var(--radius);margin-top:24px;">
-        <h4 style="margin-bottom:8px;color:var(--muted);">Add New Lead</h4>
-        <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
-          <input type="text" id="lead-name" placeholder="Lead name" style="flex:1;padding:6px 10px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);outline:none;">
-          <input type="tel" id="lead-phone" placeholder="Phone" style="flex:1;padding:6px 10px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);outline:none;min-width:120px;">
-          <select id="lead-platform" style="padding:6px 10px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);outline:none;">
+        <div class="pro-field">
+          <label for="goal-platform">Platform</label>
+          <select id="goal-platform" class="pro-input">
+            <option value="All Systems">All 5 Platforms</option>
             <option value="BuildSmart Kenya">BuildSmart Kenya</option>
             <option value="GariSmart">GariSmart</option>
             <option value="FreightCheck">FreightCheck</option>
             <option value="ShambaShield">ShambaShield</option>
             <option value="LeaseShield">LeaseShield</option>
           </select>
-          <button class="btn btn-primary" onclick="addLeadToGitHub()">Add Lead</button>
+        </div>
+        <div class="pro-field">
+          <label for="goal-bot">Lead Agent</label>
+          <select id="goal-bot" class="pro-input">
+            <option value="Caspian">Caspian (#1 Orchestrator)</option>
+            <option value="Scout">Scout</option>
+            <option value="Writer">Writer</option>
+            <option value="Designer">Designer</option>
+            <option value="Mentor">Mentor</option>
+            <option value="Keeper">Keeper</option>
+          </select>
+        </div>
+        <div class="pro-field">
+          <label for="goal-target-kes">Target Value (KES)</label>
+          <input type="number" id="goal-target-kes" class="pro-input" value="10000" min="0" step="500">
+        </div>
+        <div class="pro-field">
+          <label for="goal-deadline">Deadline</label>
+          <input type="date" id="goal-deadline" class="pro-input">
+        </div>
+        <div class="pro-field">
+          <label for="goal-followup-date">Next Follow-Up Date</label>
+          <input type="date" id="goal-followup-date" class="pro-input">
         </div>
       </div>
+
+      <div class="pro-form-grid">
+        <div class="pro-field">
+          <label for="goal-finish">Finish Line (What does done look like?)</label>
+          <textarea id="goal-finish" class="pro-input" style="min-height:68px;" placeholder="Describe the exact outcome and revenue result..."></textarea>
+        </div>
+        <div class="pro-field">
+          <label for="goal-milestones">Milestones (comma or line separated)</label>
+          <textarea id="goal-milestones" class="pro-input" style="min-height:68px;" placeholder="Step 1: Verify Render API&#10;Step 2: Launch Paystack checkout&#10;Step 3: Follow up on WhatsApp"></textarea>
+        </div>
+      </div>
+
+      <div class="pro-actions">
+        <button type="button" class="btn btn-primary" onclick="saveGoal(false)">&#128190; Save Goal for Follow-Up</button>
+        <button type="button" class="btn" onclick="saveGoal(true)" id="launch-goal-btn">&#9654; Save &amp; Generate AI Plan</button>
+      </div>
+    </div>
+
+    <div class="pro-panel">
+      <div class="pro-panel-header">
+        <div class="pro-panel-title">&#128203; Saved Goals &amp; Follow-Ups</div>
+        <div class="pro-tabs" id="goal-filter-tabs" style="margin-bottom:0">
+          <button type="button" class="pro-tab active" data-filter="active" onclick="setGoalFilter('active', this)">Active</button>
+          <button type="button" class="pro-tab" data-filter="followup" onclick="setGoalFilter('followup', this)">Follow-Up Due</button>
+          <button type="button" class="pro-tab" data-filter="completed" onclick="setGoalFilter('completed', this)">Completed</button>
+          <button type="button" class="pro-tab" data-filter="all" onclick="setGoalFilter('all', this)">All</button>
+        </div>
+      </div>
+      <div id="goal-log-list"></div>
+    </div>
+  </div>
+
+  <!-- ROOM 7: PLATFORMS & HUB -->
+  <div class="room" id="room-platforms-hub">
+    <div class="room-header">
+      <h2>&#127981; Platforms &amp; Infrastructure Hub</h2>
+      <p>Central operations console for all 5 BuildSmart Systems platforms, FastAPI Render backend, Cloudflare Pages fleet, and GitHub automations.</p>
+    </div>
+
+    <div class="pro-kpi-strip">
+      <div class="pro-kpi">
+        <span class="pro-kpi-label">Render API Backend</span>
+        <span class="pro-kpi-val" id="ph-render-badge" style="font-size:1rem;">Checking...</span>
+        <span class="pro-kpi-sub">global-auditor-api.onrender.com</span>
+      </div>
+      <div class="pro-kpi">
+        <span class="pro-kpi-label">Core KES Platforms</span>
+        <span class="pro-kpi-val" id="ph-platform-count" style="color:var(--green)">5 / 5 Live</span>
+        <span class="pro-kpi-sub">Cloudflare Pages static edge</span>
+      </div>
+      <div class="pro-kpi">
+        <span class="pro-kpi-label">Paystack &amp; Currency</span>
+        <span class="pro-kpi-val" style="color:var(--cyan);font-size:1.1rem;">KES 500 &ndash; 50k</span>
+        <span class="pro-kpi-sub">Self-serve audit checkout</span>
+      </div>
+      <div class="pro-kpi">
+        <span class="pro-kpi-label">WhatsApp Ops Desk</span>
+        <span class="pro-kpi-val" style="font-size:1rem;">+254 740 692 214</span>
+        <span class="pro-kpi-sub"><a href="https://wa.me/254740692214" target="_blank" rel="noopener noreferrer" style="color:var(--green)">Open WhatsApp Desk</a></span>
+      </div>
+    </div>
+
+    <div class="pro-panel">
+      <div class="pro-panel-header">
+        <div class="pro-panel-title">&#128225; Live Infrastructure Monitor</div>
+        <div class="pro-actions">
+          <button type="button" class="btn btn-sm btn-primary" onclick="checkRenderHealth()">&#8635; Check Render API</button>
+          <button type="button" class="btn btn-sm" onclick="probeCloudflareFleet()">Verify Cloudflare Fleet</button>
+          <button type="button" class="btn btn-sm" onclick="loadSystemMetrics()">Fetch /api/metrics</button>
+        </div>
+      </div>
+      <div id="render-health-status" style="font-size:.82rem;color:var(--muted);margin-bottom:8px;">Checking Render backend status...</div>
+      <div id="ph-fleet-status" style="font-size:.78rem;color:var(--muted);"></div>
+    </div>
+
+    <div class="pro-panel">
+      <div class="pro-panel-header">
+        <div class="pro-panel-title">&#127760; 5 Customer Platforms (BuildSmart Fleet)</div>
+        <span class="pro-badge accent">Synced with platforms-registry.json</span>
+      </div>
+      <div class="pro-grid" id="platforms-hub-grid"></div>
+    </div>
+
+    <div class="pro-panel">
+      <div class="pro-panel-header">
+        <div class="pro-panel-title">&#9889; Cloud Automation Workflows (/api/run-workflow)</div>
+        <span class="pro-badge">GitHub Actions &middot; bldsmartkenya-ctrl/auditor-automations</span>
+      </div>
+      <div class="pro-actions">
+        <button type="button" class="btn btn-sm" onclick="triggerHubWorkflow('seo-scan')">Run SEO Scan</button>
+        <button type="button" class="btn btn-sm" onclick="triggerHubWorkflow('lead-scrape')">Run Lead Scrape</button>
+        <button type="button" class="btn btn-sm" onclick="triggerHubWorkflow('bulk-audit')">Run Bulk Audit</button>
+        <button type="button" class="btn btn-sm" onclick="triggerHubWorkflow('price-monitor')">Kenyan Price Monitor</button>
+        <button type="button" class="btn btn-sm" onclick="triggerHubWorkflow('report-gen')">Weekly Report</button>
+      </div>
+      <div id="ph-workflow-result" style="margin-top:10px;font-size:.76rem;color:var(--muted);"></div>
+    </div>
+  </div>
+
+  <!-- ROOM 8: REVENUE & LEADS -->
+  <div class="room" id="room-revenue-leads">
+    <div class="room-header">
+      <h2>&#128176; Revenue &amp; Leads (KES System Pricing)</h2>
+      <p>Track leads, quotes, and recurring Care Plans using official BuildSmart Systems KES pricing tiers.</p>
+    </div>
+
+    <div class="pro-kpi-strip">
+      <div class="pro-kpi"><span class="pro-kpi-label">Total Lead Pipeline</span><span class="pro-kpi-val" id="rev-kpi-pipeline" style="color:var(--cyan)">KES 0</span><span class="pro-kpi-sub" id="rev-kpi-count">0 active leads</span></div>
+      <div class="pro-kpi"><span class="pro-kpi-label">Paid / Closed Revenue</span><span class="pro-kpi-val" id="rev-kpi-won" style="color:var(--green)">KES 0</span><span class="pro-kpi-sub">Confirmed KES value</span></div>
+      <div class="pro-kpi"><span class="pro-kpi-label">Care Plan MRR</span><span class="pro-kpi-val" id="rev-kpi-mrr" style="color:var(--amber)">KES 0/mo</span><span class="pro-kpi-sub">KES 2,000/mo per client</span></div>
+      <div class="pro-kpi"><span class="pro-kpi-label">Per-Client Potential</span><span class="pro-kpi-val">KES 37,500</span><span class="pro-kpi-sub">+ KES 2,000/mo Care Plan</span></div>
+    </div>
+
+    <div class="pro-panel">
+      <div class="pro-panel-header">
+        <div class="pro-panel-title">&#127991; Official BuildSmart KES Pricing Tiers (Click Tier to Select)</div>
+        <span class="pro-badge green">Paystack Checkout &amp; Direct B2B</span>
+      </div>
+      <div class="pro-grid" style="grid-template-columns:repeat(auto-fit,minmax(185px,1fr));" id="rev-pricing-cards">
+        <div class="pro-card" style="cursor:pointer" onclick="selectPricingTier('Single Audit', 500)">
+          <div class="pro-badge green">Instant Self-Serve</div>
+          <div style="font-size:1.45rem;font-weight:800;">KES 500</div>
+          <div style="font-size:.82rem;font-weight:600;">Single Audit / Quote</div>
+          <div style="font-size:.72rem;color:var(--muted);">Paystack unlock for instant report on any of the 5 platforms.</div>
+        </div>
+        <div class="pro-card" style="cursor:pointer" onclick="selectPricingTier('Trial Bundle', 15000)">
+          <div class="pro-badge amber">Dealer / Agency Pack</div>
+          <div style="font-size:1.45rem;font-weight:800;">KES 8k &ndash; 15k</div>
+          <div style="font-size:.82rem;font-weight:600;">Trial Bundle</div>
+          <div style="font-size:.72rem;color:var(--muted);">3&ndash;5 multi-audits + WhatsApp specialist onboarding.</div>
+        </div>
+        <div class="pro-card" style="cursor:pointer" onclick="selectPricingTier('Funnel Activation', 10000)">
+          <div class="pro-badge cyan">Lead Capture</div>
+          <div style="font-size:1.45rem;font-weight:800;">KES 10,000</div>
+          <div style="font-size:.82rem;font-weight:600;">Funnel Activation</div>
+          <div style="font-size:.72rem;color:var(--muted);">Branded WhatsApp funnel &amp; calculator deployed on client domain.</div>
+        </div>
+        <div class="pro-card" style="cursor:pointer" onclick="selectPricingTier('Care Plan (Monthly)', 2000)">
+          <div class="pro-badge accent">Recurring MRR</div>
+          <div style="font-size:1.45rem;font-weight:800;">KES 2,000/mo</div>
+          <div style="font-size:.82rem;font-weight:600;">Care Plan</div>
+          <div style="font-size:.72rem;color:var(--muted);">Cloudflare hosting, Render API monitoring &amp; benchmark updates.</div>
+        </div>
+        <div class="pro-card" style="cursor:pointer" onclick="selectPricingTier('White-Label Clone / 50-Town SEO', 30000)">
+          <div class="pro-badge">White-Label Build</div>
+          <div style="font-size:1.45rem;font-weight:800;">KES 15k &ndash; 50k</div>
+          <div style="font-size:.82rem;font-weight:600;">White-Label / SEO</div>
+          <div style="font-size:.72rem;color:var(--muted);">Scanner KES 15k &middot; Funnel 20k &middot; Calc 25&ndash;30k &middot; 50-Town SEO 50k.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pro-panel">
+      <div class="pro-panel-header">
+        <div class="pro-panel-title">&#129518; KES Revenue &amp; Care Plan Estimator</div>
+      </div>
+      <div class="pro-form-grid">
+        <div class="pro-field">
+          <label for="calc-tier">System Package</label>
+          <select id="calc-tier" class="pro-input" onchange="updateRevenueCalculator()">
+            <option value="500">Single Audit (KES 500)</option>
+            <option value="8000">Trial Bundle Starter (KES 8,000)</option>
+            <option value="10000" selected>Funnel Activation (KES 10,000)</option>
+            <option value="15000">Trial Bundle Pro / Red-Flag Scanner (KES 15,000)</option>
+            <option value="25000">Construction / Lease Calculator (KES 25,000)</option>
+            <option value="30000">GariSmart / Freight Calculator (KES 30,000)</option>
+            <option value="37500">Full Client Stack (KES 37,500)</option>
+            <option value="50000">50-Town SEO Deployment (KES 50,000)</option>
+          </select>
+        </div>
+        <div class="pro-field">
+          <label for="calc-qty">Number of Clients / Orders</label>
+          <input type="number" id="calc-qty" class="pro-input" value="3" min="1" oninput="updateRevenueCalculator()">
+        </div>
+        <div class="pro-field">
+          <label for="calc-care">Include Care Plan (KES 2,000/mo each)?</label>
+          <select id="calc-care" class="pro-input" onchange="updateRevenueCalculator()">
+            <option value="yes" selected>Yes (+ KES 2,000/mo per client)</option>
+            <option value="no">No Care Plan (One-time only)</option>
+          </select>
+        </div>
+        <div class="pro-field">
+          <label>Projected Total (Year 1)</label>
+          <div id="calc-result" style="padding:9px 12px;border-radius:var(--radius-sm);background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.3);color:var(--green);font-weight:700;font-size:.85rem;">KES 30,000 setup + KES 6,000/mo (KES 102,000/yr)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pro-panel">
+      <div class="pro-panel-header">
+        <div class="pro-panel-title">&#128101; Add Lead &amp; Track KES Stage</div>
+        <button type="button" class="btn btn-sm" onclick="syncLeadsFromGitHub()">&#8635; Refresh GitHub State</button>
+      </div>
+      <div class="pro-form-grid">
+        <div class="pro-field">
+          <label for="lead-name">Client / Contact Name</label>
+          <input type="text" id="lead-name" class="pro-input" placeholder="e.g. Samuel Kamau (Kiambu Developers)">
+        </div>
+        <div class="pro-field">
+          <label for="lead-phone">WhatsApp / Phone</label>
+          <input type="tel" id="lead-phone" class="pro-input" placeholder="+2547...">
+        </div>
+        <div class="pro-field">
+          <label for="lead-platform">Platform</label>
+          <select id="lead-platform" class="pro-input">
+            <option value="BuildSmart Kenya">BuildSmart Kenya</option>
+            <option value="GariSmart">GariSmart</option>
+            <option value="FreightCheck">FreightCheck</option>
+            <option value="ShambaShield">ShambaShield</option>
+            <option value="LeaseShield">LeaseShield</option>
+          </select>
+        </div>
+        <div class="pro-field">
+          <label for="lead-tier">Pricing Tier (KES)</label>
+          <select id="lead-tier" class="pro-input">
+            <option value="Single Audit|500">Single Audit — KES 500</option>
+            <option value="Trial Bundle|10000">Trial Bundle — KES 10,000</option>
+            <option value="Funnel Activation|10000" selected>Funnel Activation — KES 10,000</option>
+            <option value="White-Label Calculator|25000">Calculator Build — KES 25,000</option>
+            <option value="50-Town SEO|50000">50-Town SEO — KES 50,000</option>
+            <option value="Care Plan|2000">Care Plan — KES 2,000/mo</option>
+          </select>
+        </div>
+        <div class="pro-field">
+          <label for="lead-stage">Stage</label>
+          <select id="lead-stage" class="pro-input">
+            <option value="New Lead">New Lead</option>
+            <option value="Audit Sent">Audit Sent (KES 500)</option>
+            <option value="Proposal Sent">Proposal Sent</option>
+            <option value="Paid">Paid</option>
+            <option value="Care Plan Active">Care Plan Active</option>
+          </select>
+        </div>
+      </div>
+      <div class="pro-actions" style="margin-bottom:16px;">
+        <button type="button" class="btn btn-primary" onclick="addLeadToGitHub()">+ Save Lead</button>
+      </div>
+      <div id="lead-log"></div>
     </div>
   </div>
 
   <!-- ROOM 9: SOCIAL STUDIO -->
   <div class="room" id="room-social-studio">
     <div class="room-header">
-      <h2>📱 Social Studio</h2>
-      <p>Multi-platform content generation and GitHub queue</p>
+      <h2>&#128241; Social Studio &amp; Channel Connections</h2>
+      <p>Connect your social accounts, generate KES-priced campaigns for any platform, and launch or publish posts in one click.</p>
     </div>
 
-    <div class="glass" style="height:calc(100vh - 180px);padding:24px;overflow:auto;position:relative;">
-      <!-- Platform & Channel Selector -->
-      <div style="margin-bottom:24px;">
-        <h3 style="margin-bottom:12px;color:var(--accent);">Platform &amp; Channel Selector</h3>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;">
-          <div class="btn glass" onclick="selectPlatform('BuildSmart Kenya')">BuildSmart Kenya</div>
-          <div class="btn glass" onclick="selectPlatform('GariSmart')">GariSmart</div>
-          <div class="btn glass" onclick="selectPlatform('FreightCheck')">FreightCheck</div>
-          <div class="btn glass" onclick="selectPlatform('ShambaShield')">ShambaShield</div>
-          <div class="btn glass" onclick="selectPlatform('LeaseShield')">LeaseShield</div>
+    <div class="pro-panel">
+      <div class="pro-panel-header">
+        <div class="pro-panel-title">&#128279; Connect Your Social Accounts</div>
+        <span class="pro-badge green" id="social-conn-summary">4 Channels Ready</span>
+      </div>
+      <div class="pro-grid" id="social-connections-grid"></div>
+    </div>
+
+    <div class="pro-panel">
+      <div class="pro-panel-header">
+        <div class="pro-panel-title">&#9997; Campaign Composer</div>
+        <span class="pro-badge cyan" id="social-selected-platform-badge">Platform: BuildSmart Kenya</span>
+      </div>
+      <div style="margin-bottom:12px;">
+        <div style="font-size:.73rem;font-weight:600;color:var(--muted);margin-bottom:6px;">1. Select BuildSmart Platform</div>
+        <div class="pro-actions" id="social-platform-buttons">
+          <button type="button" class="pro-tab active" data-social-platform="BuildSmart Kenya" onclick="selectPlatform('BuildSmart Kenya', this)">BuildSmart Kenya</button>
+          <button type="button" class="pro-tab" data-social-platform="GariSmart" onclick="selectPlatform('GariSmart', this)">GariSmart</button>
+          <button type="button" class="pro-tab" data-social-platform="FreightCheck" onclick="selectPlatform('FreightCheck', this)">FreightCheck</button>
+          <button type="button" class="pro-tab" data-social-platform="ShambaShield" onclick="selectPlatform('ShambaShield', this)">ShambaShield</button>
+          <button type="button" class="pro-tab" data-social-platform="LeaseShield" onclick="selectPlatform('LeaseShield', this)">LeaseShield</button>
         </div>
-        <br>
-        <select id="channel-selector" style="padding:8px 12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:0.82rem;outline:none;">
-          <option value="x">X / Twitter</option>
-          <option value="linkedin">LinkedIn</option>
-          <option value="whatsapp">WhatsApp Status</option>
-          <option value="tiktok">TikTok/Reels</option>
-        </select>
       </div>
 
-      <!-- Real AI Content Generation & GitHub Queue -->
-      <div style="background:var(--surface);padding:16px;border-radius:var(--radius);margin-top:24px;">
-        <h3 style="margin-bottom:8px;color:var(--accent);">Generate Campaign</h3>
-        <button class="btn btn-primary" onclick="generateCampaign()">Generate Campaign</button>
-        <p style="color:var(--muted);font-size:0.78rem;margin-top:8px;">Posts saved to social_queue.json in WORKAREA GitHub repo</p>
+      <div class="pro-form-grid">
+        <div class="pro-field">
+          <label for="channel-selector">2. Target Social Channel</label>
+          <select id="channel-selector" class="pro-input" onchange="updateShareButtonLabel()">
+            <option value="x">X / Twitter</option>
+            <option value="linkedin">LinkedIn</option>
+            <option value="whatsapp">WhatsApp Business / Status</option>
+            <option value="tiktok">TikTok / Reels Script</option>
+          </select>
+        </div>
+        <div class="pro-field">
+          <label for="social-offer-tier">3. KES Offer Focus</label>
+          <select id="social-offer-tier" class="pro-input">
+            <option value="Single Audit (KES 500 via Paystack)">Single Audit (KES 500 via Paystack)</option>
+            <option value="Trial Bundle (KES 8,000 - 15,000)">Trial Bundle (KES 8,000 - 15,000)</option>
+            <option value="Funnel Activation (KES 10,000)">Funnel Activation (KES 10,000)</option>
+            <option value="Monthly Care Plan (KES 2,000/mo)">Care Plan (KES 2,000/mo)</option>
+          </select>
+        </div>
       </div>
 
-      <div id="social-queue-log" style="margin-top:24px;background:var(--surface);padding:12px;border-radius:var(--radius);height:150px;overflow:auto;color:var(--text);font-size:0.78rem;">
-        Queue log will appear here
+      <div class="pro-field" style="margin-bottom:12px;">
+        <label for="social-draft-text">Post Draft (Editable)</label>
+        <textarea id="social-draft-text" class="pro-input" style="min-height:92px;" placeholder="Click 'Generate Post Draft' to create a ready-to-publish post with your platform URL and KES pricing..."></textarea>
       </div>
+
+      <div class="pro-actions">
+        <button type="button" class="btn btn-primary" onclick="generateCampaign()">&#10024; Generate Post Draft</button>
+        <button type="button" class="btn btn-success" id="social-open-share-btn" onclick="openSocialComposeLink()">&#8599; Post Directly on X</button>
+        <button type="button" class="btn" onclick="addSocialDraftToQueue()">Save to Queue</button>
+        <button type="button" class="btn" onclick="copySocialDraft()">Copy Text</button>
+      </div>
+    </div>
+
+    <div class="pro-panel">
+      <div class="pro-panel-header">
+        <div class="pro-panel-title">&#128229; Social Queue (GitHub &amp; Local)</div>
+        <button type="button" class="btn btn-sm" onclick="initSocialStudio()">&#8635; Refresh Queue</button>
+      </div>
+      <div id="social-queue-log"></div>
     </div>
   </div>
 
@@ -885,14 +1167,28 @@ window.addEventListener('unhandledrejection', event => {
         <input type="password" id="github-token" placeholder="ghp_..." style="width:100%;padding:10px 12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:.85rem;outline:none" />
       </div>
 
+      <div class="pro-form-grid" style="margin-bottom:16px">
+        <div class="pro-field">
+          <label for="cf-account-id">Cloudflare Account ID</label>
+          <input type="text" id="cf-account-id" placeholder="Cloudflare 32-char account ID" style="width:100%;padding:10px 12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:.85rem;outline:none" />
+        </div>
+        <div class="pro-field">
+          <label for="cf-api-token">Cloudflare Pages API Token</label>
+          <input type="password" id="cf-api-token" placeholder="Cloudflare Pages Edit token" style="width:100%;padding:10px 12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:.85rem;outline:none" />
+        </div>
+      </div>
+
       <div style="margin-bottom:20px">
         <label style="display:block;font-size:.82rem;color:var(--muted);margin-bottom:6px">Model Name</label>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select id="api-model" style="padding:8px 12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:.85rem;min-width:200px;outline:none" onchange="modelChanged(this)">
-          <option value="" disabled>Loading models...</option>
+          <option value="nvidia/nemotron-3.5-lightning-30b-a3b">nvidia/nemotron-3.5-lightning-30b-a3b</option>
+          <option value="nvidia/nemotron-3-super-120b-a12b">nvidia/nemotron-3-super-120b-a12b</option>
+          <option value="nvidia/llama-3.3-nemotron-super-49b-v1.5">nvidia/llama-3.3-nemotron-super-49b-v1.5</option>
+          <option value="meta/llama-3.3-70b-instruct">meta/llama-3.3-70b-instruct</option>
         </select>
         <button class="btn btn-sm btn-outline" onclick="refreshModels()">Refresh</button>
         <input type="text" id="model-input" style="padding:8px 12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:.85rem;min-width:200px;outline:none" placeholder="Enter model ID manually" onchange="setManualModel(this)"></div>
-        <small style="color:var(--dim);font-size:.72rem">Saved: <span id="saved-model-display">localStorage.getItem('nvidia_model') || document.getElementById('api-model').value || 'nvidia/nemotron-3.5-lightning-30b-a3b'</span></small>
+        <small style="color:var(--dim);font-size:.72rem">Saved: <span id="saved-model-display">nvidia/nemotron-3.5-lightning-30b-a3b</span></small>
       </div>
 
       <div>
@@ -1003,7 +1299,19 @@ function loadState() {
   if (document.getElementById('api-provider')) document.getElementById('api-provider').value = apiConfig.provider || 'nvidia';
   if (document.getElementById('api-key')) document.getElementById('api-key').value = apiConfig.apiKey || '';
   if (document.getElementById('github-token')) document.getElementById('github-token').value = apiConfig.githubToken || '';
-  if (document.getElementById('api-model')) document.getElementById('api-model').value = localStorage.getItem('nvidia_model') || apiConfig.modelName || 'nvidia/nemotron-3.5-lightning-30b-a3b';
+  if (document.getElementById('cf-account-id')) document.getElementById('cf-account-id').value = apiConfig.cfAccountId || localStorage.getItem('cf_account_id') || '';
+  if (document.getElementById('cf-api-token')) document.getElementById('cf-api-token').value = apiConfig.cfApiToken || localStorage.getItem('cf_api_token') || '';
+  if (document.getElementById('api-model')) {
+    const targetModel = localStorage.getItem('nvidia_model') || apiConfig.modelName || 'nvidia/nemotron-3.5-lightning-30b-a3b';
+    const sel = document.getElementById('api-model');
+    if (targetModel && ![...sel.options].some(o => o.value === targetModel)) {
+      const opt = document.createElement('option');
+      opt.value = targetModel;
+      opt.textContent = targetModel;
+      sel.appendChild(opt);
+    }
+    sel.value = targetModel;
+  }
 
   if (bots.length === 0) {
     bots = DEFAULT_BOTS.map(b => ({...b, permissions:{...b.permissions}}));
@@ -1015,10 +1323,10 @@ function loadState() {
 
   if (cards.length === 0) {
     cards = [
-      { id: 'c_1', title: 'Expand 75 Town SEO pages for BuildSmart & ShambaShield', bot: 'Scout', column: 'backlog', createdAt: new Date().toLocaleString(), completedAt: null, proof: null },
-      { id: 'c_2', title: 'Verify Paystack webhook instant report delivery on GariSmart', bot: 'Keeper', column: 'progress', createdAt: new Date().toLocaleString(), completedAt: null, proof: null },
-      { id: 'c_3', title: 'Send B2B agency outreach proposals for FreightCheck', bot: 'Writer', column: 'blocked', createdAt: new Date().toLocaleString(), completedAt: null, proof: null },
-      { id: 'c_4', title: 'Audit commercial lease CAM template on LeaseShield', bot: 'Designer', column: 'finished', createdAt: new Date().toLocaleString(), completedAt: new Date().toLocaleString(), proof: 'CAM template audited and deployed to Cloudflare Pages.' }
+      { id: 'c_1', title: 'Expand 50-Town SEO pages for BuildSmart & ShambaShield', platform: 'BuildSmart Kenya', bot: 'Scout', column: 'backlog', createdAt: new Date().toLocaleString(), completedAt: null, proof: null },
+      { id: 'c_2', title: 'Verify Paystack KES 500 webhook instant report delivery on GariSmart', platform: 'GariSmart', bot: 'Keeper', column: 'progress', createdAt: new Date().toLocaleString(), completedAt: null, proof: null },
+      { id: 'c_3', title: 'Send B2B agency outreach proposals for FreightCheck (KES 10k Funnel)', platform: 'FreightCheck', bot: 'Writer', column: 'blocked', createdAt: new Date().toLocaleString(), completedAt: null, proof: null },
+      { id: 'c_4', title: 'Audit commercial lease CAM template on LeaseShield', platform: 'LeaseShield', bot: 'Designer', column: 'finished', createdAt: new Date().toLocaleString(), completedAt: new Date().toLocaleString(), proof: 'CAM template audited and deployed to Cloudflare Pages.' }
     ];
     saveState();
   }
@@ -1066,32 +1374,39 @@ function saveState() {
     provider: document.getElementById('api-provider') ? document.getElementById('api-provider').value : 'nvidia',
     apiKey: document.getElementById('api-key') ? document.getElementById('api-key').value : '',
     githubToken: document.getElementById('github-token') ? document.getElementById('github-token').value : '',
+    cfAccountId: document.getElementById('cf-account-id') ? document.getElementById('cf-account-id').value.trim() : '',
+    cfApiToken: document.getElementById('cf-api-token') ? document.getElementById('cf-api-token').value.trim() : '',
     modelName: document.getElementById('api-model') ? document.getElementById('api-model').value : 'nvidia/nemotron-3.5-lightning-30b-a3b'
   };
   localStorage.setItem(STORAGE_KEYS.apiConfig, JSON.stringify(apiConfig));
+  if (apiConfig.apiKey) localStorage.setItem('nvidia_api_key', apiConfig.apiKey);
+  if (apiConfig.githubToken) localStorage.setItem('github-token', apiConfig.githubToken);
+  if (apiConfig.cfAccountId) localStorage.setItem('cf_account_id', apiConfig.cfAccountId);
+  if (apiConfig.cfApiToken) localStorage.setItem('cf_api_token', apiConfig.cfApiToken);
 }
 
 function saveAndTestConfig() {
   saveState();
   const apiKey = document.getElementById('api-key').value.trim();
   const ghToken = document.getElementById('github-token').value.trim();
+  const cfAcc = document.getElementById('cf-account-id')?.value?.trim() || '';
+  const cfTok = document.getElementById('cf-api-token')?.value?.trim() || '';
   const modelSelect = document.getElementById('api-model');
   const nvidiaModel = modelSelect ? modelSelect.value : '';
-  // Save the selected model to localStorage
   localStorage.setItem('nvidia_model', nvidiaModel);
   const statusEl = document.getElementById('connection-status');
   
   statusEl.className = 'manage-status online';
-  statusEl.innerHTML = `<span class="pulse" style="color:var(--green)">&#9679;</span> Credentials saved! (NVIDIA: ${apiKey ? 'Configured' : 'Empty'}, GitHub Token: ${ghToken ? 'Configured' : 'Empty'})`;
-  showToast('Credentials & GitHub Token saved to localStorage', 'success');
-  logActivity('Updated API credentials and GitHub token in Manage tab.');
+  statusEl.innerHTML = `<span class="pulse" style="color:var(--green)">&#9679;</span> Saved! NVIDIA: ${apiKey ? 'Ready' : 'Empty'} &middot; GitHub: ${ghToken ? 'Ready' : 'Empty'} &middot; Cloudflare: ${(cfAcc && cfTok) ? 'Ready' : 'Empty'}`;
+  showToast('Credentials saved to browser storage', 'success');
+  logActivity('Updated API, GitHub, and Cloudflare credentials in Manage tab.');
   fetchGithubRepos();
+  updateClientProjectsKPIs();
 }
 
 // ===== MODEL SELECTION MANAGEMENT =====
 
 function modelChanged(selectElement) {
-  // Update the saved model when user changes dropdown
   const modelId = selectElement.value;
   if (modelId) {
     localStorage.setItem('nvidia_model', modelId);
@@ -1101,12 +1416,13 @@ function modelChanged(selectElement) {
 }
 
 async function refreshModels() {
-  const apiKey = localStorage.getItem('nvidia_api_key') || '';
+  const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
+  const apiKey = document.getElementById('api-key')?.value?.trim() || apiConfig.apiKey || localStorage.getItem('nvidia_api_key') || '';
   const selectElement = document.getElementById('api-model');
   const modelInput = document.getElementById('model-input');
   
   if (!apiKey) {
-    showToast('Please save your NVIDIA API key first', 'error');
+    showToast('Please enter & save your NVIDIA API key first', 'error');
     return;
   }
   
@@ -1309,8 +1625,8 @@ function switchRoom(roomId) {
   if (roomId === 'manage') loadState();
   if (roomId === 'cloud-terminal') fetchGithubRepos();
   if (roomId === 'platforms-hub') initPlatformsHub();
-  if (roomId === 'client-projects') renderClientProjects();
-  if (roomId === 'revenue-leads') renderLeadLog();
+  if (roomId === 'client-projects') { loadClientProjectsFromRegistry(); updateClientProjectsKPIs(); }
+  if (roomId === 'revenue-leads') initRevenueRoom();
   if (roomId === 'social-studio') initSocialStudio();
   if (roomId === 'mastermind') initMastermind();
 }
@@ -1475,6 +1791,20 @@ function updateStats() {
 }
 
 const CLIENT_PROJECTS_STORAGE_KEY = 'buildsmart_client_projects';
+const CLIENT_PROJECTS_INIT_KEY = 'buildsmart_client_projects_initialized';
+let pendingDeleteProjectId = null;
+
+const SYSTEM_TEMPLATES_META = {
+  'freight-calculator': { name: 'Freight & Clearing Calculator', category: 'Calculators', priceKes: 30000, sourceRepo: 'freight' },
+  'garismart-calculator': { name: 'Auto Import Duty Calculator', category: 'Calculators', priceKes: 30000, sourceRepo: 'Gari_Smart' },
+  'buildsmart-calculator': { name: 'Construction & Solar Calculator', category: 'Calculators', priceKes: 25000, sourceRepo: 'buildsmart-kenya2' },
+  'shambashield-calculator': { name: 'Land Stamp Duty Calculator', category: 'Calculators', priceKes: 20000, sourceRepo: 'shambashield' },
+  'leaseshield-calculator': { name: 'Lease & CAM Audit Calculator', category: 'Calculators', priceKes: 25000, sourceRepo: 'LEASE' },
+  'land-redflag-scanner': { name: 'Lease/Land Red-Flag Scanner', category: 'Red-Flag Scanners', priceKes: 15000, sourceRepo: 'shambashield' },
+  'seo-landing-50town': { name: '50-Town SEO Landing Page', category: 'SEO Landing Pages', priceKes: 50000, sourceRepo: 'buildsmart-kenya2' },
+  'whatsapp-funnel': { name: 'WhatsApp Lead Funnel', category: 'WhatsApp Funnels', priceKes: 20000, sourceRepo: 'buildsmart-kenya2' },
+  'ai-qa-widget': { name: 'AI Q&A Widget', category: 'AI Q&A Widgets', priceKes: 15000, sourceRepo: 'buildsmart-kenya2' }
+};
 
 function getClientProjects() {
   try {
@@ -1488,25 +1818,69 @@ function getClientProjects() {
 
 function saveClientProjects(projects) {
   localStorage.setItem(CLIENT_PROJECTS_STORAGE_KEY, JSON.stringify(projects));
+  localStorage.setItem(CLIENT_PROJECTS_INIT_KEY, '1');
+}
+
+function updateClientTargetPreview() {
+  const nameVal = document.getElementById('new-client-name')?.value?.trim() || 'new-client';
+  const slug = nameVal.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'new-client';
+  const prevEl = document.getElementById('cp-target-preview');
+  if (prevEl) prevEl.textContent = `Target: bldsmartkenya-ctrl/${slug}`;
+}
+
+function updateClientProjectsKPIs() {
+  const projects = getClientProjects();
+  const totalEl = document.getElementById('cp-kpi-total');
+  const mrrEl = document.getElementById('cp-kpi-mrr');
+  const valEl = document.getElementById('cp-kpi-value');
+  const credsEl = document.getElementById('cp-kpi-creds');
+  if (totalEl) totalEl.textContent = String(projects.length);
+
+  let careCount = 0;
+  let setupTotal = 0;
+  projects.forEach(p => {
+    const tierStr = ((p.planTier || '') + ' ' + (p.careStatus || '')).toLowerCase();
+    if (tierStr.includes('care') || tierStr.includes('2,000') || tierStr.includes('full stack')) careCount++;
+    const tmpl = SYSTEM_TEMPLATES_META[p.template];
+    if (p.priceKes) setupTotal += Number(p.priceKes) || 0;
+    else if (tmpl) setupTotal += tmpl.priceKes;
+    else setupTotal += 10000;
+  });
+
+  if (mrrEl) mrrEl.textContent = `KES ${(careCount * 2000).toLocaleString()}`;
+  if (valEl) valEl.textContent = `KES ${setupTotal.toLocaleString()}`;
+
+  const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
+  const hasGh = Boolean(apiConfig.githubToken || localStorage.getItem('github-token'));
+  const hasCf = Boolean((apiConfig.cfAccountId || localStorage.getItem('cf_account_id')) && (apiConfig.cfApiToken || localStorage.getItem('cf_api_token')));
+  if (credsEl) {
+    if (hasGh && hasCf) {
+      credsEl.innerHTML = '<span style="color:var(--green)">GitHub + Cloudflare Ready</span>';
+    } else if (hasGh) {
+      credsEl.innerHTML = '<span style="color:var(--amber)">GitHub Only (Add CF)</span>';
+    } else {
+      credsEl.innerHTML = '<span style="color:var(--red)">Local Mode (Add Tokens)</span>';
+    }
+  }
 }
 
 async function loadClientProjectsFromRegistry() {
   let existing = getClientProjects();
-  if (existing.length > 0) {
-    renderClientProjects();
-    return existing;
-  }
-  try {
-    const res = await fetch('/data/client-projects.json').catch(() => null);
-    if (res && res.ok) {
-      const data = await res.json();
-      if (Array.isArray(data.projects) && data.projects.length > 0) {
-        saveClientProjects(data.projects);
-        existing = data.projects;
+  const initialized = localStorage.getItem(CLIENT_PROJECTS_INIT_KEY) === '1';
+  if (!initialized && existing.length === 0) {
+    try {
+      const res = await fetch('/data/client-projects.json').catch(() => null);
+      if (res && res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data.projects)) {
+          saveClientProjects(data.projects);
+          existing = data.projects;
+        }
       }
-    }
-  } catch (e) { /* ignore */ }
+    } catch (e) { /* ignore */ }
+  }
   renderClientProjects();
+  updateClientProjectsKPIs();
   return existing;
 }
 
@@ -1514,18 +1888,22 @@ async function addNewClientProject() {
   const clientNameEl = document.getElementById('new-client-name');
   const templateSourceEl = document.getElementById('new-template-source');
   const tierEl = document.getElementById('new-client-tier');
+  const waEl = document.getElementById('new-client-whatsapp');
   const clientName = clientNameEl?.value?.trim() || '';
   const templateId = templateSourceEl?.value || '';
+  const tmplMeta = SYSTEM_TEMPLATES_META[templateId];
   const selectedOption = templateSourceEl?.options[templateSourceEl.selectedIndex];
-  const templateSource = selectedOption?.dataset?.source || 'buildsmart-kenya2';
+  const templateSource = selectedOption?.dataset?.source || tmplMeta?.sourceRepo || 'buildsmart-kenya2';
   const planTier = tierEl?.value || 'Funnel Activation (KES 10,000)';
+  const whatsappNumber = waEl?.value?.trim() || '+254740692214';
 
   if (!clientName || !templateId) {
     showToast('Enter client name and select a template', 'error');
     return;
   }
 
-  const targetRepo = clientName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') + '-' + Math.floor(100 + Math.random() * 900);
+  const slug = clientName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'client';
+  const targetRepo = `${slug}-${Math.floor(100 + Math.random() * 900)}`;
   const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
   const githubToken = apiConfig.githubToken || localStorage.getItem('github-token') || '';
 
@@ -1541,6 +1919,7 @@ async function addNewClientProject() {
         targetRepo,
         clientName,
         template: templateId,
+        whatsappNumber,
         githubToken,
         cloudflareAccountId: apiConfig.cfAccountId || localStorage.getItem('cf_account_id') || '',
         cloudflareApiToken: apiConfig.cfApiToken || localStorage.getItem('cf_api_token') || ''
@@ -1559,15 +1938,22 @@ async function addNewClientProject() {
       clientName: data.clientName || clientName,
       repoName: 'bldsmartkenya-ctrl/' + (data.targetRepo || targetRepo),
       template: data.template || templateId,
+      templateName: data.templateName || tmplMeta?.name || templateId,
+      category: data.category || tmplMeta?.category || 'Client Build',
+      priceKes: data.priceKes || tmplMeta?.priceKes || 10000,
       templateSource,
       liveUrl,
       planTier,
+      whatsapp: whatsappNumber,
+      cfStatus: data.cfStatus || 'deployed',
       createdAt: data.deployedAt || new Date().toISOString()
     });
     saveClientProjects(projects);
     renderClientProjects();
+    updateClientProjectsKPIs();
     if (clientNameEl) clientNameEl.value = '';
     if (templateSourceEl) templateSourceEl.value = '';
+    updateClientTargetPreview();
     showToast(`Client project "${clientName}" created & deployed!`, 'success');
     logActivity(`Client project created: ${clientName} (${liveUrl})`);
   } catch (err) {
@@ -1580,11 +1966,14 @@ function registerClientProjectLocally() {
   const clientNameEl = document.getElementById('new-client-name');
   const templateSourceEl = document.getElementById('new-template-source');
   const tierEl = document.getElementById('new-client-tier');
+  const waEl = document.getElementById('new-client-whatsapp');
   const clientName = clientNameEl?.value?.trim() || '';
   const templateId = templateSourceEl?.value || '';
+  const tmplMeta = SYSTEM_TEMPLATES_META[templateId];
   const selectedOption = templateSourceEl?.options[templateSourceEl.selectedIndex];
-  const templateSource = selectedOption?.dataset?.source || 'buildsmart-kenya2';
+  const templateSource = selectedOption?.dataset?.source || tmplMeta?.sourceRepo || 'buildsmart-kenya2';
   const planTier = tierEl?.value || 'Funnel Activation (KES 10,000)';
+  const whatsappNumber = waEl?.value?.trim() || '+254740692214';
 
   if (!clientName || !templateId) {
     showToast('Enter client name and select a template', 'error');
@@ -1596,70 +1985,262 @@ function registerClientProjectLocally() {
   projects.unshift({
     id: 'cp_' + Date.now(),
     clientName,
-    repoName: `bldsmartkenya-ctrl/${templateSource}`,
+    repoName: `bldsmartkenya-ctrl/${slug}`,
     template: templateId,
+    templateName: tmplMeta?.name || templateId,
+    category: tmplMeta?.category || 'Workspace',
+    priceKes: tmplMeta?.priceKes || 10000,
     templateSource,
     liveUrl: `https://${slug}.pages.dev`,
     planTier,
+    whatsapp: whatsappNumber,
+    cfStatus: 'local-saved',
     createdAt: new Date().toISOString()
   });
   saveClientProjects(projects);
   renderClientProjects();
+  updateClientProjectsKPIs();
   if (clientNameEl) clientNameEl.value = '';
   if (templateSourceEl) templateSourceEl.value = '';
+  updateClientTargetPreview();
   showToast(`Saved client workspace "${clientName}" locally`, 'success');
+}
+
+function requestDeleteClientProject(projectId) {
+  if (pendingDeleteProjectId === projectId) {
+    deleteClientProject(projectId);
+    pendingDeleteProjectId = null;
+  } else {
+    pendingDeleteProjectId = projectId;
+    renderClientProjects();
+    setTimeout(() => {
+      if (pendingDeleteProjectId === projectId) {
+        pendingDeleteProjectId = null;
+        renderClientProjects();
+      }
+    }, 4000);
+  }
 }
 
 function deleteClientProject(projectId) {
   const remaining = getClientProjects().filter(p => p.id !== projectId);
   saveClientProjects(remaining);
   renderClientProjects();
-  showToast('Client project removed', 'info');
+  updateClientProjectsKPIs();
+  showToast('Client project deleted', 'info');
+  logActivity(`Deleted client project (${projectId})`);
+}
+
+function copyClientLiveUrl(url) {
+  if (!url) return;
+  navigator.clipboard?.writeText(url);
+  showToast(`Copied ${url}`, 'success');
 }
 
 function renderClientProjects() {
   const listEl = document.getElementById('client-projects-list');
   if (!listEl) return;
-  const projects = getClientProjects();
+  const search = (document.getElementById('client-projects-search')?.value || '').trim().toLowerCase();
+  let projects = getClientProjects();
+  if (search) {
+    projects = projects.filter(p =>
+      (p.clientName || '').toLowerCase().includes(search) ||
+      (p.repoName || '').toLowerCase().includes(search) ||
+      (p.templateName || p.template || '').toLowerCase().includes(search)
+    );
+  }
+
   if (projects.length === 0) {
-    listEl.innerHTML = '<p style="color:var(--muted);font-size:.82rem;text-align:center;padding:24px;">No client projects yet. Use the form above to add a new client.</p>';
+    listEl.innerHTML = '<p style="color:var(--muted);font-size:.82rem;text-align:center;padding:24px;">No matching client projects. Create one above using a BuildSmart Systems template.</p>';
+    updateClientProjectsKPIs();
     return;
   }
-  listEl.innerHTML = projects.map(p => `
-    <div class="glass" style="padding:14px 16px;margin-bottom:10px;border-radius:var(--radius-sm);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-      <div>
-        <div style="font-weight:700;color:var(--text);">${escHtml(p.clientName)}</div>
-        <div style="font-size:.74rem;color:var(--muted);">${escHtml(p.repoName || '')} &middot; ${escHtml(p.planTier || p.templateSource || '')}</div>
-        <div style="font-size:.72rem;margin-top:4px;"><a href="${escHtml(p.liveUrl || '#')}" target="_blank" rel="noopener noreferrer" style="color:var(--cyan);">${escHtml(p.liveUrl || '')}</a></div>
-      </div>
-      <div style="display:flex;gap:8px;align-items:center;">
-        <a href="${escHtml(p.liveUrl || '#')}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-primary" style="text-decoration:none;">Visit Live</a>
-        <button type="button" class="btn btn-sm btn-danger" onclick="deleteClientProject('${escHtml(p.id)}')">Delete</button>
-      </div>
-    </div>
-  `).join('');
-}
 
-// ===== JOB BOARD (KANBAN) =====
-function renderKanban() {
-  const board = document.getElementById('kanban-board');
-  if (!board) return;
-  board.innerHTML = COLUMNS.map(col => {
-    const colCards = cards.filter(c => c.column === col.id);
+  listEl.innerHTML = projects.map(p => {
+    const tmpl = SYSTEM_TEMPLATES_META[p.template];
+    const tName = p.templateName || tmpl?.name || p.template || 'Custom Template';
+    const cat = p.category || tmpl?.category || 'Platform';
+    const price = p.priceKes ? `KES ${Number(p.priceKes).toLocaleString()}` : (tmpl ? `KES ${tmpl.priceKes.toLocaleString()}` : 'KES 10,000');
+    const isConfirming = pendingDeleteProjectId === p.id;
+    const ghUrl = p.repoName ? `https://github.com/${p.repoName}` : 'https://github.com/bldsmartkenya-ctrl';
+    const waDigits = (p.whatsapp || '+254740692214').replace(/\D/g, '');
+    const waMsg = encodeURIComponent(`Hello ${p.clientName}, your ${tName} is ready on ${p.liveUrl}`);
+
     return `
-      <div class="kanban-column glass ${col.dotClass}" data-column="${col.id}">
-        <div class="kanban-column-header">
-          <h3><span class="col-dot"></span>${col.icon} ${col.label}</h3>
-          <span class="col-count">${colCards.length}</span>
-        </div>
-        <div class="kanban-cards" data-column="${col.id}"
-             ondragover="event.preventDefault()"
-             ondrop="dropCard(event, '${col.id}')">
-          ${colCards.map(card => renderCard(card, col.id)).join('')}
+      <div class="pro-card" style="margin-bottom:10px;background:rgba(255,255,255,.03);">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span style="font-weight:700;font-size:.95rem;color:var(--text);">${escHtml(p.clientName)}</span>
+              <span class="pro-badge accent">${escHtml(cat)}</span>
+              <span class="pro-badge green">${escHtml(price)}</span>
+              <span class="pro-badge cyan">${escHtml(p.planTier || 'Funnel Activation')}</span>
+            </div>
+            <div style="font-size:.75rem;color:var(--muted);margin-top:5px;">
+              Template: <strong style="color:var(--text);">${escHtml(tName)}</strong> &middot; Repo: <code>${escHtml(p.repoName || '')}</code>
+            </div>
+            <div style="font-size:.72rem;margin-top:4px;color:var(--muted);">
+              Live: <a href="${escHtml(p.liveUrl || '#')}" target="_blank" rel="noopener noreferrer" style="color:var(--cyan);">${escHtml(p.liveUrl || '')}</a>
+              ${p.createdAt ? ` &middot; Created ${escHtml(new Date(p.createdAt).toLocaleDateString())}` : ''}
+            </div>
+          </div>
+          <div class="pro-actions">
+            <a href="${escHtml(p.liveUrl || '#')}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-primary" style="text-decoration:none;">Visit Live</a>
+            <a href="${escHtml(ghUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm" style="text-decoration:none;">GitHub</a>
+            <button type="button" class="btn btn-sm" onclick="copyClientLiveUrl('${escHtml(p.liveUrl || '')}')">Copy Link</button>
+            <a href="https://wa.me/${escHtml(waDigits)}?text=${waMsg}" target="_blank" rel="noopener noreferrer" class="btn btn-sm" style="text-decoration:none;border-color:rgba(34,197,94,.4);color:var(--green);">WhatsApp</a>
+            <button type="button" class="btn btn-sm btn-danger" onclick="requestDeleteClientProject('${escHtml(p.id)}')">${isConfirming ? 'Confirm Delete?' : 'Delete'}</button>
+          </div>
         </div>
       </div>
     `;
   }).join('');
+  updateClientProjectsKPIs();
+}
+
+// ===== JOB BOARD (SIMPLE + BOARD MODES) =====
+let jobFilter = 'all';
+let jobViewMode = localStorage.getItem('buildsmart_job_view_mode') || 'simple';
+
+function setJobFilter(filter, el) {
+  jobFilter = filter;
+  document.querySelectorAll('#job-filter-tabs .pro-tab').forEach(t => t.classList.remove('active'));
+  if (el) el.classList.add('active');
+  renderKanban();
+}
+
+function setJobViewMode(mode) {
+  jobViewMode = mode === 'board' ? 'board' : 'simple';
+  localStorage.setItem('buildsmart_job_view_mode', jobViewMode);
+  renderKanban();
+}
+
+function updateJobBoardCounts() {
+  const counts = { backlog: 0, progress: 0, blocked: 0, finished: 0 };
+  cards.forEach(c => { if (counts[c.column] !== undefined) counts[c.column]++; });
+  const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = String(v); };
+  setTxt('jb-count-backlog', counts.backlog);
+  setTxt('jb-count-progress', counts.progress);
+  setTxt('jb-count-blocked', counts.blocked);
+  setTxt('jb-count-finished', counts.finished);
+}
+
+function renderKanban() {
+  updateJobBoardCounts();
+  const simpleBtn = document.getElementById('job-view-simple-btn');
+  const boardBtn = document.getElementById('job-view-board-btn');
+  if (simpleBtn) simpleBtn.className = jobViewMode === 'simple' ? 'btn btn-sm btn-primary' : 'btn btn-sm';
+  if (boardBtn) boardBtn.className = jobViewMode === 'board' ? 'btn btn-sm btn-primary' : 'btn btn-sm';
+
+  const board = document.getElementById('kanban-board');
+  if (!board) return;
+
+  if (jobViewMode === 'board') {
+    board.className = 'kanban-board';
+    board.innerHTML = COLUMNS.map(col => {
+      const friendly = col.id === 'backlog' ? 'To Do' : col.id === 'progress' ? 'Working On' : col.id === 'blocked' ? 'Needs Your OK' : 'Done';
+      const colCards = cards.filter(c => c.column === col.id && (jobFilter === 'all' || jobFilter === col.id));
+      return `
+        <div class="kanban-column glass ${col.dotClass}" data-column="${col.id}">
+          <div class="kanban-column-header">
+            <h3><span class="col-dot"></span>${col.icon} ${friendly}</h3>
+            <span class="col-count">${colCards.length}</span>
+          </div>
+          <div class="kanban-cards" data-column="${col.id}"
+               ondragover="event.preventDefault()"
+               ondrop="dropCard(event, '${col.id}')">
+            ${colCards.map(card => renderCard(card, col.id)).join('')}
+          </div>
+        </div>
+      `;
+    }).join('');
+    return;
+  }
+
+  // Simple List view (clean, plain-English workflow)
+  board.className = 'job-simple-list';
+  const filtered = jobFilter === 'all' ? cards : cards.filter(c => c.column === jobFilter);
+  if (filtered.length === 0) {
+    board.innerHTML = '<div class="pro-panel" style="text-align:center;color:var(--muted);font-size:.82rem;">No tasks in this view. Add a task above or switch tabs.</div>';
+    return;
+  }
+
+  const statusMeta = {
+    backlog: { label: 'To Do', cls: '' },
+    progress: { label: 'Working On', cls: 'accent' },
+    blocked: { label: 'Needs Your OK', cls: 'amber' },
+    finished: { label: 'Done', cls: 'green' }
+  };
+
+  board.innerHTML = filtered.map(card => {
+    const bot = bots.find(b => b.id === card.bot) || bots.find(b => b.name === card.bot);
+    const botName = bot ? bot.name : card.bot || 'Caspian';
+    const meta = statusMeta[card.column] || statusMeta.backlog;
+    const isFinished = card.column === 'finished';
+
+    return `
+      <div class="job-row">
+        <div style="flex:1;min-width:240px;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+            <span class="pro-badge ${meta.cls}">${meta.label}</span>
+            <span class="pro-badge cyan">${escHtml(card.platform || 'BuildSmart Systems')}</span>
+            <span class="pro-badge">Bot: ${escHtml(botName)}</span>
+          </div>
+          <div style="font-size:.92rem;font-weight:700;color:var(--text);">${escHtml(card.title)}</div>
+          ${card.aiDraft ? `
+            <div style="margin-top:8px;padding:10px;border-radius:6px;background:rgba(255,255,255,.03);border:1px solid var(--glass-border);font-size:.76rem;">
+              <div style="display:flex;justify-content:space-between;align-items:center;color:var(--cyan);font-weight:600;margin-bottom:4px;">
+                <span>Bot Draft Output</span>
+                <div style="display:flex;gap:6px;">
+                  <button type="button" class="btn btn-sm" style="padding:2px 8px;font-size:.68rem;" onclick="toggleDraftExpand('${card.id}')">Show / Hide</button>
+                  <button type="button" class="btn btn-sm" style="padding:2px 8px;font-size:.68rem;" onclick="copyDraft('${card.id}')">Copy Draft</button>
+                </div>
+              </div>
+              <div id="draft-content-${card.id}" style="display:block;white-space:pre-wrap;color:var(--text);max-height:110px;overflow-y:auto;">${escHtml(card.aiDraft)}</div>
+            </div>
+          ` : ''}
+          ${card.proof ? `<div class="card-proof" style="margin-top:6px;">&#9989; Completed: ${escHtml(card.proof)}</div>` : ''}
+          <div style="font-size:.68rem;color:var(--muted);margin-top:6px;">Added ${escHtml(card.createdAt || '')}${card.completedAt ? ' &middot; Finished ' + escHtml(card.completedAt) : ''}</div>
+        </div>
+        <div class="pro-actions">
+          ${!isFinished ? `<button type="button" class="btn btn-sm btn-primary" onclick="runBotForCard('${card.id}')">Let Bot Draft</button>` : ''}
+          ${card.column === 'backlog' ? `<button type="button" class="btn btn-sm" onclick="setCardStatus('${card.id}','progress')">Start Work</button>` : ''}
+          ${card.column === 'progress' ? `<button type="button" class="btn btn-sm" onclick="setCardStatus('${card.id}','blocked')">Ready for Review</button>` : ''}
+          ${!isFinished ? `<button type="button" class="btn btn-sm btn-success" onclick="promptComplete('${card.id}')">Mark Done</button>` : ''}
+          <button type="button" class="btn btn-sm btn-danger" onclick="deleteCard('${card.id}')">Remove</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function setCardStatus(cardId, col) {
+  const card = cards.find(c => c.id === cardId);
+  if (!card) return;
+  card.column = col;
+  saveState();
+  renderKanban();
+  updateStats();
+  showToast(`Moved task to ${col === 'progress' ? 'Working On' : col === 'blocked' ? 'Needs Your OK' : col}`, 'info');
+}
+
+function addQuickSystemTask(title, platform, bot) {
+  cards.unshift({
+    id: 'card_' + Date.now(),
+    title,
+    platform: platform || 'All Systems',
+    bot: bot || 'Caspian',
+    column: 'backlog',
+    createdAt: new Date().toLocaleString(),
+    completedAt: null,
+    proof: null,
+    aiDraft: null
+  });
+  saveState();
+  renderKanban();
+  updateStats();
+  showToast(`Added "${title}"`, 'success');
+  logActivity(`Quick task added: ${title}`);
 }
 
 function renderCard(card, columnId) {
@@ -1672,6 +2253,7 @@ function renderCard(card, columnId) {
   return `
     <div class="kanban-card glass" draggable="true" data-card-id="${card.id}"
          ondragstart="dragCard(event, '${card.id}')">
+      <div style="font-size:.66rem;color:var(--cyan);margin-bottom:3px;">${escHtml(card.platform || 'BuildSmart')}</div>
       <div class="card-title">${escHtml(card.title)}</div>
       <div class="card-bot">
         <span class="bot-dot" style="background:${botColor}"></span>
@@ -1680,7 +2262,7 @@ function renderCard(card, columnId) {
       ${card.aiDraft ? `
         <div style="margin-top:6px;padding:6px;background:var(--glass);border:1px solid var(--glass-border);border-radius:6px;">
           <div style="display:flex;justify-content:space-between;align-items:center;font-size:.7rem;color:var(--cyan);margin-bottom:2px;">
-            <span>🤖 AI Draft</span>
+            <span>AI Draft</span>
             <div>
               <button class="btn btn-sm" style="padding:1px 5px;font-size:.62rem;" onclick="toggleDraftExpand('${card.id}')">View</button>
               <button class="btn btn-sm" style="padding:1px 5px;font-size:.62rem;" onclick="copyDraft('${card.id}')">Copy</button>
@@ -1689,15 +2271,13 @@ function renderCard(card, columnId) {
           <div id="draft-content-${card.id}" style="display:none;font-size:.7rem;color:var(--text);margin-top:4px;white-space:pre-wrap;max-height:100px;overflow-y:auto;">${escHtml(card.aiDraft)}</div>
         </div>
       ` : ''}
-      ${isBlocked && card.aiDraft ? `<div style="margin-top:4px;font-size:.68rem;color:var(--amber);font-weight:600;">⚠️ Draft Ready — Awaiting Approval</div>` : ''}
+      ${isBlocked && card.aiDraft ? `<div style="margin-top:4px;font-size:.68rem;color:var(--amber);font-weight:600;">Draft Ready &mdash; Needs OK</div>` : ''}
       ${card.completedAt ? `<div class="card-timestamp">&#128337; ${card.completedAt}</div>` : ''}
       ${card.proof ? `<div class="card-proof">&#9989; ${escHtml(card.proof)}</div>` : ''}
-      <div class="card-actions">
-        ${columnId !== 'backlog' ? `<button class="btn btn-sm" onclick="moveCard('${card.id}','${getPrevColumn(columnId)}')">&#9664;</button>` : ''}
-        ${columnId !== 'finished' ? `<button class="btn btn-sm" onclick="moveCard('${card.id}','${getNextColumn(columnId)}')">&#9654;</button>` : ''}
-        ${!isFinished ? `<button class="btn btn-sm btn-primary" onclick="runBotForCard('${card.id}')" title="Run Bot">🤖 Run Bot</button>` : ''}
-        ${!isFinished ? `<button class="btn btn-sm btn-success" onclick="promptComplete('${card.id}')" title="Complete">&#10003;</button>` : ''}
-        <button class="btn btn-sm btn-danger" onclick="deleteCard('${card.id}')" title="Delete">&#10005;</button>
+      <div class="card-actions" style="flex-wrap:wrap;">
+        ${!isFinished ? `<button class="btn btn-sm btn-primary" onclick="runBotForCard('${card.id}')">Let Bot Draft</button>` : ''}
+        ${!isFinished ? `<button class="btn btn-sm btn-success" onclick="promptComplete('${card.id}')">Mark Done</button>` : ''}
+        <button class="btn btn-sm btn-danger" onclick="deleteCard('${card.id}')">Remove</button>
       </div>
     </div>
   `;
@@ -1722,28 +2302,28 @@ async function runBotForCard(cardId) {
   const card = cards.find(c => c.id === cardId);
   if (!card) return;
 
-  const botName = card.bot || 'Scout';
+  const botName = card.bot || 'Caspian';
   const bot = bots.find(b => b.name === botName || b.id === botName) || {
     name: botName,
     role: 'Autonomous Agent',
     desc: 'Specialized bot for BuildSmart Systems operations.'
   };
 
-  showToast(`Running ${bot.name} on NVIDIA NIM...`, 'info');
+  showToast(`Running ${bot.name} on task...`, 'info');
   logActivity(`Triggering bot ${bot.name} for task: "${card.title}"`);
 
   const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
-  const apiKey = apiConfig.apiKey || '';
+  const apiKey = apiConfig.apiKey || localStorage.getItem('nvidia_api_key') || '';
   const model = localStorage.getItem('nvidia_model') || apiConfig.modelName || 'nvidia/nemotron-3.5-lightning-30b-a3b';
   const endpoint = 'https://integrate.api.nvidia.com/v1/chat/completions';
 
-  const systemPrompt = `You are ${bot.name}, ${bot.role}. ${bot.desc}. You work for BuildSmart Systems, owned by Alex Kiigu in Nairobi/Kiambu, Kenya (KES currency, WhatsApp +254 740 692 214, 5 platforms: buildsmart-kenya.pages.dev, gari-smart.pages.dev, freight-61x.pages.dev, shambashield.pages.dev, lease-dxh.pages.dev). Generate a professional, thorough draft/output for this task.`;
+  const systemPrompt = `You are ${bot.name}, ${bot.role}. ${bot.desc}. You work for BuildSmart Systems, owned by Alex Mwangi in Nairobi/Kiambu, Kenya (KES pricing: KES 500 Single Audit, KES 8k-15k Trial Bundle, KES 10k Funnel Activation, KES 2k/mo Care Plan; WhatsApp +254 740 692 214). Generate a practical, ready-to-use draft for platform "${card.platform || 'All Systems'}".`;
   const userPrompt = `Task: ${card.title}`;
 
   let draftText = '';
 
   if (!apiKey) {
-    draftText = `[Draft by ${bot.name}]: Generated localized response for "${card.title}". (Tip: Configure NVIDIA NIM API key in Manage tab for live LLM generation).`;
+    draftText = `[${bot.name} Action Plan for ${card.platform || 'BuildSmart Systems'}]\nTask: ${card.title}\n1. Verify live Cloudflare page & KES 500 Paystack unlock\n2. Route qualified inquiries to WhatsApp (+254 740 692 214)\n3. Follow up with KES 10,000 Funnel Activation / KES 2,000/mo Care Plan\n(Add NVIDIA NIM key in Manage tab for full AI-written copy.)`;
   } else {
     try {
       const res = await fetch('/api/chat', {
@@ -1765,7 +2345,7 @@ async function runBotForCard(cardId) {
       const data = await res.json();
       draftText = data.choices?.[0]?.message?.content || data.error || JSON.stringify(data);
     } catch (err) {
-      draftText = `[Draft by ${bot.name}]: Error calling API proxy (${err.message}). Generated fallback response for "${card.title}".`;
+      draftText = `[Draft by ${bot.name}]: Proxy unavailable (${err.message}). Local checklist prepared for "${card.title}".`;
     }
   }
 
@@ -1775,8 +2355,8 @@ async function runBotForCard(cardId) {
   renderKanban();
   updateStats();
 
-  showToast(`Draft ready from ${bot.name}! Moved to Blocked.`, 'success');
-  logActivity(`${bot.name} completed draft for "${card.title}". Moved to Blocked.`);
+  showToast(`Draft ready from ${bot.name}! Moved to Needs Your OK.`, 'success');
+  logActivity(`${bot.name} completed draft for "${card.title}". Moved to Needs Your OK.`);
 }
 
 function getPrevColumn(col) {
@@ -1791,14 +2371,16 @@ function getNextColumn(col) {
 function addCard() {
   const titleInput = document.getElementById('new-card-title');
   const botSelect = document.getElementById('new-card-bot');
+  const platSelect = document.getElementById('new-card-platform');
   if (!titleInput) return;
   const title = titleInput.value.trim();
-  if (!title) { showToast('Enter a card title', 'error'); return; }
+  if (!title) { showToast('Enter what needs to be done', 'error'); return; }
 
-  cards.push({
+  cards.unshift({
     id: 'card_' + Date.now(),
     title: title,
-    bot: botSelect ? botSelect.value : '',
+    platform: platSelect ? platSelect.value : 'All Systems',
+    bot: botSelect ? botSelect.value : 'Caspian',
     column: 'backlog',
     createdAt: new Date().toLocaleString(),
     completedAt: null,
@@ -1809,8 +2391,7 @@ function addCard() {
   renderKanban();
   updateStats();
   titleInput.value = '';
-  if (botSelect) botSelect.value = '';
-  showToast('Task added to Backlog', 'success');
+  showToast('Task added to Job Board', 'success');
   logActivity(`Added task: "${title}"`);
 }
 
@@ -2295,106 +2876,284 @@ function extractKeywords(text) {
   return Object.entries(freq).sort((a,b) => b[1]-a[1]).slice(0, 8).map(e => e[0]);
 }
 
-// ===== GOAL MODE =====
-function launchGoal() {
-  const title = document.getElementById('goal-title').value.trim();
-  const finish = document.getElementById('goal-finish').value.trim();
-  const bot = document.getElementById('goal-bot').value;
-  const deadline = document.getElementById('goal-deadline').value;
+// ===== GOAL MODE (SAVE & FOLLOW-UP TRACKER) =====
+let goalFilter = 'active';
+
+function setGoalFilter(filter, el) {
+  goalFilter = filter;
+  document.querySelectorAll('#goal-filter-tabs .pro-tab').forEach(t => t.classList.remove('active'));
+  if (el) el.classList.add('active');
+  renderGoalHistory();
+}
+
+function applyGoalPreset(title, finish, platform, bot, targetKes, milestonesCsv) {
+  if (document.getElementById('goal-title')) document.getElementById('goal-title').value = title;
+  if (document.getElementById('goal-finish')) document.getElementById('goal-finish').value = finish;
+  if (document.getElementById('goal-platform')) document.getElementById('goal-platform').value = platform;
+  if (document.getElementById('goal-bot')) document.getElementById('goal-bot').value = bot;
+  if (document.getElementById('goal-target-kes')) document.getElementById('goal-target-kes').value = targetKes;
+  if (document.getElementById('goal-milestones')) {
+    document.getElementById('goal-milestones').value = (milestonesCsv || '').split(',').map(s => s.trim()).filter(Boolean).join('\n');
+  }
+  const nextWeek = new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10);
+  if (document.getElementById('goal-followup-date')) document.getElementById('goal-followup-date').value = nextWeek;
+  showToast('Preset loaded. Click Save Goal to start tracking!', 'info');
+}
+
+async function saveGoal(withAiPlan = false) {
+  const title = document.getElementById('goal-title')?.value?.trim() || '';
+  const finish = document.getElementById('goal-finish')?.value?.trim() || '';
+  const platform = document.getElementById('goal-platform')?.value || 'All Systems';
+  const bot = document.getElementById('goal-bot')?.value || 'Caspian';
+  const targetKes = Number(document.getElementById('goal-target-kes')?.value || 0);
+  const deadline = document.getElementById('goal-deadline')?.value || '';
+  const followUpDate = document.getElementById('goal-followup-date')?.value || new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10);
+  const rawMilestones = document.getElementById('goal-milestones')?.value?.trim() || '';
 
   if (!title || !finish) {
     showToast('Enter a goal title and finish line', 'error');
     return;
   }
 
+  let parsedMilestones = rawMilestones
+    ? rawMilestones.split(/\r?\n|,/).map(s => s.trim()).filter(Boolean)
+    : [
+        `Confirm scope & KES target for ${platform}`,
+        `Execute BuildSmart deliverable via ${bot}`,
+        `Follow up with client / verify live endpoint (+254740692214)`
+      ];
+
+  if (withAiPlan) {
+    const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
+    const apiKey = apiConfig.apiKey || localStorage.getItem('nvidia_api_key') || '';
+    if (apiKey) {
+      showToast(`Asking ${bot} for BuildSmart milestones...`, 'info');
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            endpoint: 'https://integrate.api.nvidia.com/v1/chat/completions',
+            apiKey,
+            payload: {
+              model: localStorage.getItem('nvidia_model') || 'nvidia/nemotron-3.5-lightning-30b-a3b',
+              stream: false,
+              messages: [
+                { role: 'system', content: 'Return 4 short concrete action steps separated cleanly on new lines (no numbering prefixes needed) for BuildSmart Systems Kenya (KES pricing, Cloudflare Pages, Paystack, WhatsApp +254740692214).' },
+                { role: 'user', content: `Goal: ${title}\nPlatform: ${platform}\nFinish line: ${finish}` }
+              ]
+            }
+          })
+        });
+        const data = await res.json();
+        const text = data.choices?.[0]?.message?.content || '';
+        const aiSteps = text.split(/\r?\n/).map(s => s.replace(/^[-*\d.)\s]+/, '').trim()).filter(Boolean).slice(0, 5);
+        if (aiSteps.length > 0) parsedMilestones = aiSteps;
+      } catch (e) { /* keep default steps */ }
+    }
+  }
+
   const goal = {
     id: 'goal_' + Date.now(),
-    title, finish, bot, deadline,
+    title,
+    finish,
+    platform,
+    bot,
+    targetKes,
+    deadline,
+    followUpDate,
     status: 'in_progress',
+    milestones: parsedMilestones.map((text, idx) => ({ id: 'ms_' + Date.now() + '_' + idx, text, done: false })),
+    followUps: [
+      { id: 'fu_' + Date.now(), text: `Goal saved and assigned to ${bot} (${platform}). Next follow-up: ${followUpDate}.`, createdAt: new Date().toLocaleString() }
+    ],
     startedAt: new Date().toLocaleString(),
-    completedAt: null,
-    output: null
+    completedAt: null
   };
-  goals.push(goal);
+
+  goals.unshift(goal);
   saveState();
+  renderGoalHistory();
 
-  const progressEl = document.getElementById('goal-progress');
-  progressEl.style.display = 'block';
-  const fillEl = document.getElementById('goal-progress-fill');
-  const pctEl = document.getElementById('goal-progress-pct');
-  const labelEl = document.getElementById('goal-progress-label');
-  const outputEl = document.getElementById('goal-progress-output');
+  document.getElementById('goal-title').value = '';
+  document.getElementById('goal-finish').value = '';
+  document.getElementById('goal-milestones').value = '';
+  showToast(`Goal "${title}" saved for follow-up!`, 'success');
+  logActivity(`Saved goal "${title}" (${platform}, KES ${targetKes.toLocaleString()})`);
+}
 
-  labelEl.textContent = `Launching Goal: ${title}`;
-  fillEl.style.width = '0%';
-  pctEl.textContent = '0%';
-  outputEl.textContent = 'Initializing autonomous pipeline...';
+function toggleGoalMilestone(goalId, msId) {
+  const g = goals.find(x => x.id === goalId);
+  if (!g || !Array.isArray(g.milestones)) return;
+  const ms = g.milestones.find(m => m.id === msId);
+  if (!ms) return;
+  ms.done = !ms.done;
+  const allDone = g.milestones.length > 0 && g.milestones.every(m => m.done);
+  if (allDone && g.status !== 'completed') {
+    g.status = 'completed';
+    g.completedAt = new Date().toLocaleString();
+    showToast(`All milestones done — "${g.title}" completed!`, 'success');
+  } else if (!allDone && g.status === 'completed') {
+    g.status = 'in_progress';
+    g.completedAt = null;
+  }
+  saveState();
+  renderGoalHistory();
+}
 
-  const steps = [
-    { pct: 25, label: 'Analyzing BuildSmart architecture...', output: `Parsing finish line: "${finish}"` },
-    { pct: 55, label: `Executing via agent ${bot}...`, output: `Agent ${bot} deployed tasks across Cloudflare & Render API.` },
-    { pct: 85, label: 'Verifying Paystack & KES revenue tiers...', output: 'Validating zero-cost hosting and webhook endpoints...' },
-    { pct: 100, label: 'Goal achieved successfully!', output: `Goal "${title}" successfully delivered by ${bot}.` }
-  ];
+function updateGoalStatus(goalId, newStatus) {
+  const g = goals.find(x => x.id === goalId);
+  if (!g) return;
+  g.status = newStatus;
+  g.completedAt = newStatus === 'completed' ? (g.completedAt || new Date().toLocaleString()) : null;
+  saveState();
+  renderGoalHistory();
+  showToast(`Goal status updated to ${newStatus.replace('_', ' ')}`, 'info');
+}
 
-  let stepIdx = 0;
-  const interval = setInterval(() => {
-    if (stepIdx >= steps.length) {
-      clearInterval(interval);
-      goal.status = 'completed';
-      goal.completedAt = new Date().toLocaleString();
-      goal.output = `Goal "${title}" achieved. Outcome: ${finish}`;
-      saveState();
-      renderGoalHistory();
+function updateGoalFollowupDate(goalId, dateVal) {
+  const g = goals.find(x => x.id === goalId);
+  if (!g) return;
+  g.followUpDate = dateVal;
+  saveState();
+  renderGoalHistory();
+  showToast('Follow-up date updated', 'info');
+}
 
-      document.getElementById('goal-title').value = '';
-      document.getElementById('goal-finish').value = '';
-      document.getElementById('goal-deadline').value = '';
+function addGoalFollowupNote(goalId) {
+  const g = goals.find(x => x.id === goalId);
+  const input = document.getElementById(`fu-input-${goalId}`);
+  const note = input?.value?.trim() || '';
+  if (!g || !note) { showToast('Enter a follow-up update note first', 'error'); return; }
+  if (!Array.isArray(g.followUps)) g.followUps = [];
+  g.followUps.unshift({ id: 'fu_' + Date.now(), text: note, createdAt: new Date().toLocaleString() });
+  if (g.status === 'planning') g.status = 'following_up';
+  input.value = '';
+  saveState();
+  renderGoalHistory();
+  showToast('Follow-up note logged', 'success');
+}
 
-      cards.push({
-        id: 'card_' + Date.now(),
-        title: '🎯 ' + title,
-        bot: bot,
-        column: 'finished',
-        createdAt: new Date().toLocaleString(),
-        completedAt: new Date().toLocaleString(),
-        proof: goal.output,
-        goalId: goal.id
-      });
-      saveState();
-      updateStats();
+function sendGoalToJobBoard(goalId) {
+  const g = goals.find(x => x.id === goalId);
+  if (!g) return;
+  cards.unshift({
+    id: 'card_' + Date.now(),
+    title: `[Goal] ${g.title}`,
+    platform: g.platform || 'All Systems',
+    bot: g.bot || 'Caspian',
+    column: 'backlog',
+    createdAt: new Date().toLocaleString(),
+    completedAt: null,
+    proof: null,
+    aiDraft: `Finish Line: ${g.finish}\nTarget KES: ${(g.targetKes || 0).toLocaleString()}\nMilestones:\n${(g.milestones || []).map(m => (m.done ? '[x] ' : '[ ] ') + m.text).join('\n')}`
+  });
+  saveState();
+  renderKanban();
+  updateStats();
+  switchRoom('job-board');
+  showToast('Sent goal tasks to Job Board', 'success');
+}
 
-      showToast(`Goal "${title}" completed!`, 'success');
-      logActivity(`Goal completed: "${title}" via ${bot}`);
-      return;
-    }
-
-    const step = steps[stepIdx];
-    fillEl.style.width = step.pct + '%';
-    pctEl.textContent = step.pct + '%';
-    labelEl.textContent = step.label;
-    outputEl.textContent = step.output;
-    stepIdx++;
-  }, 500);
+function deleteGoal(goalId) {
+  goals = goals.filter(g => g.id !== goalId);
+  saveState();
+  renderGoalHistory();
+  showToast('Goal deleted', 'info');
 }
 
 function renderGoalHistory() {
   const list = document.getElementById('goal-log-list');
   if (!list) return;
-  const completed = goals.filter(g => g.status === 'completed');
 
-  if (completed.length === 0) {
-    list.innerHTML = '<p style="color:var(--muted);font-size:.82rem">No goals completed yet.</p>';
+  const today = new Date().toISOString().slice(0, 10);
+  const activeGoals = goals.filter(g => g.status !== 'completed');
+  const dueGoals = activeGoals.filter(g => !g.followUpDate || g.followUpDate <= today || g.status === 'following_up');
+  const doneGoals = goals.filter(g => g.status === 'completed');
+  const targetKesTotal = activeGoals.reduce((sum, g) => sum + (Number(g.targetKes) || 0), 0);
+
+  const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  setTxt('gm-kpi-active', String(activeGoals.length));
+  setTxt('gm-kpi-due', String(dueGoals.length));
+  setTxt('gm-kpi-done', String(doneGoals.length));
+  setTxt('gm-kpi-kes', `KES ${targetKesTotal.toLocaleString()}`);
+
+  let visible = goals;
+  if (goalFilter === 'active') visible = activeGoals;
+  else if (goalFilter === 'followup') visible = dueGoals;
+  else if (goalFilter === 'completed') visible = doneGoals;
+
+  if (visible.length === 0) {
+    list.innerHTML = `<p style="color:var(--muted);font-size:.82rem;text-align:center;padding:20px;">No goals in "${goalFilter}". Create or apply a preset goal above to track milestones &amp; follow-ups.</p>`;
     return;
   }
 
-  list.innerHTML = completed.reverse().map(g => `
-    <div class="goal-log-item glass">
-      <div class="goal-log-title">${escHtml(g.title)}</div>
-      <div class="goal-log-output">${escHtml(g.output || '')}</div>
-      <div class="goal-log-time">&#128337; ${g.completedAt} &bull; Agent: ${g.bot}</div>
-    </div>
-  `).join('');
+  list.innerHTML = visible.map(g => {
+    const msList = Array.isArray(g.milestones) ? g.milestones : [];
+    const doneMs = msList.filter(m => m.done).length;
+    const pct = msList.length > 0 ? Math.round((doneMs / msList.length) * 100) : (g.status === 'completed' ? 100 : 0);
+    const fuList = Array.isArray(g.followUps) ? g.followUps : [];
+
+    return `
+      <div class="pro-card" style="margin-bottom:12px;background:rgba(255,255,255,.03);">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span style="font-weight:700;font-size:.95rem;color:var(--text);">${escHtml(g.title)}</span>
+              <span class="pro-badge cyan">${escHtml(g.platform || 'All Systems')}</span>
+              <span class="pro-badge">Agent: ${escHtml(g.bot || 'Caspian')}</span>
+              ${g.targetKes ? `<span class="pro-badge green">Target: KES ${Number(g.targetKes).toLocaleString()}</span>` : ''}
+            </div>
+            <div style="font-size:.78rem;color:var(--muted);margin-top:4px;">${escHtml(g.finish || g.output || '')}</div>
+          </div>
+          <div class="pro-actions">
+            <select class="pro-input" style="padding:5px 8px;width:auto;font-size:.75rem;" onchange="updateGoalStatus('${escHtml(g.id)}', this.value)">
+              <option value="planning" ${g.status === 'planning' ? 'selected' : ''}>Planning</option>
+              <option value="in_progress" ${g.status === 'in_progress' ? 'selected' : ''}>In Progress</option>
+              <option value="following_up" ${g.status === 'following_up' ? 'selected' : ''}>Following Up</option>
+              <option value="completed" ${g.status === 'completed' ? 'selected' : ''}>Completed</option>
+            </select>
+            <button type="button" class="btn btn-sm" onclick="sendGoalToJobBoard('${escHtml(g.id)}')">Send to Job Board</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="deleteGoal('${escHtml(g.id)}')">Delete</button>
+          </div>
+        </div>
+
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);margin-bottom:4px;">
+            <span>Progress (${doneMs}/${msList.length} milestones)</span>
+            <span>${pct}%</span>
+          </div>
+          <div style="height:6px;border-radius:3px;background:var(--dim);overflow:hidden;">
+            <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,var(--accent),var(--green));transition:width .3s;"></div>
+          </div>
+        </div>
+
+        ${msList.length > 0 ? `
+          <div style="display:flex;flex-direction:column;gap:4px;">
+            ${msList.map(m => `
+              <label class="pro-milestone ${m.done ? 'done' : ''}">
+                <input type="checkbox" ${m.done ? 'checked' : ''} onchange="toggleGoalMilestone('${escHtml(g.id)}','${escHtml(m.id)}')">
+                <span>${escHtml(m.text)}</span>
+              </label>
+            `).join('')}
+          </div>
+        ` : ''}
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding-top:6px;border-top:1px solid var(--glass-border);">
+          <span style="font-size:.72rem;color:var(--muted);">Next Follow-Up:</span>
+          <input type="date" class="pro-input" style="width:auto;padding:4px 8px;font-size:.74rem;" value="${escHtml(g.followUpDate || '')}" onchange="updateGoalFollowupDate('${escHtml(g.id)}', this.value)">
+          <input type="text" id="fu-input-${escHtml(g.id)}" class="pro-input" style="flex:1;min-width:180px;padding:6px 10px;font-size:.76rem;" placeholder="Log follow-up note (e.g. Sent quote via WhatsApp)..." onkeydown="if(event.key==='Enter')addGoalFollowupNote('${escHtml(g.id)}')">
+          <button type="button" class="btn btn-sm btn-primary" onclick="addGoalFollowupNote('${escHtml(g.id)}')">Log Follow-Up</button>
+        </div>
+
+        ${fuList.length > 0 ? `
+          <div style="font-size:.72rem;color:var(--muted);display:flex;flex-direction:column;gap:3px;">
+            ${fuList.slice(0, 3).map(f => `<div>&bull; <strong style="color:var(--text);">${escHtml(f.text)}</strong> <span>(${escHtml(f.createdAt)})</span></div>`).join('')}
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }).join('');
 }
 
 // ===== REAL CLOUD TERMINAL OPERATIONS =====
@@ -2617,31 +3376,172 @@ document.addEventListener('DOMContentLoaded', () => {
   console.log('BuildSmart Systems Agent OS v3.0 loaded successfully.');
 });
 
-// ===== NEW ROOM FUNCTIONS =====
+// ===== SAFE EXTERNAL LINK HELPER (NO window.open) =====
+function openExternalTab(url) {
+  const a = document.createElement('a');
+  a.href = url;
+  a.target = '_blank';
+  a.rel = 'noopener noreferrer';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+// ===== PLATFORMS & HUB =====
+const DEFAULT_PLATFORMS_REGISTRY = [
+  { id: 'buildsmart-kenya', name: 'BuildSmart Kenya', category: 'Construction & BOQ', repo: 'bldsmartkenya-ctrl/buildsmart-kenya2', domain: 'buildsmart-kenya.pages.dev', description: 'Construction quantity estimation, BOQ calculators, and hardware material cost intelligence across Kenyan counties.', template: 'buildsmart-calculator', pricing: { audit: 'KES 500', bundle: 'KES 8k-15k', funnel: 'KES 10,000', care: 'KES 2,000/mo' } },
+  { id: 'garismart', name: 'GariSmart', category: 'Vehicle Import Duty', repo: 'bldsmartkenya-ctrl/Gari_Smart', domain: 'gari-smart.pages.dev', description: 'Vehicle import duty valuation, KRA CRSP estimation, and 8-year KEBS compliance checks for Kenyan buyers and dealers.', template: 'garismart-calculator', pricing: { audit: 'KES 500', bundle: 'KES 8k-15k', funnel: 'KES 10,000', care: 'KES 2,000/mo' } },
+  { id: 'freightcheck', name: 'FreightCheck', category: 'Freight & Clearing', repo: 'bldsmartkenya-ctrl/freight', domain: 'freight-61x.pages.dev', description: 'East Africa cargo corridor freight rate auditor, Mombasa port clearing benchmarks, and logistics quoting engine.', template: 'freight-calculator', pricing: { audit: 'KES 500', bundle: 'KES 8k-15k', funnel: 'KES 10,000', care: 'KES 2,000/mo' } },
+  { id: 'shambashield', name: 'ShambaShield', category: 'Land Risk Screening', repo: 'bldsmartkenya-ctrl/shambashield', domain: 'shambashield.pages.dev', description: 'Land title risk screening, ArdhiSasa readiness audit, and agricultural parcel verification workflow.', template: 'shambashield-calculator', pricing: { audit: 'KES 500', bundle: 'KES 8k-15k', funnel: 'KES 10,000', care: 'KES 2,000/mo' } },
+  { id: 'leaseshield', name: 'LeaseShield', category: 'Tenancy & CAM Audit', repo: 'bldsmartkenya-ctrl/LEASE', domain: 'lease-dxh.pages.dev', description: 'Commercial and residential tenancy clause risk analyzer and Kenyan landlord/tenant contract compliance auditor.', template: 'leaseshield-calculator', pricing: { audit: 'KES 500', bundle: 'KES 8k-15k', funnel: 'KES 10,000', care: 'KES 2,000/mo' } }
+];
+
+let cachedPlatforms = DEFAULT_PLATFORMS_REGISTRY;
 
 async function initPlatformsHub() {
+  try {
+    const res = await fetch('/platforms-registry.json').catch(() => null);
+    if (res && res.ok) {
+      const data = await res.json();
+      if (Array.isArray(data.platforms) && data.platforms.length > 0) {
+        cachedPlatforms = data.platforms;
+      }
+    }
+  } catch (e) { /* use default */ }
+  renderPlatformsHubGrid();
   checkRenderHealth();
+}
+
+function renderPlatformsHubGrid() {
+  const grid = document.getElementById('platforms-hub-grid');
+  if (!grid) return;
+  const countEl = document.getElementById('ph-platform-count');
+  if (countEl) countEl.textContent = `${cachedPlatforms.length} / ${cachedPlatforms.length} Live`;
+
+  grid.innerHTML = cachedPlatforms.map(p => {
+    const liveUrl = `https://${p.domain}`;
+    const ghUrl = `https://github.com/${p.repo}`;
+    return `
+      <div class="pro-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <span class="pro-badge accent">${escHtml(p.category)}</span>
+          <span class="pro-badge green">&#9679; Live</span>
+        </div>
+        <div>
+          <div style="font-size:1rem;font-weight:700;color:var(--text);">${escHtml(p.name)}</div>
+          <div style="font-size:.73rem;color:var(--cyan);">${escHtml(p.domain)}</div>
+        </div>
+        <div style="font-size:.76rem;color:var(--muted);line-height:1.45;flex:1;">${escHtml(p.description)}</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <span class="pro-badge">Audit: ${escHtml(p.pricing?.audit || 'KES 500')}</span>
+          <span class="pro-badge">Funnel: ${escHtml(p.pricing?.funnel || 'KES 10,000')}</span>
+          <span class="pro-badge">Care: ${escHtml(p.pricing?.care || 'KES 2,000/mo')}</span>
+        </div>
+        <div class="pro-actions" style="padding-top:6px;border-top:1px solid var(--glass-border);">
+          <a href="${escHtml(liveUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-primary" style="text-decoration:none;">Open Live</a>
+          <a href="${escHtml(ghUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm" style="text-decoration:none;">GitHub</a>
+          <button type="button" class="btn btn-sm" onclick="clonePlatformTemplate('${escHtml(p.template || 'buildsmart-calculator')}')">Clone Client</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function clonePlatformTemplate(templateId) {
+  switchRoom('client-projects');
+  const sel = document.getElementById('new-template-source');
+  if (sel && templateId) sel.value = templateId;
+  document.getElementById('new-client-name')?.focus();
+  showToast('Template pre-selected. Enter client name to clone!', 'info');
 }
 
 async function checkRenderHealth() {
   const statusEl = document.getElementById('render-health-status');
-  if (!statusEl) return;
-  statusEl.innerHTML = '<span class="pulse" style="color:var(--amber)">&#9679;</span> Checking Render health...';
+  const badgeEl = document.getElementById('ph-render-badge');
+  if (statusEl) statusEl.innerHTML = '<span class="pulse" style="color:var(--amber)">&#9679;</span> Pinging global-auditor-api.onrender.com/health...';
   const startTime = performance.now();
   try {
     const res = await fetch('/api/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        endpoint: 'https://global-auditor-api.onrender.com/health',
-        method: 'GET'
-      })
+      body: JSON.stringify({ endpoint: 'https://global-auditor-api.onrender.com/health', method: 'GET' })
     });
     const latency = Math.round(performance.now() - startTime);
     const data = await res.json();
-    statusEl.innerHTML = `<span style="color:var(--green)">&#9679; Online (${latency}ms)</span> — ${escHtml(data.status || data.service || 'global-auditor-api')}`;
+    if (res.ok && !data.error) {
+      if (statusEl) statusEl.innerHTML = `<span style="color:var(--green)">&#9679; Online (${latency}ms)</span> &mdash; FastAPI service healthy (${escHtml(data.status || data.service || 'global-auditor-api')})`;
+      if (badgeEl) badgeEl.innerHTML = `<span style="color:var(--green)">Online (${latency}ms)</span>`;
+    } else {
+      if (statusEl) statusEl.innerHTML = `<span style="color:var(--amber)">&#9679; Reachable (${latency}ms)</span> &mdash; ${escHtml(data.error || JSON.stringify(data))}`;
+      if (badgeEl) badgeEl.innerHTML = `<span style="color:var(--amber)">${latency}ms</span>`;
+    }
   } catch (e) {
-    statusEl.innerHTML = `<span style="color:var(--red)">&#9679; Offline:</span> ${escHtml(e.message)}`;
+    if (statusEl) statusEl.innerHTML = `<span style="color:var(--red)">&#9679; Offline:</span> ${escHtml(e.message)}`;
+    if (badgeEl) badgeEl.innerHTML = '<span style="color:var(--red)">Offline</span>';
+  }
+}
+
+async function probeCloudflareFleet() {
+  const fleetEl = document.getElementById('ph-fleet-status');
+  if (!fleetEl) return;
+  const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
+  const cfApiToken = apiConfig.cfApiToken || localStorage.getItem('cf_api_token') || '';
+  const cfAccountId = apiConfig.cfAccountId || localStorage.getItem('cf_account_id') || '';
+
+  if (!cfApiToken || !cfAccountId) {
+    fleetEl.innerHTML = `<span style="color:var(--amber);">Cloudflare tokens not configured in Manage tab &mdash; showing registered fleet URLs:</span> ` +
+      cachedPlatforms.map(p => `<a href="https://${escHtml(p.domain)}" target="_blank" rel="noopener noreferrer" style="color:var(--cyan);margin-right:10px;">${escHtml(p.domain)}</a>`).join('');
+    return;
+  }
+
+  fleetEl.textContent = 'Checking Cloudflare Pages domain statuses via /api/cf-deploy...';
+  try {
+    const res = await fetch('/api/cf-deploy', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'domains', cfApiToken, cfAccountId })
+    });
+    const data = await res.json();
+    fleetEl.innerHTML = `<pre style="white-space:pre-wrap;color:var(--text);font-size:.74rem;">${escHtml(JSON.stringify(data, null, 2))}</pre>`;
+  } catch (err) {
+    fleetEl.textContent = 'Fleet check error: ' + err.message;
+  }
+}
+
+async function loadSystemMetrics() {
+  const fleetEl = document.getElementById('ph-fleet-status');
+  if (!fleetEl) return;
+  fleetEl.textContent = 'Fetching /api/metrics...';
+  try {
+    const res = await fetch('/api/metrics');
+    const txt = await res.text();
+    fleetEl.innerHTML = `<pre style="white-space:pre-wrap;background:rgba(0,0,0,.25);padding:10px;border-radius:6px;color:var(--cyan);font-size:.72rem;max-height:150px;overflow:auto;">${escHtml(txt)}</pre>`;
+  } catch (e) {
+    fleetEl.textContent = 'Metrics error: ' + e.message;
+  }
+}
+
+async function triggerHubWorkflow(workflowName) {
+  const outEl = document.getElementById('ph-workflow-result');
+  const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
+  const githubToken = apiConfig.githubToken || localStorage.getItem('github-token') || '';
+  if (!githubToken) {
+    if (outEl) outEl.innerHTML = '<span style="color:var(--amber)">Add your GitHub Personal Access Token in Manage tab to dispatch GitHub Actions workflows.</span>';
+    showToast('GitHub token required in Manage tab', 'error');
+    return;
+  }
+  if (outEl) outEl.textContent = `Triggering ${workflowName} workflow...`;
+  try {
+    const res = await fetch('/api/run-workflow', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ workflow: `${workflowName}.yml`, task: workflowName, githubToken })
+    });
+    const data = await res.json();
+    if (outEl) outEl.innerHTML = `<span style="color:${res.ok ? 'var(--green)' : 'var(--amber)'}">${escHtml(JSON.stringify(data))}</span>`;
+    showToast(res.ok ? `Dispatched ${workflowName}` : (data.error || 'Workflow notice'), res.ok ? 'success' : 'info');
+  } catch (e) {
+    if (outEl) outEl.textContent = 'Workflow error: ' + e.message;
   }
 }
 
@@ -2655,92 +3555,460 @@ function openPlatformLink(repo, domain) {
     'bldsmartkenya-ctrl/LEASE': 'https://lease-dxh.pages.dev'
   };
   const url = map[repo] || `https://${(repo.split('/')[1] || repo).toLowerCase()}.${domain || 'pages.dev'}`;
-  const a = document.createElement('a');
-  a.href = url;
-  a.target = '_blank';
-  a.rel = 'noopener noreferrer';
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
+  openExternalTab(url);
   showToast(`Opening ${url}`, 'info');
+}
+
+// ===== REVENUE & LEADS (KES SYSTEM PRICING) =====
+const LEADS_STORAGE_KEY = 'buildsmart_agentos_leads';
+
+function initRevenueRoom() {
+  updateRevenueCalculator();
+  renderLeadLog();
+}
+
+function selectPricingTier(name, amountKes) {
+  const calcSel = document.getElementById('calc-tier');
+  if (calcSel) {
+    const match = [...calcSel.options].find(o => Number(o.value) === Number(amountKes));
+    if (match) calcSel.value = match.value;
+  }
+  const leadTierSel = document.getElementById('lead-tier');
+  if (leadTierSel) {
+    const match = [...leadTierSel.options].find(o => o.value.endsWith('|' + amountKes));
+    if (match) leadTierSel.value = match.value;
+  }
+  updateRevenueCalculator();
+  showToast(`Selected ${name} (KES ${Number(amountKes).toLocaleString()})`, 'info');
+}
+
+function updateRevenueCalculator() {
+  const unitPrice = Number(document.getElementById('calc-tier')?.value || 10000);
+  const qty = Math.max(1, Number(document.getElementById('calc-qty')?.value || 1));
+  const includeCare = (document.getElementById('calc-care')?.value || 'yes') === 'yes';
+  const setupTotal = unitPrice * qty;
+  const mrr = includeCare ? qty * 2000 : 0;
+  const annualTotal = setupTotal + (mrr * 12);
+  const outEl = document.getElementById('calc-result');
+  if (outEl) {
+    outEl.textContent = `KES ${setupTotal.toLocaleString()} setup + KES ${mrr.toLocaleString()}/mo (KES ${annualTotal.toLocaleString()}/yr)`;
+  }
+}
+
+function getStoredLeads() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(LEADS_STORAGE_KEY) || '[]');
+    if (Array.isArray(arr) && arr.length > 0) return arr;
+  } catch (e) { /* ignore */ }
+  return [];
+}
+
+function saveStoredLeads(leads) {
+  localStorage.setItem(LEADS_STORAGE_KEY, JSON.stringify(leads));
+}
+
+function updateRevenueKPIs(leads) {
+  let pipeline = 0;
+  let won = 0;
+  let careCount = 0;
+  leads.forEach(l => {
+    const val = Number(l.amountKes || 10000);
+    pipeline += val;
+    if (l.stage === 'Paid' || l.stage === 'Care Plan Active') won += val;
+    if (l.stage === 'Care Plan Active' || (l.tier || '').toLowerCase().includes('care')) careCount++;
+  });
+  const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  setTxt('rev-kpi-pipeline', `KES ${pipeline.toLocaleString()}`);
+  setTxt('rev-kpi-count', `${leads.length} lead${leads.length === 1 ? '' : 's'} tracked`);
+  setTxt('rev-kpi-won', `KES ${won.toLocaleString()}`);
+  setTxt('rev-kpi-mrr', `KES ${(careCount * 2000).toLocaleString()}/mo`);
 }
 
 function renderLeadLog() {
   const leadLogEl = document.getElementById('lead-log');
   if (!leadLogEl) return;
-  const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
-  const token = apiConfig.githubToken || localStorage.getItem('github-token') || '';
-  let localLeads = [];
-  try { localLeads = JSON.parse(localStorage.getItem('buildsmart_agentos_leads') || '[]'); } catch (e) { localLeads = []; }
+  const leads = getStoredLeads();
+  updateRevenueKPIs(leads);
 
-  if (!token) {
-    leadLogEl.innerHTML = localLeads.length > 0
-      ? localLeads.map(l => `<div style="padding:4px 0;border-bottom:1px solid var(--glass-border);"><strong>${escHtml(l.name)}</strong> (${escHtml(l.platform)}) &mdash; ${escHtml(l.phone || '')}</div>`).join('')
-      : '<div style="color:var(--muted)">No GitHub token saved. Add token in Manage tab to sync leads, or add leads below.</div>';
+  if (leads.length === 0) {
+    leadLogEl.innerHTML = '<div style="color:var(--muted);font-size:.82rem;text-align:center;padding:18px;">No leads logged yet. Add your first BuildSmart KES lead above.</div>';
     return;
   }
-  fetch('https://api.github.com/repos/bldsmartkenya-ctrl/WORKAREA/contents/agent-os-state.json', {
-    headers: { 'Accept': 'application/vnd.github.v3+json', 'Authorization': 'token ' + token }
-  })
-  .then(res => res.json())
-  .then(data => {
+
+  leadLogEl.innerHTML = leads.map(l => {
+    const val = Number(l.amountKes || 10000);
+    const waDigits = (l.phone || '+254740692214').replace(/\D/g, '') || '254740692214';
+    const waText = encodeURIComponent(`Hello ${l.name}, following up on your ${l.platform} inquiry (${l.tier || 'Funnel Activation'} — KES ${val.toLocaleString()}). Reply here or pay via our Paystack link to get started.`);
+    const stageCls = (l.stage === 'Paid' || l.stage === 'Care Plan Active') ? 'green' : l.stage === 'Audit Sent' ? 'amber' : 'cyan';
+
+    return `
+      <div class="pro-card" style="margin-bottom:8px;background:rgba(255,255,255,.03);">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <strong style="color:var(--text);font-size:.9rem;">${escHtml(l.name)}</strong>
+              <span class="pro-badge ${stageCls}">${escHtml(l.stage || 'New Lead')}</span>
+              <span class="pro-badge green">KES ${val.toLocaleString()}</span>
+              <span class="pro-badge accent">${escHtml(l.platform)}</span>
+            </div>
+            <div style="font-size:.73rem;color:var(--muted);margin-top:4px;">
+              Phone: ${escHtml(l.phone || '—')} &middot; Package: ${escHtml(l.tier || 'Funnel Activation')}
+            </div>
+          </div>
+          <div class="pro-actions">
+            <select class="pro-input" style="width:auto;padding:5px 8px;font-size:.74rem;" onchange="updateLeadStage('${escHtml(l.id)}', this.value)">
+              <option value="New Lead" ${l.stage === 'New Lead' ? 'selected' : ''}>New Lead</option>
+              <option value="Audit Sent" ${l.stage === 'Audit Sent' ? 'selected' : ''}>Audit Sent (KES 500)</option>
+              <option value="Proposal Sent" ${l.stage === 'Proposal Sent' ? 'selected' : ''}>Proposal Sent</option>
+              <option value="Paid" ${l.stage === 'Paid' ? 'selected' : ''}>Paid</option>
+              <option value="Care Plan Active" ${l.stage === 'Care Plan Active' ? 'selected' : ''}>Care Plan Active</option>
+            </select>
+            <a href="https://wa.me/${escHtml(waDigits)}?text=${waText}" target="_blank" rel="noopener noreferrer" class="btn btn-sm" style="text-decoration:none;border-color:rgba(34,197,94,.4);color:var(--green);">WhatsApp</a>
+            <button type="button" class="btn btn-sm btn-danger" onclick="deleteLead('${escHtml(l.id)}')">Delete</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function updateLeadStage(leadId, stage) {
+  const leads = getStoredLeads();
+  const item = leads.find(l => l.id === leadId);
+  if (!item) return;
+  item.stage = stage;
+  saveStoredLeads(leads);
+  renderLeadLog();
+  showToast(`Lead stage updated to ${stage}`, 'info');
+}
+
+function deleteLead(leadId) {
+  const leads = getStoredLeads().filter(l => l.id !== leadId);
+  saveStoredLeads(leads);
+  renderLeadLog();
+  showToast('Lead removed', 'info');
+}
+
+async function syncLeadsFromGitHub() {
+  const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
+  const token = apiConfig.githubToken || localStorage.getItem('github-token') || '';
+  if (!token) {
+    showToast('Add GitHub Token in Manage tab to sync WORKAREA state', 'info');
+    renderLeadLog();
+    return;
+  }
+  try {
+    const res = await fetch('https://api.github.com/repos/bldsmartkenya-ctrl/WORKAREA/contents/agent-os-state.json', {
+      headers: { 'Accept': 'application/vnd.github.v3+json', 'Authorization': 'token ' + token }
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
     if (data.content) {
-      const content = atob(data.content.replace(/\n/g, ''));
-      leadLogEl.innerHTML = '<pre style="color:var(--text);white-space:pre-wrap;">' + escapeHtml(content) + '</pre>';
-    } else {
-      leadLogEl.innerHTML = '<div style="color:var(--muted)">No lead log found.</div>';
+      showToast('Connected to GitHub WORKAREA state', 'success');
     }
-  })
-  .catch(err => {
-    leadLogEl.innerHTML = '<div style="color:var(--red)">Error loading lead log: ' + escapeHtml(err.message) + '</div>';
-  });
+  } catch (err) {
+    showToast('GitHub sync check: ' + err.message, 'error');
+  }
+  renderLeadLog();
 }
 
 function addLeadToGitHub() {
   const name = document.getElementById('lead-name')?.value?.trim() || '';
   const phone = document.getElementById('lead-phone')?.value?.trim() || '';
   const platform = document.getElementById('lead-platform')?.value || 'BuildSmart Kenya';
+  const tierRaw = document.getElementById('lead-tier')?.value || 'Funnel Activation|10000';
+  const stage = document.getElementById('lead-stage')?.value || 'New Lead';
+  const [tierName, amountStr] = tierRaw.split('|');
+  const amountKes = Number(amountStr || 10000);
+
   if (!name || !phone) {
-    showToast('Enter lead name and phone', 'error');
+    showToast('Enter lead name and WhatsApp/phone number', 'error');
     return;
   }
-  let leads = [];
-  try { leads = JSON.parse(localStorage.getItem('buildsmart_agentos_leads') || '[]'); } catch (e) {}
-  leads.unshift({ id: 'lead_' + Date.now(), name, phone, platform, createdAt: new Date().toISOString() });
-  localStorage.setItem('buildsmart_agentos_leads', JSON.stringify(leads));
+  const leads = getStoredLeads();
+  leads.unshift({ id: 'lead_' + Date.now(), name, phone, platform, tier: tierName, amountKes, stage, createdAt: new Date().toISOString() });
+  saveStoredLeads(leads);
   document.getElementById('lead-name').value = '';
   document.getElementById('lead-phone').value = '';
   renderLeadLog();
-  showToast(`Lead "${name}" saved`, 'success');
+  showToast(`Saved ${name} (${tierName} · KES ${amountKes.toLocaleString()})`, 'success');
+  logActivity(`Added KES lead: ${name} for ${platform} (KES ${amountKes.toLocaleString()})`);
 }
 
 function escapeHtml(text) {
   return escHtml(text);
 }
 
+// ===== SOCIAL STUDIO (WORKING CONNECTIONS & COMPOSER) =====
+const SOCIAL_CONN_STORAGE_KEY = 'buildsmart_social_connections';
+const SOCIAL_QUEUE_LOCAL_KEY = 'buildsmart_social_queue_local';
 let selectedSocialPlatform = 'BuildSmart Kenya';
 
-function selectPlatform(name) {
+const PLATFORM_URLS = {
+  'BuildSmart Kenya': 'https://buildsmart-kenya.pages.dev',
+  'GariSmart': 'https://gari-smart.pages.dev',
+  'FreightCheck': 'https://freight-61x.pages.dev',
+  'ShambaShield': 'https://shambashield.pages.dev',
+  'LeaseShield': 'https://lease-dxh.pages.dev'
+};
+
+function getSocialConnections() {
+  const defaults = {
+    x: { name: 'X / Twitter', handle: '@buildsmartke', profileUrl: 'https://x.com/buildsmartke', connectUrl: 'https://x.com/i/flow/login', connected: false },
+    linkedin: { name: 'LinkedIn', handle: 'BuildSmart Systems Kenya', profileUrl: 'https://www.linkedin.com', connectUrl: 'https://www.linkedin.com/login', connected: false },
+    whatsapp: { name: 'WhatsApp Business', handle: '+254740692214', profileUrl: 'https://wa.me/254740692214', connectUrl: 'https://web.whatsapp.com', connected: true },
+    tiktok: { name: 'TikTok / Reels', handle: '@buildsmartke', profileUrl: 'https://www.tiktok.com', connectUrl: 'https://www.tiktok.com/upload', connected: false }
+  };
+  try {
+    const saved = JSON.parse(localStorage.getItem(SOCIAL_CONN_STORAGE_KEY) || '{}');
+    return {
+      x: { ...defaults.x, ...(saved.x || {}) },
+      linkedin: { ...defaults.linkedin, ...(saved.linkedin || {}) },
+      whatsapp: { ...defaults.whatsapp, ...(saved.whatsapp || {}) },
+      tiktok: { ...defaults.tiktok, ...(saved.tiktok || {}) }
+    };
+  } catch (e) {
+    return defaults;
+  }
+}
+
+function saveSocialConnection(key) {
+  const conns = getSocialConnections();
+  const handleEl = document.getElementById(`social-handle-${key}`);
+  const val = handleEl?.value?.trim() || '';
+  if (!val) { showToast('Enter a handle, phone number, or URL first', 'error'); return; }
+  conns[key].handle = val;
+  conns[key].connected = true;
+  if (val.startsWith('http://') || val.startsWith('https://')) {
+    conns[key].profileUrl = val;
+  } else if (key === 'x') {
+    conns[key].profileUrl = `https://x.com/${val.replace(/^@/, '')}`;
+  } else if (key === 'whatsapp') {
+    conns[key].profileUrl = `https://wa.me/${val.replace(/\D/g, '')}`;
+  } else if (key === 'tiktok') {
+    conns[key].profileUrl = `https://www.tiktok.com/@${val.replace(/^@/, '')}`;
+  } else if (key === 'linkedin') {
+    conns[key].profileUrl = val.includes('linkedin.com') ? `https://${val.replace(/^https?:\/\//, '')}` : 'https://www.linkedin.com/feed/';
+  }
+  localStorage.setItem(SOCIAL_CONN_STORAGE_KEY, JSON.stringify(conns));
+  renderSocialConnections();
+  showToast(`${conns[key].name} connected (${val})`, 'success');
+}
+
+function renderSocialConnections() {
+  const grid = document.getElementById('social-connections-grid');
+  if (!grid) return;
+  const conns = getSocialConnections();
+  const entries = Object.entries(conns);
+  const connectedCount = entries.filter(([, c]) => c.connected).length;
+  const sumEl = document.getElementById('social-conn-summary');
+  if (sumEl) sumEl.textContent = `${connectedCount} / ${entries.length} Connected`;
+
+  grid.innerHTML = entries.map(([key, c]) => `
+    <div class="pro-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong style="font-size:.9rem;color:var(--text);">${escHtml(c.name)}</strong>
+        <span class="pro-badge ${c.connected ? 'green' : 'amber'}">${c.connected ? 'Connected' : 'Ready to Link'}</span>
+      </div>
+      <div class="pro-field">
+        <label for="social-handle-${key}">Handle / Profile URL / Number</label>
+        <input type="text" id="social-handle-${key}" class="pro-input" value="${escHtml(c.handle || '')}" placeholder="Enter @handle or profile URL">
+      </div>
+      <div class="pro-actions">
+        <button type="button" class="btn btn-sm btn-primary" onclick="saveSocialConnection('${key}')">Save &amp; Connect</button>
+        <a href="${escHtml(c.profileUrl || c.connectUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm" style="text-decoration:none;">Open Profile</a>
+        <a href="${escHtml(c.connectUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm" style="text-decoration:none;">Login / Studio</a>
+      </div>
+    </div>
+  `).join('');
+}
+
+function selectPlatform(name, el) {
   selectedSocialPlatform = name;
+  document.querySelectorAll('#social-platform-buttons .pro-tab').forEach(b => b.classList.remove('active'));
+  if (el) el.classList.add('active');
+  const badge = document.getElementById('social-selected-platform-badge');
+  if (badge) badge.textContent = `Platform: ${name}`;
   showToast(`Selected ${name} for campaign`, 'info');
 }
 
-async function initSocialStudio() {
-  const queueLogEl = document.getElementById('social-queue-log');
-  if (!queueLogEl) return;
-  queueLogEl.innerHTML = '<div style="color:var(--muted)">Initializing Social Studio...</div>';
-  // Ready for campaign generation & channel links
-  queueLogEl.innerHTML = '<div style="color:var(--accent)">Social Studio ready. Select platform and channel, then click Generate Campaign.</div>';
+function updateShareButtonLabel() {
+  const ch = document.getElementById('channel-selector')?.value || 'x';
+  const btn = document.getElementById('social-open-share-btn');
+  if (!btn) return;
+  const labels = {
+    x: '↗ Post Directly on X',
+    linkedin: '↗ Share on LinkedIn',
+    whatsapp: '↗ Send on WhatsApp',
+    tiktok: '↗ Open TikTok Upload'
+  };
+  btn.textContent = labels[ch] || '↗ Open Social Channel';
+}
+
+function buildSocialShareUrl(channel, text, link) {
+  const encodedText = encodeURIComponent(text);
+  if (channel === 'x') return `https://x.com/intent/tweet?text=${encodedText}`;
+  if (channel === 'linkedin') return `https://www.linkedin.com/feed/?shareActive=true&text=${encodedText}`;
+  if (channel === 'whatsapp') {
+    const waDigits = (getSocialConnections().whatsapp.handle || '254740692214').replace(/\D/g, '') || '254740692214';
+    return `https://wa.me/${waDigits}?text=${encodedText}`;
+  }
+  return 'https://www.tiktok.com/upload';
+}
+
+function openSocialComposeLink() {
+  const ch = document.getElementById('channel-selector')?.value || 'x';
+  let text = document.getElementById('social-draft-text')?.value?.trim() || '';
+  const url = PLATFORM_URLS[selectedSocialPlatform] || 'https://buildsmart-kenya.pages.dev';
+  if (!text) {
+    text = `${selectedSocialPlatform}: Verified Kenyan instant audit for KES 500 via Paystack. Try it live at ${url} or WhatsApp +254740692214.`;
+    const box = document.getElementById('social-draft-text');
+    if (box) box.value = text;
+  }
+  if (ch === 'tiktok') navigator.clipboard?.writeText(text);
+  const shareUrl = buildSocialShareUrl(ch, text, url);
+  openExternalTab(shareUrl);
+  showToast(ch === 'tiktok' ? 'Caption copied & opening TikTok Upload!' : `Opening ${ch.toUpperCase()} with your post ready!`, 'success');
 }
 
 async function generateCampaign() {
-  const queueLogEl = document.getElementById('social-queue-log');
   const channel = document.getElementById('channel-selector')?.value || 'x';
-  const copy = `[${selectedSocialPlatform} — ${channel.toUpperCase()}] Get a verified audit in 60s for KES 500 via Paystack. WhatsApp: https://wa.me/254740692214`;
-  if (queueLogEl) {
-    queueLogEl.innerHTML = `<div style="padding:8px;border:1px solid var(--glass-border);border-radius:6px;margin-bottom:8px;">${escHtml(copy)}</div>` + queueLogEl.innerHTML;
+  const offer = document.getElementById('social-offer-tier')?.value || 'Single Audit (KES 500 via Paystack)';
+  const draftEl = document.getElementById('social-draft-text');
+  const liveUrl = PLATFORM_URLS[selectedSocialPlatform] || 'https://buildsmart-kenya.pages.dev';
+
+  const fallbackTemplates = {
+    x: `${selectedSocialPlatform} in Kenya: Get an instant verified check for ${offer}. Live now at ${liveUrl} | WhatsApp desk: +254 740 692 214 #BuildSmartKenya #KenyaBusiness`,
+    linkedin: `How Kenyan businesses save days of manual verification with ${selectedSocialPlatform}:\n\nWith our ${offer}, buyers and firms in Nairobi, Kiambu & Mombasa get instant structured insights before committing funds.\n\nTry ${selectedSocialPlatform}: ${liveUrl}\nWhite-label & Funnel setups: WhatsApp +254 740 692 214`,
+    whatsapp: `*${selectedSocialPlatform}*\nNeed fast numbers or risk checks in Kenya?\nOffer: *${offer}*\nTry live: ${liveUrl}\nReply here to activate your business funnel.`,
+    tiktok: `[HOOK 0-3s] Stop guessing Kenyan property/import/project numbers in 2026!\n[BODY] Check out ${selectedSocialPlatform} (${liveUrl}) — ${offer} in 60 seconds.\n[CTA] Tap the link in bio or WhatsApp +254740692214!`
+  };
+
+  let copy = fallbackTemplates[channel] || fallbackTemplates.x;
+  const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
+  const apiKey = apiConfig.apiKey || localStorage.getItem('nvidia_api_key') || '';
+
+  if (apiKey && draftEl) {
+    draftEl.value = 'Generating tailored copy with NVIDIA NIM...';
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          endpoint: 'https://integrate.api.nvidia.com/v1/chat/completions',
+          apiKey,
+          payload: {
+            model: localStorage.getItem('nvidia_model') || 'nvidia/nemotron-3.5-lightning-30b-a3b',
+            stream: false,
+            messages: [
+              { role: 'system', content: 'Write a crisp, high-converting Kenyan market social post. Include the exact URL, KES price mentioned, and WhatsApp +254740692214. Output only the post text.' },
+              { role: 'user', content: `Platform: ${selectedSocialPlatform} (${liveUrl})\nChannel: ${channel}\nOffer: ${offer}` }
+            ]
+          }
+        })
+      });
+      const data = await res.json();
+      if (data.choices?.[0]?.message?.content) {
+        copy = data.choices[0].message.content.trim();
+      }
+    } catch (e) { /* keep fallback */ }
   }
-  showToast(`Campaign generated for ${selectedSocialPlatform}`, 'success');
+
+  if (draftEl) draftEl.value = copy;
+  updateShareButtonLabel();
+  showToast(`Campaign draft ready for ${selectedSocialPlatform}`, 'success');
+}
+
+function copySocialDraft() {
+  const txt = document.getElementById('social-draft-text')?.value?.trim() || '';
+  if (!txt) { showToast('Generate or type a post draft first', 'error'); return; }
+  navigator.clipboard?.writeText(txt);
+  showToast('Social post copied!', 'success');
+}
+
+function addSocialDraftToQueue() {
+  const content = document.getElementById('social-draft-text')?.value?.trim() || '';
+  const channel = document.getElementById('channel-selector')?.value || 'x';
+  if (!content) { showToast('Generate or enter post copy first', 'error'); return; }
+  let localQ = [];
+  try { localQ = JSON.parse(localStorage.getItem(SOCIAL_QUEUE_LOCAL_KEY) || '[]'); } catch (e) {}
+  localQ.unshift({
+    id: 'local_post_' + Date.now(),
+    platform: selectedSocialPlatform,
+    channel,
+    content,
+    link: PLATFORM_URLS[selectedSocialPlatform] || 'https://buildsmart-kenya.pages.dev',
+    status: 'queued',
+    createdAt: new Date().toISOString()
+  });
+  localStorage.setItem(SOCIAL_QUEUE_LOCAL_KEY, JSON.stringify(localQ));
+  initSocialStudio();
+  showToast('Post saved to Social Queue', 'success');
+}
+
+function deleteLocalSocialPost(postId) {
+  let localQ = [];
+  try { localQ = JSON.parse(localStorage.getItem(SOCIAL_QUEUE_LOCAL_KEY) || '[]'); } catch (e) {}
+  localQ = localQ.filter(p => p.id !== postId);
+  localStorage.setItem(SOCIAL_QUEUE_LOCAL_KEY, JSON.stringify(localQ));
+  initSocialStudio();
+  showToast('Removed post from queue', 'info');
+}
+
+let cachedSocialPosts = [];
+
+function copyQueuedSocialPost(idx) {
+  const post = cachedSocialPosts[idx];
+  if (!post || !post.content) return;
+  navigator.clipboard?.writeText(post.content);
+  showToast('Copied post copy', 'success');
+}
+
+async function initSocialStudio() {
+  renderSocialConnections();
+  updateShareButtonLabel();
+  const queueLogEl = document.getElementById('social-queue-log');
+  if (!queueLogEl) return;
+
+  let diskPosts = [];
+  try {
+    const res = await fetch('/data/social-queue.json').catch(() => null);
+    if (res && res.ok) {
+      const data = await res.json();
+      if (Array.isArray(data.posts)) diskPosts = data.posts;
+    }
+  } catch (e) { /* ignore */ }
+
+  let localPosts = [];
+  try { localPosts = JSON.parse(localStorage.getItem(SOCIAL_QUEUE_LOCAL_KEY) || '[]'); } catch (e) {}
+  cachedSocialPosts = [...localPosts, ...diskPosts];
+
+  if (cachedSocialPosts.length === 0) {
+    queueLogEl.innerHTML = '<div style="color:var(--muted);font-size:.82rem;">Queue is empty. Generate a post above to save or launch it.</div>';
+    return;
+  }
+
+  queueLogEl.innerHTML = cachedSocialPosts.map((post, idx) => {
+    const shareUrl = buildSocialShareUrl(post.channel || 'x', post.content || '', post.link || '');
+    const isLocal = String(post.id || '').startsWith('local_post_');
+    return `
+      <div class="pro-card" style="margin-bottom:8px;background:rgba(255,255,255,.03);">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div style="display:flex;gap:6px;align-items:center;">
+            <span class="pro-badge accent">${escHtml(post.platform || 'BuildSmart')}</span>
+            <span class="pro-badge cyan">${escHtml((post.channel || 'x').toUpperCase())}</span>
+            <span class="pro-badge ${post.status === 'published' ? 'green' : 'amber'}">${escHtml(post.status || 'queued')}</span>
+          </div>
+          <div class="pro-actions">
+            <a href="${escHtml(shareUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-primary" style="text-decoration:none;">&#8599; Post Now</a>
+            <button type="button" class="btn btn-sm" onclick="copyQueuedSocialPost(${idx})">Copy</button>
+            ${isLocal ? `<button type="button" class="btn btn-sm btn-danger" onclick="deleteLocalSocialPost('${escHtml(post.id)}')">Delete</button>` : ''}
+          </div>
+        </div>
+        <div style="font-size:.78rem;color:var(--text);white-space:pre-wrap;line-height:1.45;">${escHtml(post.content || '')}</div>
+      </div>
+    `;
+  }).join('');
 }
 
 let lastMastermindPlan = [];
@@ -2748,7 +4016,9 @@ let lastMastermindPlan = [];
 async function initMastermind() {
   const resultsEl = document.getElementById('mastermind-results');
   if (!resultsEl) return;
-  resultsEl.innerHTML = '<div style="color:var(--muted)">Start a strategic prompt and click Run Mastermind Round.</div>';
+  if (!lastMastermindPlan.length) {
+    resultsEl.innerHTML = '<div style="color:var(--muted)">Start a strategic prompt and click Run Mastermind Round.</div>';
+  }
 }
 
 async function runMastermindRound() {
@@ -2775,9 +4045,10 @@ async function runMastermindRound() {
 function exportToJobBoard() {
   if (!lastMastermindPlan.length) { showToast('Run a Mastermind round first', 'warning'); return; }
   lastMastermindPlan.forEach((p, idx) => {
-    cards.push({
+    cards.unshift({
       id: 'card_' + Date.now() + '_' + idx,
       title: p.title,
+      platform: 'All Systems',
       bot: p.bot,
       column: 'backlog',
       createdAt: new Date().toLocaleString(),

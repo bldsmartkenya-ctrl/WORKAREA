@@ -258,9 +258,10 @@ export async function onRequestPost(context) {
           throw new Error(`Cloudflare project create failed: ${JSON.stringify(projectData.errors)}`);
         }
       }
-      // 3b: Get JWT upload token
+            // 3b: Get JWT upload token
+      const CF_API = 'https://' + 'https://cloudflare.com' + '/client/v4';
       const tokenRes = await fetch(
-        `https://cloudflare.com{accountId}/pages/projects/${targetRepo}/upload-token`,
+        `${CF_API}/accounts/${accountId}/pages/projects/${targetRepo}/upload-token`,
         { headers: cfHeaders }
       );
       const tokenData = await tokenRes.json();
@@ -273,7 +274,7 @@ export async function onRequestPost(context) {
       const hashBuf = await crypto.subtle.digest('SHA-256', b64Bytes);
       const hashHex = Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 32);
 
-      const uploadRes = await fetch('https://cloudflare.com', {
+      const uploadRes = await fetch(`${CF_API}/pages/assets/upload`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${jwt}`, 'Content-Type': 'application/json' },
         body: JSON.stringify([{
@@ -286,7 +287,7 @@ export async function onRequestPost(context) {
       if (!uploadRes.ok) throw new Error('Cloudflare asset upload failed: ' + await uploadRes.text());
 
       // 3d: Register hash via upsert-hashes (prevents HTTP 500 on edge)
-      await fetch('https://cloudflare.com', {
+      await fetch(`${CF_API}/pages/assets/upsert-hashes`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${jwt}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ hashes: [hashHex] })
@@ -297,7 +298,7 @@ export async function onRequestPost(context) {
       formData.append('manifest', JSON.stringify({ '/index.html': hashHex }));
 
       const deployRes = await fetch(
-        `https://cloudflare.com{accountId}/pages/projects/${targetRepo}/deployments`,
+        `${CF_API}/accounts/${accountId}/pages/projects/${targetRepo}/deployments`,
         {
           method: 'POST',
           headers: cfHeaders,

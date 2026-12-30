@@ -1,11 +1,12 @@
 /**
  * Cloudflare Pages Function: /api/clone-repo
  * POST { sourceRepo, targetRepo, clientName, template, githubToken, cloudflareAccountId?, cloudflareApiToken? }
- * Creates targetRepo under bldsmartkenya-ctrl with auto_init: true,
+ * Creates targetRepo under buildsmartkenya-agents with auto_init: true,
  * generates a tailored standalone mobile index.html matching the chosen template
  * (calculator, red-flag scanner, SEO landing page, WhatsApp funnel, or AI Q&A widget)
- * branded with clientName, deploys via Cloudflare Pages Direct Upload,
- * returns { ok: true, repoUrl, liveUrl, cfStatus, cfError, template, priceKes }
+ * branded with clientName, connects buildsmartkenya-agents/${targetRepo} to a
+ * Git-connected Cloudflare Pages project and triggers a production deployment,
+ * returns { ok, repoUrl, liveUrl, cfStatus, cfError, template, priceKes }
  */
 const CORS = {
   'Content-Type': 'application/json',
@@ -120,6 +121,22 @@ const TEMPLATES = {
   }
 };
 
+function formatCloudflareGitError(cfPayload, fallbackStatus) {
+  const errors = Array.isArray(cfPayload?.errors) ? cfPayload.errors : [];
+  const rawDetails = errors.length
+    ? errors.map(e => `${e.code || 'CF'}: ${e.message || ''}`).join('; ')
+    : `HTTP ${fallbackStatus}`;
+  const lower = rawDetails.toLowerCase();
+  const looksLikeGitHubAuth =
+    errors.some(e => [8000011, 8000019, 8000020, 8000039, 8000040].includes(e.code)) ||
+    /github|install|authoriz|permission|repository|repo_name|source|oauth|app/.test(lower);
+
+  if (looksLikeGitHubAuth) {
+    return `Cloudflare GitHub App is not installed or authorized on the '${ORG}' GitHub organization. Open Cloudflare Dashboard -> Workers & Pages -> Create -> Connect to Git, authorize '${ORG}' in Cloudflare Pages Git settings, and retry. (${rawDetails})`;
+  }
+  return `Cloudflare Pages Git deployment error: ${rawDetails}`;
+}
+
 export async function onRequestPost(context) {
   try {
     const body = await context.request.json();
@@ -172,7 +189,7 @@ export async function onRequestPost(context) {
     const cleanSlug = clientName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'client-project';
 
     // Use provided targetRepo, or fall back to clean slug from clientName
-    // This enforces clean client URLs: sheffield-cargo-logistics -> https://sheffield-cargo-logistics.pages.dev
+    // This enforces clean client URLs: kenya-rift -> https://kenya-rift.pages.dev
     const effectiveTargetRepo = targetRepo || cleanSlug;
 
     async function gh(path, opts = {}) {
@@ -184,16 +201,15 @@ export async function onRequestPost(context) {
       return res.json();
     }
 
-    // Step 1: Create target repo with auto_init: true
-    let targetCreated = false;
+    // Step 1: Create target repo under buildsmartkenya-agents with auto_init: true
     try {
-      await gh(`/repos/${ORG}/${targetRepo}`);
+      await gh(`/repos/${ORG}/${effectiveTargetRepo}`);
     } catch {
       await gh(`/orgs/${ORG}/repos`, {
         method: 'POST',
         body: JSON.stringify({
-          name: targetRepo,
-          description: `${clientName || targetRepo} — ${templateConfig.name} (${templateConfig.category}) — BuildSmart Systems`,
+          name: effectiveTargetRepo,
+          description: `${clientName || effectiveTargetRepo} — ${templateConfig.name} (${templateConfig.category}) — BuildSmart Systems`,
           private: false,
           has_issues: true,
           has_wiki: false,
@@ -201,20 +217,19 @@ export async function onRequestPost(context) {
           auto_init: true
         })
       });
-      targetCreated = true;
       await new Promise(r => setTimeout(r, 3000));
     }
 
     // Step 2: Generate tailored standalone HTML for the chosen template
-    const html = templateConfig.generate(clientName || targetRepo, whatsappNumber);
+    const html = templateConfig.generate(clientName || effectiveTargetRepo, whatsappNumber);
 
-    // Step 1b: Upload index.html to GitHub repo (check if exists first via GET, then PUT)
+    // Step 1b: Commit generated index.html to main branch on GitHub
     let githubSha = undefined;
     try {
-      const checkRes = await gh(`/repos/${ORG}/${effectiveTargetRepo}/contents/index.html`);
+      const checkRes = await gh(`/repos/${ORG}/${effectiveTargetRepo}/contents/index.html?ref=main`);
       githubSha = checkRes.sha;
-    } catch (e) {
-      // File doesn't exist yet; start with undefined SHA (will create new file)
+    } catch {
+      // File doesn't exist yet; start with undefined SHA
     }
 
     const encodedGithubContent = btoa(unescape(encodeURIComponent(html)));
@@ -224,109 +239,126 @@ export async function onRequestPost(context) {
       body: JSON.stringify({
         message: `feat: add ${effectiveTargetRepo} index.html`,
         content: encodedGithubContent,
+        branch: 'main',
         sha: githubSha
       })
     });
 
-    // Step 3: Cloudflare Pages Direct Upload deployment
-    let deployUrl = `https://${targetRepo}.pages.dev`;
+    // Brief pause so GitHub main ref propagates before Cloudflare Git build triggers
+    await new Promise(r => setTimeout(r, 1500));
+
+    // Step 3: Create Git-Connected Cloudflare Pages Project & trigger deployment
+    const CF_API = 'https://api.cloudflare.com/client/v4';
+    const deployUrl = `https://${effectiveTargetRepo}.pages.dev`;
     let deployId = '';
     let cfStatus = 'pending';
     let cfError = null;
 
     try {
       const cfHeaders = {
-        'Authorization': `Bearer ${cfTokenResolved}`
+        'Authorization': `Bearer ${cfTokenResolved}`,
+        'Content-Type': 'application/json'
       };
 
-      // 3a: Create Pages project (Direct Upload - no source object)
+      const projectPayload = {
+        name: effectiveTargetRepo,
+        production_branch: 'main',
+        source: {
+          type: 'github',
+          config: {
+            owner: ORG,
+            repo_name: effectiveTargetRepo,
+            production_branch: 'main',
+            deployments_enabled: true,
+            production_deployments_enabled: true
+          }
+        }
+      };
+
+      // 3a: Create Pages project connected directly to buildsmartkenya-agents/${effectiveTargetRepo}
       const projectRes = await fetch(
-        `https://api.cloudflare.com/client/v4/accounts/${accountId}/pages/projects`,
-        {
-          method: 'POST',
-          headers: { ...cfHeaders, 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            name: targetRepo,
-            production_branch: 'main'
-          })
-        }
-      );
-
-      const projectData = await projectRes.json();
-      if (!projectRes.ok) {
-        if (!projectData.errors?.some(e => e.code === 10016 || e.message?.includes('already exists'))) {
-          throw new Error(`Cloudflare project create failed: ${JSON.stringify(projectData.errors)}`);
-        }
-      }
-            // 3b: Get JWT upload token
-      const CF_API = 'https://' + 'https://cloudflare.com' + '/client/v4';
-      const tokenRes = await fetch(
-        `${CF_API}/accounts/${accountId}/pages/projects/${targetRepo}/upload-token`,
-        { headers: cfHeaders }
-      );
-      const tokenData = await tokenRes.json();
-      const jwt = tokenData.result?.jwt;
-      if (!jwt) throw new Error('Failed to get Cloudflare upload-token');
-
-         // 3c: Compute SHA-256 hash of base64 content + extension ('html')
-   const b64Html = btoa(unescape(encodeURIComponent(html)));
-   const hashInput = new TextEncoder().encode(b64Html + 'html');
-   const hashBuf = await crypto.subtle.digest('SHA-256', hashInput);
-   const hashHex = Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 32);
-
-      const uploadRes = await fetch(`${CF_API}/pages/assets/upload`, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${jwt}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify([{
-          key: hashHex,
-          value: b64Html,
-          metadata: { contentType: 'text/html' },
-          base64: true
-        }])
-      });
-      if (!uploadRes.ok) throw new Error('Cloudflare asset upload failed: ' + await uploadRes.text());
-
-      // 3d: Register hash via upsert-hashes (prevents HTTP 500 on edge)
-      await fetch(`${CF_API}/pages/assets/upsert-hashes`, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${jwt}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ hashes: [hashHex] })
-      });
-
-      // 3e: Create deployment with clean production URL (no preview hash subdomain)
-      const formData = new FormData();
-      formData.append('manifest', JSON.stringify({ '/index.html': hashHex }));
-
-      const deployRes = await fetch(
-        `${CF_API}/accounts/${accountId}/pages/projects/${targetRepo}/deployments`,
+        `${CF_API}/accounts/${accountId}/pages/projects`,
         {
           method: 'POST',
           headers: cfHeaders,
-          body: formData
+          body: JSON.stringify(projectPayload)
         }
       );
 
-      const deployData = await deployRes.json();
+      const projectData = await projectRes.json().catch(() => ({}));
+      const alreadyExists = projectData.errors?.some(e =>
+        e.code === 10016 ||
+        e.code === 8000007 ||
+        (e.message || '').toLowerCase().includes('already exists')
+      );
+
+      if (!projectRes.ok || (!projectData.success && !alreadyExists)) {
+        if (!alreadyExists) {
+          cfStatus = 'failed';
+          cfError = formatCloudflareGitError(projectData, projectRes.status);
+          throw new Error(cfError);
+        }
+      }
+
+      // If project already existed as Direct Upload (522 root cause), replace it once with a Git-connected project
+      if (alreadyExists) {
+        const existingRes = await fetch(
+          `${CF_API}/accounts/${accountId}/pages/projects/${effectiveTargetRepo}`,
+          { headers: cfHeaders }
+        );
+        const existingData = await existingRes.json().catch(() => ({}));
+        const hasGitSource = Boolean(existingData?.result?.source?.type === 'github');
+        if (!hasGitSource) {
+          await fetch(
+            `${CF_API}/accounts/${accountId}/pages/projects/${effectiveTargetRepo}`,
+            { method: 'DELETE', headers: cfHeaders }
+          );
+          const recreateRes = await fetch(
+            `${CF_API}/accounts/${accountId}/pages/projects`,
+            {
+              method: 'POST',
+              headers: cfHeaders,
+              body: JSON.stringify(projectPayload)
+            }
+          );
+          const recreateData = await recreateRes.json().catch(() => ({}));
+          if (!recreateRes.ok || !recreateData.success) {
+            cfStatus = 'failed';
+            cfError = formatCloudflareGitError(recreateData, recreateRes.status);
+            throw new Error(cfError);
+          }
+        }
+      }
+
+      // 3b: Immediately trigger Git-connected production deployment from main
+      const deployRes = await fetch(
+        `${CF_API}/accounts/${accountId}/pages/projects/${effectiveTargetRepo}/deployments`,
+        {
+          method: 'POST',
+          headers: cfHeaders,
+          body: JSON.stringify({})
+        }
+      );
+
+      const deployData = await deployRes.json().catch(() => ({}));
       if (!deployRes.ok || !deployData.success) {
         cfStatus = 'failed';
-        cfError = deployData.errors ? JSON.stringify(deployData.errors) : `HTTP ${deployRes.status}`;
-        throw new Error(`Cloudflare deployment failed: ${cfError}`);
+        cfError = formatCloudflareGitError(deployData, deployRes.status);
+        throw new Error(cfError);
       }
 
       cfStatus = 'success';
       deployId = deployData.result?.id || '';
-      deployUrl = `https://${targetRepo}.pages.dev`;
-
-           } catch (cfErr) {
+    } catch (cfErr) {
       cfStatus = cfStatus === 'pending' ? 'failed' : cfStatus;
       cfError = cfError || cfErr.message;
     }
 
-    // Step 5: Update client-projects.json on GitHub with new project entry
+    // Step 5: Update client-projects.json on GitHub with clean URL & buildsmartkenya-agents repoName
     const newProject = {
       id: 'cp_' + Date.now(),
-      clientName: clientName || targetRepo,
-      repoName: `buildsmartkenya-agents/${targetRepo}`,
+      clientName: clientName || effectiveTargetRepo,
+      repoName: `${ORG}/${effectiveTargetRepo}`,
       template: templateConfig.id,
       templateName: templateConfig.name,
       liveUrl: deployUrl,
@@ -346,7 +378,7 @@ export async function onRequestPost(context) {
         existingProjects = parsed.projects || [];
         currentSha = currentFile.sha;
       }
-    } catch (e) {
+    } catch {
       // File doesn't exist yet; start with empty projects
     }
 
@@ -362,27 +394,30 @@ export async function onRequestPost(context) {
     await gh(`/repos/bldsmartkenya-ctrl/WORKAREA/contents/data/client-projects.json`, {
       method: 'PUT',
       body: JSON.stringify({
-        message: `feat: add ${clientName || targetRepo} client project to portfolio`,
+        message: `feat: add ${clientName || effectiveTargetRepo} client project to portfolio`,
         content: encodedContent,
         sha: currentSha
       })
     });
 
-    const repoUrl = `https://github.com/${ORG}/${targetRepo}`;
+    const repoUrl = `https://github.com/${ORG}/${effectiveTargetRepo}`;
 
     return json({
       ok: cfStatus === 'success',
+      error: cfStatus === 'success' ? undefined : (cfError || 'Cloudflare Pages deployment failed'),
       repoUrl,
+      repoName: `${ORG}/${effectiveTargetRepo}`,
       liveUrl: deployUrl,
+      deployId,
       cfStatus,
       cfError,
       template: templateConfig.id,
       templateName: templateConfig.name,
       category: templateConfig.category,
       priceKes: templateConfig.priceKes,
-      clientName: clientName || targetRepo,
+      clientName: clientName || effectiveTargetRepo,
       sourceRepo,
-      targetRepo,
+      targetRepo: effectiveTargetRepo,
       deployedAt: new Date().toISOString()
     });
 

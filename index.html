@@ -523,7 +523,7 @@ window.addEventListener('unhandledrejection', event => {
     <div class="pro-panel">
       <div class="pro-panel-header">
         <div class="pro-panel-title">&#128640; Create &amp; 1-Click Clone Client Project</div>
-        <span class="pro-badge cyan" id="cp-target-preview">Target: bldsmartkenya-ctrl/new-client</span>
+        <span class="pro-badge cyan" id="cp-target-preview">Target: buildsmartkenya-agents/new-client</span>
       </div>
       <div class="pro-form-grid">
         <div class="pro-field">
@@ -1825,7 +1825,7 @@ function updateClientTargetPreview() {
   const nameVal = document.getElementById('new-client-name')?.value?.trim() || 'new-client';
   const slug = nameVal.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'new-client';
   const prevEl = document.getElementById('cp-target-preview');
-  if (prevEl) prevEl.textContent = `Target: bldsmartkenya-ctrl/${slug}`;
+  if (prevEl) prevEl.textContent = `Target: buildsmartkenya-agents/${slug}`;
 }
 
 function updateClientProjectsKPIs() {
@@ -1927,13 +1927,13 @@ async function addNewClientProject() {
     });
 
     const data = await res.json();
-        if (!res.ok || !data.ok) {
-          throw new Error(data.error || `Clone failed (HTTP ${res.status})`);
-        }
+    if (!res.ok || !data.ok) {
+      throw new Error(data.cfError || data.error || `Clone failed (HTTP ${res.status})`);
+    }
 
-        // Save liveUrl and repo directly from response
-        const liveUrl = data.liveUrl || '';
-        const repo = data.repoUrl ? data.repoUrl.replace('https://github.com/', '') : '';
+    // Save clean liveUrl and repo directly from response
+    const liveUrl = data.liveUrl || `https://${targetRepo}.pages.dev`;
+    const repo = data.repoName || (data.repoUrl ? data.repoUrl.replace('https://github.com/', '') : `buildsmartkenya-agents/${targetRepo}`);
 
         const projects = getClientProjects();
         projects.unshift({
@@ -1988,7 +1988,7 @@ function registerClientProjectLocally() {
   projects.unshift({
     id: 'cp_' + Date.now(),
     clientName,
-    repoName: `bldsmartkenya-ctrl/${slug}`,
+    repoName: `buildsmartkenya-agents/${slug}`,
     template: templateId,
     templateName: tmplMeta?.name || templateId,
     category: tmplMeta?.category || 'Workspace',
@@ -2065,7 +2065,7 @@ function renderClientProjects() {
     const cat = p.category || tmpl?.category || 'Platform';
     const price = p.priceKes ? `KES ${Number(p.priceKes).toLocaleString()}` : (tmpl ? `KES ${tmpl.priceKes.toLocaleString()}` : 'KES 10,000');
     const isConfirming = pendingDeleteProjectId === p.id;
-    const ghUrl = p.repoName ? `https://github.com/${p.repoName}` : 'https://github.com/bldsmartkenya-ctrl';
+    const ghUrl = p.repoName ? `https://github.com/${p.repoName}` : 'https://github.com/buildsmartkenya-agents';
     const waDigits = (p.whatsapp || '+254740692214').replace(/\D/g, '');
     const waMsg = encodeURIComponent(`Hello ${p.clientName}, your ${tName} is ready on ${p.liveUrl}`);
 

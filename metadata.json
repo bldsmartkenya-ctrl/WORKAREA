@@ -1,0 +1,5 @@
+{
+  "name": "BuildSmart OS — Agent Command Center",
+  "description": "Operational command center for BuildSmart Systems (Alex Mwangi, Nairobi/Kiambu, Kenya). Managing 5 core KES platforms, Render API, Kanban job board, knowledge graph, and cloud terminal.",
+  "requestFramePermissions": []
+}

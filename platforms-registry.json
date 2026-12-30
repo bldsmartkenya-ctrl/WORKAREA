@@ -1,0 +1,75 @@
+{
+  "organization": "BuildSmart Systems",
+  "principal": "Alex Mwangi",
+  "location": "Nairobi / Kiambu, Kenya",
+  "currency": "KES",
+  "system_pricing": {
+    "single_audit": { "label": "Single Audit", "price_kes": 500, "display": "KES 500", "cadence": "one-time", "summary": "Instant platform audit & report unlock via Paystack" },
+    "trial_bundle": { "label": "Trial Bundle", "price_min_kes": 8000, "price_max_kes": 15000, "display": "KES 8,000 - 15,000", "cadence": "bundle", "summary": "Multi-audit client pack & custom calculator setup" },
+    "funnel_activation": { "label": "Funnel Activation", "price_kes": 10000, "display": "KES 10,000", "cadence": "setup", "summary": "50/75-Town SEO, WhatsApp lead funnel & AI Q&A widget" },
+    "care_plan": { "label": "Care Plan", "price_kes": 2000, "display": "KES 2,000 / mo", "cadence": "monthly", "summary": "Ongoing hosting, Render monitoring & copy updates" }
+  },
+  "platforms": [
+    {
+      "id": "buildsmart-kenya",
+      "name": "BuildSmart Kenya",
+      "category": "Construction & BOQ",
+      "repo": "bldsmartkenya-ctrl/buildsmart-kenya2",
+      "domain": "buildsmart-kenya.pages.dev",
+      "description": "Construction quantity estimation, BOQ calculators, and hardware material cost intelligence across Kenyan counties.",
+      "template": "buildsmart-calculator",
+      "pricing": { "audit": "KES 500", "bundle": "KES 8k-15k", "funnel": "KES 10,000", "care": "KES 2,000/mo" },
+      "status": "live"
+    },
+    {
+      "id": "garismart",
+      "name": "GariSmart",
+      "category": "Vehicle Import Duty",
+      "repo": "bldsmartkenya-ctrl/Gari_Smart",
+      "domain": "gari-smart.pages.dev",
+      "description": "Vehicle import duty valuation, KRA CRSP estimation, and 8-year KEBS compliance checks for Kenyan buyers and dealers.",
+      "template": "garismart-calculator",
+      "pricing": { "audit": "KES 500", "bundle": "KES 8k-15k", "funnel": "KES 10,000", "care": "KES 2,000/mo" },
+      "status": "live"
+    },
+    {
+      "id": "freightcheck",
+      "name": "FreightCheck",
+      "category": "Freight & Clearing",
+      "repo": "bldsmartkenya-ctrl/freight",
+      "domain": "freight-61x.pages.dev",
+      "description": "East Africa cargo corridor freight rate auditor, Mombasa port clearing benchmarks, and logistics quoting engine.",
+      "template": "freight-calculator",
+      "pricing": { "audit": "KES 500", "bundle": "KES 8k-15k", "funnel": "KES 10,000", "care": "KES 2,000/mo" },
+      "status": "live"
+    },
+    {
+      "id": "shambashield",
+      "name": "ShambaShield",
+      "category": "Land Risk Screening",
+      "repo": "bldsmartkenya-ctrl/shambashield",
+      "domain": "shambashield.pages.dev",
+      "description": "Land title risk screening, ArdhiSasa readiness audit, and agricultural parcel verification workflow.",
+      "template": "shambashield-calculator",
+      "pricing": { "audit": "KES 500", "bundle": "KES 8k-15k", "funnel": "KES 10,000", "care": "KES 2,000/mo" },
+      "status": "live"
+    },
+    {
+      "id": "leaseshield",
+      "name": "LeaseShield",
+      "category": "Tenancy & CAM Audit",
+      "repo": "bldsmartkenya-ctrl/LEASE",
+      "domain": "lease-dxh.pages.dev",
+      "description": "Commercial and residential tenancy clause risk analyzer and Kenyan landlord/tenant contract compliance auditor.",
+      "template": "leaseshield-calculator",
+      "pricing": { "audit": "KES 500", "bundle": "KES 8k-15k", "funnel": "KES 10,000", "care": "KES 2,000/mo" },
+      "status": "live"
+    }
+  ],
+  "infrastructure": {
+    "render_api": "https://global-auditor-api.onrender.com",
+    "hosting": "Cloudflare Pages",
+    "control_repo": "bldsmartkenya-ctrl/WORKAREA",
+    "whatsapp_desk": "+254740692214"
+  }
+}

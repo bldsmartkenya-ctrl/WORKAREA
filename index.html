@@ -3,8 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Agent OS — BuildSmart Systems Mission Control</title>
-<meta name="description" content="Autonomous agent command center for BuildSmart Systems (Alex Kiigu, Nairobi/Kiambu, Kenya). Managing 5 core KES platforms, Render API, Kanban job board, memory galaxy, and cloud terminal." />
+<title>BuildSmart OS — Agent Command Center</title>
+<meta name="description" content="Operational command center for BuildSmart Systems (Alex Mwangi, Nairobi/Kiambu, Kenya). Managing 5 core KES platforms, Render API, Kanban job board, knowledge graph, and cloud terminal." />
+<meta property="og:title" content="BuildSmart OS — Agent Command Center" />
+<meta property="og:description" content="Operational command center for BuildSmart Systems (Alex Mwangi, Nairobi/Kiambu, Kenya). Managing 5 core KES platforms, Render API, Kanban job board, knowledge graph, and cloud terminal." />
+<link rel="icon" type="image/svg+xml" href="/logo.svg">
+<link rel="alternate icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none'%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='%230f172a' stroke='%236366f1' stroke-width='4'/%3E%3Cpath d='M18 16h16.5c6.2 0 10.5 3.6 10.5 8.8 0 3.4-1.9 6.1-4.8 7.3 3.8 1.2 6.3 4.2 6.3 8.3 0 5.8-4.7 9.6-11.5 9.6H18V16z' stroke='%23e2e8f0' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M18 32h16' stroke='%236366f1' stroke-width='3.5' stroke-linecap='round'/%3E%3Cpath d='M25 23h7.5M25 41h9' stroke='%2306b6d4' stroke-width='3.2' stroke-linecap='round'/%3E%3Ccircle cx='48' cy='16' r='4.5' fill='%2306b6d4'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="/logo.svg">
 <style>
 /* ===== RESET & BASE ===== */
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -23,6 +28,8 @@ body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--
 ::-webkit-scrollbar-track{background:transparent}
 ::-webkit-scrollbar-thumb{background:var(--dim);border-radius:10px}
 input,textarea,select,button{font-family:inherit;font-size:inherit;color:inherit}
+select{color-scheme:dark}
+select option,select optgroup{background:#0f172a;color:#f8fafc}
 a{color:var(--accent);text-decoration:none}
 
 /* ===== LAYOUT ===== */
@@ -33,7 +40,7 @@ a{color:var(--accent);text-decoration:none}
 #sidebar.collapsed .sidebar-icon{margin:0}
 
 .sidebar-header{display:flex;align-items:center;gap:10px;padding:16px 16px 12px;border-bottom:1px solid var(--glass-border);min-height:56px}
-.sidebar-logo{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,var(--accent),#a855f7);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;flex-shrink:0}
+.sidebar-logo{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden}
 .sidebar-header-text{overflow:hidden;white-space:nowrap}
 .sidebar-header-text h1{font-size:.95rem;font-weight:700;letter-spacing:.3px}
 .sidebar-header-text p{font-size:.7rem;color:var(--muted)}
@@ -41,8 +48,8 @@ a{color:var(--accent);text-decoration:none}
 .sidebar-toggle{position:absolute;top:16px;right:-12px;width:24px;height:24px;border-radius:50%;background:var(--surface);border:1px solid var(--glass-border);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:20;font-size:12px;color:var(--muted);transition:transform .25s}
 #sidebar.collapsed .sidebar-toggle{transform:rotate(180deg)}
 
-.sidebar-nav{flex:1;overflow-y:auto;padding:8px}
-.sidebar-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--radius-sm);cursor:pointer;transition:all .15s;margin-bottom:2px;position:relative}
+.sidebar-nav{flex:1;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:2px}
+.sidebar-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--radius-sm);cursor:pointer;transition:all .15s;margin-bottom:2px;position:relative;width:100%}
 .sidebar-item:hover{background:var(--glass-hover)}
 .sidebar-item.active{background:var(--accent-glow);color:#fff}
 .sidebar-item.active .sidebar-icon{color:var(--accent)}
@@ -254,10 +261,28 @@ window.addEventListener('unhandledrejection', event => {
 <!-- ===== SIDEBAR ===== -->
 <aside id="sidebar">
   <div class="sidebar-header">
-    <div class="sidebar-logo">B</div>
+    <div class="sidebar-logo" title="BuildSmart Systems">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="34" height="34" fill="none" aria-label="BuildSmart Systems Logo">
+        <defs>
+          <linearGradient id="bsLogoBg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#1e1b4b"/>
+            <stop offset="100%" stop-color="#0f172a"/>
+          </linearGradient>
+          <linearGradient id="bsLogoStroke" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#6366f1"/>
+            <stop offset="100%" stop-color="#06b6d4"/>
+          </linearGradient>
+        </defs>
+        <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#bsLogoBg)" stroke="url(#bsLogoStroke)" stroke-width="3"/>
+        <path d="M18 16h16.5c6.2 0 10.5 3.6 10.5 8.8 0 3.4-1.9 6.1-4.8 7.3 3.8 1.2 6.3 4.2 6.3 8.3 0 5.8-4.7 9.6-11.5 9.6H18V16z" stroke="#e2e8f0" stroke-width="3.6" stroke-linejoin="round"/>
+        <path d="M18 32h16" stroke="#6366f1" stroke-width="3.2" stroke-linecap="round"/>
+        <path d="M25 23h7.5M25 41h9" stroke="#06b6d4" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="48" cy="16" r="4" fill="#06b6d4"/>
+      </svg>
+    </div>
     <div class="sidebar-header-text">
       <h1>BuildSmart OS</h1>
-      <p>Mission Control v2.0</p>
+      <p>Operations Console</p>
     </div>
   </div>
   <div class="sidebar-toggle" onclick="toggleSidebar()" title="Toggle sidebar">&#9664;</div>
@@ -297,6 +322,7 @@ window.addEventListener('unhandledrejection', event => {
         <div class="sidebar-label">Goal Mode</div>
         <div class="room-desc">Pipeline launcher</div>
       </div>
+    </div>
     <!-- NEW: Platforms & Hub -->
     <div class="sidebar-item" data-room="platforms-hub" onclick="switchRoom('platforms-hub')">
       <span class="sidebar-icon">🏭</span>
@@ -358,7 +384,7 @@ window.addEventListener('unhandledrejection', event => {
 
   <div class="sidebar-footer" id="sidebar-footer">
     <span id="sidebar-status-dot" class="pulse" style="color:var(--green)">&#9679;</span>
-    <span id="sidebar-status-text">Hermes Online</span>
+    <span id="sidebar-status-text">Caspian Online &middot; Alex Mwangi</span>
   </div>
 </aside>
 
@@ -378,6 +404,9 @@ window.addEventListener('unhandledrejection', event => {
     </div>
 
     <div class="agent-pills" id="agent-pills">
+      <div class="agent-pill selected" data-agent="caspian" onclick="selectAgentPill(this)">
+        <span class="pill-dot" style="background:var(--accent)"></span>Caspian (#1)
+      </div>
       <div class="agent-pill pill-scout" data-agent="scout" onclick="selectAgentPill(this)">
         <span class="pill-dot"></span>Scout
       </div>
@@ -397,7 +426,7 @@ window.addEventListener('unhandledrejection', event => {
 
     <div class="chat-bar">
       <div class="chat-input-wrap">
-        <input type="text" id="chat-input" placeholder="Ask Scout, Writer, or Hermes about platforms, KES pricing, or Render API..." onkeydown="if(event.key==='Enter')sendChat()">
+        <input type="text" id="chat-input" placeholder="Message Caspian or select a specialist..." onkeydown="if(event.key==='Enter')sendChat()">
       </div>
       <button class="btn btn-primary" onclick="sendChat()">&#9654; Send</button>
     </div>
@@ -446,35 +475,42 @@ window.addEventListener('unhandledrejection', event => {
   </div>
 
   <!-- ROOM: CLIENT PROJECTS -->
-  <div class=\"room\" id=\"room-client-projects\">
-  <div class=\"room-header\">
-    <h2>Client Projects</h2>
-    <p>Customer folders and isolated per-client chat sessions</p>
-  </div>
-  <div class=\"glass\" style=\"height:calc(100vh - 180px);padding:24px;overflow:auto;position:relative;\">
-    <div style=\"margin-bottom:24px;\">
-      <h3 style=\"margin-bottom:12px;color:var(--accent);\">Client Project Registry</h3>
-      <div style=\"display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;\">
-        <input type=\"text\" id=\"new-client-name\" placeholder=\"Client name\" style=\"padding:6px 10px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:.82rem;outline:none;flex:1;min-width:140px;\">
-        <select id=\"new-template-source\" style=\"padding:6px 10px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:.82rem;outline:none;flex:1;min-width:140px;\">
-          <option value="">Select template...</option>
-          <option value=\"freight-calculator\" data-source=\"freight\">Freight &amp; Clearing Calculator</option>
-          <option value=\"garismart-calculator\" data-source=\"Gari_Smart\">Auto Import Duty Calculator</option>
-          <option value=\"buildsmart-calculator\" data-source=\"buildsmart-kenya2\">Construction &amp; Solar Calculator</option>
-          <option value=\"shambashield-calculator\" data-source=\"shambashield\">Land Stamp Duty Calculator</option>
-          <option value=\"leaseshield-calculator\" data-source=\"LEASE\">Lease &amp; CAM Audit Calculator</option>
-          <option value=\"land-redflag-scanner\" data-source=\"shambashield\">Lease/Land Red-Flag Scanner</option>
-          <option value=\"seo-landing-50town\" data-source=\"buildsmart-kenya2\">50-Town SEO Landing Page</option>
-          <option value=\"whatsapp-funnel\" data-source=\"buildsmart-kenya2\">WhatsApp Lead Funnel</option>
-          <option value=\"ai-qa-widget\" data-source=\"buildsmart-kenya2\">AI Q&amp;A Widget</option>
-        </select>
-        <button class=\"btn btn-primary\" onclick=\"addNewClientProject()">Create Client Project</button>
+  <div class="room" id="room-client-projects">
+    <div class="room-header">
+      <h2>Client Projects &amp; 1-Click Auto-Deploy</h2>
+      <p>Customer folders, automated Cloudflare Pages white-label clones via /api/clone-repo, and isolated per-client sessions.</p>
+    </div>
+    <div class="glass" style="height:calc(100vh - 180px);padding:24px;overflow:auto;position:relative;">
+      <div style="margin-bottom:24px;">
+        <h3 style="margin-bottom:12px;color:var(--accent);">Create &amp; Deploy Client Project</h3>
+        <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+          <input type="text" id="new-client-name" placeholder="Client / Brand name (e.g. Rift Valley Motors)" style="padding:8px 12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:.82rem;outline:none;flex:1;min-width:160px;">
+          <select id="new-template-source" style="padding:8px 12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:.82rem;outline:none;flex:1;min-width:180px;">
+            <option value="">Select template...</option>
+            <option value="freight-calculator" data-source="freight">Freight &amp; Clearing Calculator</option>
+            <option value="garismart-calculator" data-source="Gari_Smart">Auto Import Duty Calculator</option>
+            <option value="buildsmart-calculator" data-source="buildsmart-kenya2">Construction &amp; Solar Calculator</option>
+            <option value="shambashield-calculator" data-source="shambashield">Land Stamp Duty Calculator</option>
+            <option value="leaseshield-calculator" data-source="LEASE">Lease &amp; CAM Audit Calculator</option>
+            <option value="land-redflag-scanner" data-source="shambashield">Lease/Land Red-Flag Scanner</option>
+            <option value="seo-landing-50town" data-source="buildsmart-kenya2">50-Town SEO Landing Page</option>
+            <option value="whatsapp-funnel" data-source="buildsmart-kenya2">WhatsApp Lead Funnel</option>
+            <option value="ai-qa-widget" data-source="buildsmart-kenya2">AI Q&amp;A Widget</option>
+          </select>
+          <select id="new-client-tier" style="padding:8px 12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:.82rem;outline:none;min-width:170px;">
+            <option value="Funnel Activation (KES 10,000)">Funnel Activation (KES 10,000)</option>
+            <option value="Trial Bundle (KES 8,000-15,000)">Trial Bundle (KES 8k-15k)</option>
+            <option value="Care Plan (KES 2,000/mo)">Care Plan (KES 2,000/mo)</option>
+            <option value="Single Audit (KES 500)">Single Audit (KES 500)</option>
+          </select>
+          <button type="button" class="btn btn-primary" onclick="addNewClientProject()">1-Click Clone &amp; Deploy</button>
+          <button type="button" class="btn" onclick="registerClientProjectLocally()">Save Locally</button>
+        </div>
+      </div>
+      <div id="client-projects-list" style="max-height:70vh;overflow:auto;">
+        <p style="color:var(--muted);font-size:.82rem;text-align:center;padding:24px;">No client projects yet. Use the form above to add a new client.</p>
       </div>
     </div>
-    <div id=\"client-projects-list\" style=\"max-height:70vh;overflow:auto;\">
-      <p style=\"color:var(--muted);font-size:.82rem;text-align:center; padding:24px;\">No client projects yet. Use the form above to add a new client.</p>
-    </div>
-  </div>
   </div>
 
   <!-- ROOM 2: JOB BOARD -->
@@ -620,6 +656,8 @@ window.addEventListener('unhandledrejection', event => {
         <p style="color:var(--muted);font-size:.82rem">No goals completed yet.</p>
       </div>
     </div>
+  </div>
+
   <!-- ROOM 7: PLATFORMS & HUB -->
   <div class="room" id="room-platforms-hub">
     <div class="room-header">
@@ -698,7 +736,7 @@ window.addEventListener('unhandledrejection', event => {
 
       <div style="margin-bottom:24px;">
         <h3 style="margin-bottom:12px;color:var(--accent);">Lead &amp; Payment Log (GitHub Synced)</h3>
-        <div id "lead-log" style="background:var(--surface);padding:12px;border-radius:var(--radius);height:150px;overflow:auto;color:var(--text);font-size:0.78rem;">
+        <div id="lead-log" style="background:var(--surface);padding:12px;border-radius:var(--radius);height:150px;overflow:auto;color:var(--text);font-size:0.78rem;">
           Loading lead log...
         </div>
       </div>
@@ -928,11 +966,12 @@ const STORAGE_KEYS = {
 };
 
 const DEFAULT_BOTS = [
-  { id:'scout', name:'Scout', role:'Research & SEO Shovels', desc:'Grounded in BuildSmart Systems: researches Kenyan construction costs, land survey data, and 75 town SEO pages across BuildSmart Kenya, GariSmart, Freight & Clearing, ShambaShield, and LEASE. Repo: bldsmartkenya-ctrl/WORKAREA. Tracks KES 500 audit pricing, KES 8k-15k trial bundles, and KES 10k funnel activation.', color:'#06b6d4', icon:'&#128269;', permissions:{ files:'allow', external:'ask' }},
-  { id:'writer', name:'Writer', role:'Drafts & KES Proposals', desc:'Grounded in BuildSmart Systems: writes KES-priced project briefs, client WhatsApp follow-ups (wa.me/254740692214), and agency outreach proposals. Repo: bldsmartkenya-ctrl/WORKAREA. Specializes in KES 500 single audits, KES 2,000/mo care plan nurtures, and KES 10,000 funnel activation collateral.', color:'#f59e0b', icon:'&#9997;', permissions:{ files:'allow', external:'ask' }},
-  { id:'designer', name:'Designer', role:'Visual & Calculator UX', desc:'Grounded in BuildSmart Systems: conceptualizes quote calculator layouts, floor plan scanner UI, and responsive Cloudflare Pages aesthetics across all 5 platforms. Repo: bldsmartkenya-ctrl/WORKAREA. Designs KES pricing tiers (Starter/Pro/Advanced) and care plan interfaces.', color:'#ec4899', icon:'&#127912;', permissions:{ files:'allow', external:'ask' }},
-  { id:'mentor', name:'Mentor', role:'Platform Q&A & Pricing', desc:'Grounded in BuildSmart Systems: expert on KES 500 audits, KES 8k-15k bundles, KES 10k funnels, and KES 2k/mo care plans across all 5 platforms. Repo: bldsmartkenya-ctrl/WORKAREA. Knowledge base: Render API (global-auditor-api.onrender.com), Paystack KES checkout, KRA customs duty rules.', color:'#22c55e', icon:'&#127891;', permissions:{ files:'allow', external:'ask' }},
-  { id:'keeper', name:'Keeper', role:'Fact-Checker & API Guard', desc:'Grounded in BuildSmart Systems: verifies Render API health (global-auditor-api.onrender.com), Paystack fails-closed webhook verification, and KRA customs duty rules. Repo: bldsmartkenya-ctrl/WORKAREA. Validates 8-year KEBS rule, KEBS KS 1515:2000 compliance, and NCA construction benchmarks for all car import and land audit scenarios.', color:'#6366f1', icon:'&#128737;', permissions:{ files:'allow', external:'deny' }}
+  { id:'caspian', name:'Caspian', role:'Master Orchestrator (#1)', desc:'Lead executive orchestrator for BuildSmart Systems (Alex Mwangi, Nairobi/Kiambu). Routes tasks across specialists and enforces KES pricing across all 5 platforms.', color:'#6366f1', icon:'C1', permissions:{ files:'allow', external:'allow' }},
+  { id:'scout', name:'Scout', role:'Research & SEO Shovels', desc:'Grounded in BuildSmart Systems: researches Kenyan construction costs, land survey data, and 75 town SEO pages across BuildSmart Kenya, GariSmart, Freight & Clearing, ShambaShield, and LEASE. Tracks KES 500 audit pricing, KES 8k-15k trial bundles, and KES 10k funnel activation.', color:'#06b6d4', icon:'&#128269;', permissions:{ files:'allow', external:'ask' }},
+  { id:'writer', name:'Writer', role:'Drafts & KES Proposals', desc:'Grounded in BuildSmart Systems: writes KES-priced project briefs, client WhatsApp follow-ups (wa.me/254740692214), and agency outreach proposals. Specializes in KES 500 single audits, KES 2,000/mo care plan nurtures, and KES 10,000 funnel activation collateral.', color:'#f59e0b', icon:'&#9997;', permissions:{ files:'allow', external:'ask' }},
+  { id:'designer', name:'Designer', role:'Visual & Calculator UX', desc:'Grounded in BuildSmart Systems: conceptualizes quote calculator layouts, floor plan scanner UI, and responsive Cloudflare Pages aesthetics across all 5 platforms. Designs KES pricing tiers and care plan interfaces.', color:'#ec4899', icon:'&#127912;', permissions:{ files:'allow', external:'ask' }},
+  { id:'mentor', name:'Mentor', role:'Platform Q&A & Pricing', desc:'Grounded in BuildSmart Systems: expert on KES 500 audits, KES 8k-15k bundles, KES 10k funnels, and KES 2k/mo care plans across all 5 platforms. Knowledge base: Render API (global-auditor-api.onrender.com), Paystack KES checkout, KRA customs duty rules.', color:'#22c55e', icon:'&#127891;', permissions:{ files:'allow', external:'ask' }},
+  { id:'keeper', name:'Keeper', role:'Fact-Checker & API Guard', desc:'Grounded in BuildSmart Systems: verifies Render API health (global-auditor-api.onrender.com), Paystack fails-closed webhook verification, and KRA customs duty rules. Validates 8-year KEBS rule and NCA construction benchmarks.', color:'#6366f1', icon:'&#128737;', permissions:{ files:'allow', external:'deny' }}
 ];
 
 const COLUMNS = [
@@ -947,7 +986,7 @@ let cards = [];
 let bots = [];
 let notes = [];
 let goals = [];
-let selectedAgent = 'scout';
+let selectedAgent = 'caspian';
 let currentEditingCard = null;
 let currentEditingNote = null;
 
@@ -957,7 +996,7 @@ function loadState() {
   try { bots = JSON.parse(localStorage.getItem(STORAGE_KEYS.bots)) || []; } catch(e) { bots = []; }
   try { notes = JSON.parse(localStorage.getItem(STORAGE_KEYS.notes)) || []; } catch(e) { notes = []; }
   try { goals = JSON.parse(localStorage.getItem(STORAGE_KEYS.goals)) || []; } catch(e) { goals = []; }
-  selectedAgent = localStorage.getItem(STORAGE_KEYS.selectedAgent) || 'scout';
+  selectedAgent = localStorage.getItem(STORAGE_KEYS.selectedAgent) || 'caspian';
 
   // Load API config
   const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
@@ -968,6 +1007,9 @@ function loadState() {
 
   if (bots.length === 0) {
     bots = DEFAULT_BOTS.map(b => ({...b, permissions:{...b.permissions}}));
+    saveState();
+  } else if (!bots.some(b => b.id === 'caspian')) {
+    bots.unshift({ ...DEFAULT_BOTS[0], permissions: { ...DEFAULT_BOTS[0].permissions } });
     saveState();
   }
 
@@ -1267,6 +1309,7 @@ function switchRoom(roomId) {
   if (roomId === 'manage') loadState();
   if (roomId === 'cloud-terminal') fetchGithubRepos();
   if (roomId === 'platforms-hub') initPlatformsHub();
+  if (roomId === 'client-projects') renderClientProjects();
   if (roomId === 'revenue-leads') renderLeadLog();
   if (roomId === 'social-studio') initSocialStudio();
   if (roomId === 'mastermind') initMastermind();
@@ -1287,7 +1330,7 @@ function updateClock() {
   else if (hour < 17) greeting = 'Good afternoon';
   
   const greetingEl = document.getElementById('greeting');
-  if (greetingEl) greetingEl.textContent = `${greeting}, Alex Kiigu (Principal, BuildSmart Systems). Ready to build?`;
+  if (greetingEl) greetingEl.textContent = `${greeting}, Alex Kiigu. Ready to build?`;
 }
 
 // ===== AGENT PILLS =====
@@ -1322,7 +1365,7 @@ function displayAiResponse(text, agentName) {
   }
 }
 
-function sendChat() {
+async function sendChat() {
   const input = document.getElementById('chat-input');
   const msg = input.value.trim();
   if (!msg) return;
@@ -1333,7 +1376,7 @@ function sendChat() {
   input.value = '';
 
   const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
-  const apiKey = apiConfig.apiKey || '';
+  const apiKey = apiConfig.apiKey || localStorage.getItem('nvidia_api_key') || '';
   const provider = apiConfig.provider || 'nvidia';
   const model = localStorage.getItem('nvidia_model') || apiConfig.modelName || 'nvidia/nemotron-3.5-lightning-30b-a3b';
   
@@ -1345,13 +1388,13 @@ function sendChat() {
   if (githubToken) {
     try {
       const [whubRes, wareaRes] = await Promise.all([
-        fetch('https://api.github.com/repos/bldsmartkenya-ctrl/workspace-hub/commits?per_page=3', { headers: { 'Accept': 'application/vnd.github.v3+json', 'Authorization': `token ${githubToken}` } ),
+        fetch('https://api.github.com/repos/bldsmartkenya-ctrl/workspace-hub/commits?per_page=3', { headers: { 'Accept': 'application/vnd.github.v3+json', 'Authorization': `token ${githubToken}` } }),
         fetch('https://api.github.com/repos/bldsmartkenya-ctrl/WORKAREA/commits?per_page=3', { headers: { 'Accept': 'application/vnd.github.v3+json', 'Authorization': `token ${githubToken}` } })
       ]);
       const whubData = await whubRes.json();
       const wareaData = await wareaRes.json();
-      const whubSummary = whubData.map(c => c.sha.substring(0,7) + ': ' + c.commit.message.split('\n')[0]).join('\n');
-      const wareaSummary = wareaData.map(c => c.sha.substring(0,7) + ': ' + c.commit.message.split('\n')[0]).join('\n');
+      const whubSummary = Array.isArray(whubData) ? whubData.map(c => c.sha.substring(0,7) + ': ' + c.commit.message.split('\n')[0]).join('\n') : '';
+      const wareaSummary = Array.isArray(wareaData) ? wareaData.map(c => c.sha.substring(0,7) + ': ' + c.commit.message.split('\n')[0]).join('\n') : '';
       githubContext = '\n\n--- Live GitHub Context ---\nworkspace-hub recent commits: ' + (whubSummary || 'none') + '\nWORKAREA recent commits: ' + (wareaSummary || 'none') + '---\nEnd GitHub Context ---';
     } catch (e) {
       githubContext = '\n\n--- Live GitHub Context (unavailable) ---\nCould not fetch GitHub repos. Token may be invalid.\n--- End GitHub Context ---';
@@ -1431,56 +1474,170 @@ function updateStats() {
   if (noEl) noEl.textContent = notes.length;
 }
 
-function addNewClientProject() {
+const CLIENT_PROJECTS_STORAGE_KEY = 'buildsmart_client_projects';
+
+function getClientProjects() {
+  try {
+    const raw = localStorage.getItem(CLIENT_PROJECTS_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveClientProjects(projects) {
+  localStorage.setItem(CLIENT_PROJECTS_STORAGE_KEY, JSON.stringify(projects));
+}
+
+async function loadClientProjectsFromRegistry() {
+  let existing = getClientProjects();
+  if (existing.length > 0) {
+    renderClientProjects();
+    return existing;
+  }
+  try {
+    const res = await fetch('/data/client-projects.json').catch(() => null);
+    if (res && res.ok) {
+      const data = await res.json();
+      if (Array.isArray(data.projects) && data.projects.length > 0) {
+        saveClientProjects(data.projects);
+        existing = data.projects;
+      }
+    }
+  } catch (e) { /* ignore */ }
+  renderClientProjects();
+  return existing;
+}
+
+async function addNewClientProject() {
   const clientNameEl = document.getElementById('new-client-name');
   const templateSourceEl = document.getElementById('new-template-source');
-  const clientName = clientNameEl?.value?.trim();
-  const templateId = templateSourceEl?.value;
+  const tierEl = document.getElementById('new-client-tier');
+  const clientName = clientNameEl?.value?.trim() || '';
+  const templateId = templateSourceEl?.value || '';
   const selectedOption = templateSourceEl?.options[templateSourceEl.selectedIndex];
-  const templateSource = selectedOption?.dataset?.source || '';
+  const templateSource = selectedOption?.dataset?.source || 'buildsmart-kenya2';
+  const planTier = tierEl?.value || 'Funnel Activation (KES 10,000)';
 
   if (!clientName || !templateId) {
     showToast('Enter client name and select a template', 'error');
     return;
   }
 
-  // Generate target repo name from client name
-  const targetRepo = clientName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-  const sourceRepo = templateSource;
+  const targetRepo = clientName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') + '-' + Math.floor(100 + Math.random() * 900);
+  const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
+  const githubToken = apiConfig.githubToken || localStorage.getItem('github-token') || '';
 
-  const githubToken = localStorage.getItem('github-token') || '';
-
-  showToast(`Cloning ${sourceRepo} → ${targetRepo} (${templateId})...`, 'info');
-  logActivity(`Starting client project clone: ${sourceRepo} → ${targetRepo} (${clientName}) [${templateId}]`);
+  showToast(`Cloning ${templateSource} -> ${targetRepo} (${templateId})...`, 'info');
+  logActivity(`Starting client project clone: ${templateSource} -> ${targetRepo} (${clientName}) [${templateId}]`);
 
   try {
     const res = await fetch('/api/clone-repo', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        sourceRepo,
+        sourceRepo: templateSource,
         targetRepo,
-        newBrandName: clientName,
+        clientName,
         template: templateId,
-        githubToken
+        githubToken,
+        cloudflareAccountId: apiConfig.cfAccountId || localStorage.getItem('cf_account_id') || '',
+        cloudflareApiToken: apiConfig.cfApiToken || localStorage.getItem('cf_api_token') || ''
       })
     });
 
     const data = await res.json();
-    if (!res.ok || !data.success) {
+    if (!res.ok || !data.ok) {
       throw new Error(data.error || `Clone failed (HTTP ${res.status})`);
     }
 
-    // Success: update local client projects list
+    const projects = getClientProjects();
+    const liveUrl = data.liveUrl || `https://${targetRepo}.pages.dev`;
+    projects.unshift({
+      id: 'cp_' + Date.now(),
+      clientName: data.clientName || clientName,
+      repoName: 'bldsmartkenya-ctrl/' + (data.targetRepo || targetRepo),
+      template: data.template || templateId,
+      templateSource,
+      liveUrl,
+      planTier,
+      createdAt: data.deployedAt || new Date().toISOString()
+    });
+    saveClientProjects(projects);
     renderClientProjects();
-    clientNameEl.value = '';
-    templateSourceEl.value = '';
-    showToast(`Client project \"${clientName}\" created & deployed!`, 'success');
-    logActivity(`Client project created: ${clientName} (${data.deploy_url})`);
+    if (clientNameEl) clientNameEl.value = '';
+    if (templateSourceEl) templateSourceEl.value = '';
+    showToast(`Client project "${clientName}" created & deployed!`, 'success');
+    logActivity(`Client project created: ${clientName} (${liveUrl})`);
   } catch (err) {
     showToast(`Clone failed: ${err.message}`, 'error');
     logActivity(`Client project clone failed: ${err.message}`);
   }
+}
+
+function registerClientProjectLocally() {
+  const clientNameEl = document.getElementById('new-client-name');
+  const templateSourceEl = document.getElementById('new-template-source');
+  const tierEl = document.getElementById('new-client-tier');
+  const clientName = clientNameEl?.value?.trim() || '';
+  const templateId = templateSourceEl?.value || '';
+  const selectedOption = templateSourceEl?.options[templateSourceEl.selectedIndex];
+  const templateSource = selectedOption?.dataset?.source || 'buildsmart-kenya2';
+  const planTier = tierEl?.value || 'Funnel Activation (KES 10,000)';
+
+  if (!clientName || !templateId) {
+    showToast('Enter client name and select a template', 'error');
+    return;
+  }
+
+  const slug = clientName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'client';
+  const projects = getClientProjects();
+  projects.unshift({
+    id: 'cp_' + Date.now(),
+    clientName,
+    repoName: `bldsmartkenya-ctrl/${templateSource}`,
+    template: templateId,
+    templateSource,
+    liveUrl: `https://${slug}.pages.dev`,
+    planTier,
+    createdAt: new Date().toISOString()
+  });
+  saveClientProjects(projects);
+  renderClientProjects();
+  if (clientNameEl) clientNameEl.value = '';
+  if (templateSourceEl) templateSourceEl.value = '';
+  showToast(`Saved client workspace "${clientName}" locally`, 'success');
+}
+
+function deleteClientProject(projectId) {
+  const remaining = getClientProjects().filter(p => p.id !== projectId);
+  saveClientProjects(remaining);
+  renderClientProjects();
+  showToast('Client project removed', 'info');
+}
+
+function renderClientProjects() {
+  const listEl = document.getElementById('client-projects-list');
+  if (!listEl) return;
+  const projects = getClientProjects();
+  if (projects.length === 0) {
+    listEl.innerHTML = '<p style="color:var(--muted);font-size:.82rem;text-align:center;padding:24px;">No client projects yet. Use the form above to add a new client.</p>';
+    return;
+  }
+  listEl.innerHTML = projects.map(p => `
+    <div class="glass" style="padding:14px 16px;margin-bottom:10px;border-radius:var(--radius-sm);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+      <div>
+        <div style="font-weight:700;color:var(--text);">${escHtml(p.clientName)}</div>
+        <div style="font-size:.74rem;color:var(--muted);">${escHtml(p.repoName || '')} &middot; ${escHtml(p.planTier || p.templateSource || '')}</div>
+        <div style="font-size:.72rem;margin-top:4px;"><a href="${escHtml(p.liveUrl || '#')}" target="_blank" rel="noopener noreferrer" style="color:var(--cyan);">${escHtml(p.liveUrl || '')}</a></div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <a href="${escHtml(p.liveUrl || '#')}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-primary" style="text-decoration:none;">Visit Live</a>
+        <button type="button" class="btn btn-sm btn-danger" onclick="deleteClientProject('${escHtml(p.id)}')">Delete</button>
+      </div>
+    </div>
+  `).join('');
 }
 
 // ===== JOB BOARD (KANBAN) =====
@@ -1830,11 +1987,11 @@ function addBot() {
 }
 
 function removeBot(botId) {
-  if (!confirm('Remove this bot?')) return;
   bots = bots.filter(b => b.id !== botId);
   saveState();
   renderBotTeam();
   updateStats();
+  showToast('Bot removed', 'info');
 }
 
 // ===== MEMORY GALAXY =====
@@ -2242,7 +2399,13 @@ function renderGoalHistory() {
 
 // ===== REAL CLOUD TERMINAL OPERATIONS =====
 function openCloudShell() {
-  window.open('https://shell.cloud.google.com', '_blank');
+  const a = document.createElement('a');
+  a.href = 'https://shell.cloud.google.com';
+  a.target = '_blank';
+  a.rel = 'noopener noreferrer';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
   showToast('Opening Google Cloud Shell', 'info');
 }
 
@@ -2432,6 +2595,7 @@ function escHtml(str) {
 // ===== INIT =====
 document.addEventListener('DOMContentLoaded', () => {
   loadState();
+  loadClientProjectsFromRegistry();
   restoreSelectedAgent();
   updateClock();
   setInterval(updateClock, 1000);
@@ -2452,41 +2616,67 @@ document.addEventListener('DOMContentLoaded', () => {
 
   console.log('BuildSmart Systems Agent OS v3.0 loaded successfully.');
 });
-</script>
-</body>
-</html>
 
-
-// ===== NEW ROOM FUNCTIONS ===== 
+// ===== NEW ROOM FUNCTIONS =====
 
 async function initPlatformsHub() {
+  checkRenderHealth();
+}
+
+async function checkRenderHealth() {
   const statusEl = document.getElementById('render-health-status');
   if (!statusEl) return;
-  statusEl.textContent = 'Checking Render health...';
+  statusEl.innerHTML = '<span class="pulse" style="color:var(--amber)">&#9679;</span> Checking Render health...';
+  const startTime = performance.now();
   try {
     const res = await fetch('/api/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         endpoint: 'https://global-auditor-api.onrender.com/health',
-        apiKey: localStorage.getItem('nvidia_api_key') || '',
-        payload: { model: 'nvidia/nemotron-3.5-lightning-30b-a3b' }
+        method: 'GET'
       })
     });
+    const latency = Math.round(performance.now() - startTime);
     const data = await res.json();
-    const latency = data?.choices?.[0]?.message?.content || 'unknown';
-    statusEl.textContent = 'Render API: ' + (res.status === 200 ? 'online' : 'offline') + ' - ' + latency;
+    statusEl.innerHTML = `<span style="color:var(--green)">&#9679; Online (${latency}ms)</span> — ${escHtml(data.status || data.service || 'global-auditor-api')}`;
   } catch (e) {
-    statusEl.textContent = 'Render health check failed: ' + e.message;
+    statusEl.innerHTML = `<span style="color:var(--red)">&#9679; Offline:</span> ${escHtml(e.message)}`;
   }
+}
+
+function openPlatformLink(repo, domain) {
+  const map = {
+    'buildsmart-kenya-ctrl/buildsmart-kenya': 'https://buildsmart-kenya.pages.dev',
+    'bldsmartkenya-ctrl/buildsmart-kenya2': 'https://buildsmart-kenya.pages.dev',
+    'bldsmartkenya-ctrl/Gari_Smart': 'https://gari-smart.pages.dev',
+    'bldsmartkenya-ctrl/freight': 'https://freight-61x.pages.dev',
+    'bldsmartkenya-ctrl/shambashield': 'https://shambashield.pages.dev',
+    'bldsmartkenya-ctrl/LEASE': 'https://lease-dxh.pages.dev'
+  };
+  const url = map[repo] || `https://${(repo.split('/')[1] || repo).toLowerCase()}.${domain || 'pages.dev'}`;
+  const a = document.createElement('a');
+  a.href = url;
+  a.target = '_blank';
+  a.rel = 'noopener noreferrer';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  showToast(`Opening ${url}`, 'info');
 }
 
 function renderLeadLog() {
   const leadLogEl = document.getElementById('lead-log');
   if (!leadLogEl) return;
-  const token = localStorage.getItem('github-token') || '';
+  const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
+  const token = apiConfig.githubToken || localStorage.getItem('github-token') || '';
+  let localLeads = [];
+  try { localLeads = JSON.parse(localStorage.getItem('buildsmart_agentos_leads') || '[]'); } catch (e) { localLeads = []; }
+
   if (!token) {
-    leadLogEl.innerHTML = '<div style="color:var(--muted)">No GitHub token saved. Add token in Manage tab to sync leads.</div>';
+    leadLogEl.innerHTML = localLeads.length > 0
+      ? localLeads.map(l => `<div style="padding:4px 0;border-bottom:1px solid var(--glass-border);"><strong>${escHtml(l.name)}</strong> (${escHtml(l.platform)}) &mdash; ${escHtml(l.phone || '')}</div>`).join('')
+      : '<div style="color:var(--muted)">No GitHub token saved. Add token in Manage tab to sync leads, or add leads below.</div>';
     return;
   }
   fetch('https://api.github.com/repos/bldsmartkenya-ctrl/WORKAREA/contents/agent-os-state.json', {
@@ -2496,33 +2686,113 @@ function renderLeadLog() {
   .then(data => {
     if (data.content) {
       const content = atob(data.content.replace(/\n/g, ''));
-      leadLogEl.innerHTML = '<pre style=\"color:var(--text);\"\>' + escapeHtml(content) + '</pre>';
+      leadLogEl.innerHTML = '<pre style="color:var(--text);white-space:pre-wrap;">' + escapeHtml(content) + '</pre>';
     } else {
       leadLogEl.innerHTML = '<div style="color:var(--muted)">No lead log found.</div>';
     }
   })
   .catch(err => {
-    leadLogEl.innerHTML = '<div style="color:var(--red)">Error loading lead log: ' + err.message + '</div>';
+    leadLogEl.innerHTML = '<div style="color:var(--red)">Error loading lead log: ' + escapeHtml(err.message) + '</div>';
   });
 }
 
+function addLeadToGitHub() {
+  const name = document.getElementById('lead-name')?.value?.trim() || '';
+  const phone = document.getElementById('lead-phone')?.value?.trim() || '';
+  const platform = document.getElementById('lead-platform')?.value || 'BuildSmart Kenya';
+  if (!name || !phone) {
+    showToast('Enter lead name and phone', 'error');
+    return;
+  }
+  let leads = [];
+  try { leads = JSON.parse(localStorage.getItem('buildsmart_agentos_leads') || '[]'); } catch (e) {}
+  leads.unshift({ id: 'lead_' + Date.now(), name, phone, platform, createdAt: new Date().toISOString() });
+  localStorage.setItem('buildsmart_agentos_leads', JSON.stringify(leads));
+  document.getElementById('lead-name').value = '';
+  document.getElementById('lead-phone').value = '';
+  renderLeadLog();
+  showToast(`Lead "${name}" saved`, 'success');
+}
+
 function escapeHtml(text) {
-  const div = document.createElement('div');
-  div.textContent = text;
-  return div.innerHTML;
+  return escHtml(text);
+}
+
+let selectedSocialPlatform = 'BuildSmart Kenya';
+
+function selectPlatform(name) {
+  selectedSocialPlatform = name;
+  showToast(`Selected ${name} for campaign`, 'info');
 }
 
 async function initSocialStudio() {
   const queueLogEl = document.getElementById('social-queue-log');
   if (!queueLogEl) return;
   queueLogEl.innerHTML = '<div style="color:var(--muted)">Initializing Social Studio...</div>';
-  # Could add social queue fetch logic here
+  // Ready for campaign generation & channel links
   queueLogEl.innerHTML = '<div style="color:var(--accent)">Social Studio ready. Select platform and channel, then click Generate Campaign.</div>';
 }
+
+async function generateCampaign() {
+  const queueLogEl = document.getElementById('social-queue-log');
+  const channel = document.getElementById('channel-selector')?.value || 'x';
+  const copy = `[${selectedSocialPlatform} — ${channel.toUpperCase()}] Get a verified audit in 60s for KES 500 via Paystack. WhatsApp: https://wa.me/254740692214`;
+  if (queueLogEl) {
+    queueLogEl.innerHTML = `<div style="padding:8px;border:1px solid var(--glass-border);border-radius:6px;margin-bottom:8px;">${escHtml(copy)}</div>` + queueLogEl.innerHTML;
+  }
+  showToast(`Campaign generated for ${selectedSocialPlatform}`, 'success');
+}
+
+let lastMastermindPlan = [];
 
 async function initMastermind() {
   const resultsEl = document.getElementById('mastermind-results');
   if (!resultsEl) return;
   resultsEl.innerHTML = '<div style="color:var(--muted)">Start a strategic prompt and click Run Mastermind Round.</div>';
 }
+
+async function runMastermindRound() {
+  const promptEl = document.getElementById('mastermind-prompt');
+  const resultsEl = document.getElementById('mastermind-results');
+  const prompt = promptEl ? promptEl.value.trim() : '';
+  if (!prompt) { showToast('Enter a strategic prompt first', 'error'); return; }
+  lastMastermindPlan = [
+    { title: `[Scout] Research Kenyan market keywords for: ${prompt}`, bot: 'Scout', details: '50-Town SEO audit & local buyer intent' },
+    { title: `[Writer] Draft KES 500 audit & KES 10k funnel offer`, bot: 'Writer', details: 'WhatsApp +254 740 692 214 conversion copy' },
+    { title: `[Keeper] Verify Render API & Paystack readiness`, bot: 'Keeper', details: 'Endpoint & webhook health verification' }
+  ];
+  if (resultsEl) {
+    resultsEl.innerHTML = lastMastermindPlan.map(item => `
+      <div class="glass" style="padding:12px;margin-bottom:8px;border-radius:var(--radius-sm);">
+        <div style="font-weight:700;color:var(--text);">${escHtml(item.title)}</div>
+        <div style="font-size:.78rem;color:var(--muted);margin-top:4px;">${escHtml(item.details)}</div>
+      </div>
+    `).join('');
+  }
+  showToast('Mastermind roundtable completed', 'success');
+}
+
+function exportToJobBoard() {
+  if (!lastMastermindPlan.length) { showToast('Run a Mastermind round first', 'warning'); return; }
+  lastMastermindPlan.forEach((p, idx) => {
+    cards.push({
+      id: 'card_' + Date.now() + '_' + idx,
+      title: p.title,
+      bot: p.bot,
+      column: 'backlog',
+      createdAt: new Date().toLocaleString(),
+      completedAt: null,
+      proof: null,
+      aiDraft: p.details
+    });
+  });
+  saveState();
+  renderKanban();
+  updateStats();
+  switchRoom('job-board');
+  showToast(`Exported ${lastMastermindPlan.length} tasks to Job Board`, 'success');
+}
+</script>
+</body>
+</html>
 

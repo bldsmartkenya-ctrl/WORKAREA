@@ -1,0 +1,136 @@
+{
+  "version": "1.0.0",
+  "default_agent": "caspian",
+  "agents": [
+    {
+      "id": "caspian",
+      "number": 1,
+      "name": "Caspian",
+      "role": "Master Orchestrator",
+      "desc": "Lead executive orchestrator for BuildSmart Systems (Alex Mwangi, Nairobi/Kiambu). Routes tasks across specialist bots, reads SOUL.md & HERMES_BRAIN.md, executes GitHub & Render operations via /api/agent-loop, and enforces KES pricing consistency.",
+      "color": "#6366f1",
+      "icon": "C1",
+      "permissions": { "files": "allow", "external": "allow" }
+    },
+    {
+      "id": "scout",
+      "number": 2,
+      "name": "Scout",
+      "role": "Research & Town SEO",
+      "desc": "Researches Kenyan construction costs, land due diligence data, and 50/75 town SEO pages across BuildSmart Kenya, GariSmart, FreightCheck, ShambaShield, and LeaseShield.",
+      "color": "#06b6d4",
+      "icon": "SC",
+      "permissions": { "files": "allow", "external": "ask" }
+    },
+    {
+      "id": "writer",
+      "number": 3,
+      "name": "Writer",
+      "role": "KES Proposals & Copy",
+      "desc": "Drafts KES-priced client proposals, WhatsApp Business follow-ups (wa.me/254740692214), and B2B outreach posts using KES 500 audits and KES 10,000 funnel tiers.",
+      "color": "#f59e0b",
+      "icon": "WR",
+      "permissions": { "files": "allow", "external": "ask" }
+    },
+    {
+      "id": "designer",
+      "number": 4,
+      "name": "Designer",
+      "role": "Calculator & Funnel UX",
+      "desc": "Designs quote calculator workflows, floor-plan scanner UI, and responsive Cloudflare Pages interfaces across all 5 core platforms and client white-label clones.",
+      "color": "#ec4899",
+      "icon": "DS",
+      "permissions": { "files": "allow", "external": "ask" }
+    },
+    {
+      "id": "mentor",
+      "number": 5,
+      "name": "Mentor",
+      "role": "KES Pricing & Strategy",
+      "desc": "Advises on KES 500 Single Audit, KES 8k-15k Trial Bundle, KES 10k Funnel Activation, and KES 2k/mo Care Plan positioning across Kenyan industries.",
+      "color": "#22c55e",
+      "icon": "MN",
+      "permissions": { "files": "allow", "external": "ask" }
+    },
+    {
+      "id": "keeper",
+      "number": 6,
+      "name": "Keeper",
+      "role": "Render Health & Guard",
+      "desc": "Verifies Render API uptime (global-auditor-api.onrender.com), Paystack webhook signatures, pre-commit syntax checks, and KRA/KEBS compliance baselines.",
+      "color": "#8b5cf6",
+      "icon": "KP",
+      "permissions": { "files": "allow", "external": "deny" }
+    },
+    {
+      "id": "garismart-spec",
+      "number": 7,
+      "name": "GariSmart Specialist",
+      "role": "KRA CRSP & Auto Imports",
+      "desc": "Handles KRA CRSP depreciation tables, 8-year KEBS KS 1515:2000 import age limits, IDF/RDL duty models, and car dealer funnel audits.",
+      "color": "#38bdf8",
+      "icon": "GS",
+      "permissions": { "files": "allow", "external": "ask" }
+    },
+    {
+      "id": "shamba-spec",
+      "number": 8,
+      "name": "ShambaShield Specialist",
+      "role": "ArdhiSasa & Title Audit",
+      "desc": "Guides Kenyan land title red-flag screening, caveat/charge detection, urban/rural stamp duty estimates, and conveyancer client workflows.",
+      "color": "#10b981",
+      "icon": "SS",
+      "permissions": { "files": "allow", "external": "ask" }
+    },
+    {
+      "id": "freight-spec",
+      "number": 9,
+      "name": "FreightCheck Specialist",
+      "role": "Mombasa Clearing & Cargo",
+      "desc": "Audits KPA port storage, CFS fees, HS code checks, and East Africa corridor haulage quotes for Kenyan importers and clearing agents.",
+      "color": "#0ea5e9",
+      "icon": "FC",
+      "permissions": { "files": "allow", "external": "ask" }
+    },
+    {
+      "id": "lease-spec",
+      "number": 10,
+      "name": "LeaseShield Specialist",
+      "role": "Tenancy & CAM Clauses",
+      "desc": "Reviews residential and commercial lease clauses, CAM service charges, deposit terms, and termination notice compliance.",
+      "color": "#f97316",
+      "icon": "LS",
+      "permissions": { "files": "allow", "external": "ask" }
+    },
+    {
+      "id": "paystack-ops",
+      "number": 11,
+      "name": "Paystack Ops",
+      "role": "KES Checkout & Leads",
+      "desc": "Tracks Render Postgres leads (/admin/stats), Paystack M-Pesa & card conversion flows, and client billing lifecycle.",
+      "color": "#14b8a6",
+      "icon": "PO",
+      "permissions": { "files": "allow", "external": "ask" }
+    },
+    {
+      "id": "social-pilot",
+      "number": 12,
+      "name": "Social Pilot",
+      "role": "X, LinkedIn & WhatsApp",
+      "desc": "Manages the 07:00, 12:00, and 18:00 EAT social queue, platform promo links, and high-conversion Kenyan outreach copy.",
+      "color": "#a855f7",
+      "icon": "SP",
+      "permissions": { "files": "allow", "external": "ask" }
+    },
+    {
+      "id": "deploy-engineer",
+      "number": 13,
+      "name": "Deploy Engineer",
+      "role": "Cloudflare & GitHub CI",
+      "desc": "Automates /api/clone-repo white-label client deployments, /api/cf-deploy checks, and GitHub Actions workflows across bldsmartkenya-ctrl.",
+      "color": "#ef4444",
+      "icon": "DE",
+      "permissions": { "files": "allow", "external": "ask" }
+    }
+  ]
+}

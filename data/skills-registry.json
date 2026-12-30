@@ -1,0 +1,24 @@
+{
+  "version": "1.0.0",
+  "categories": [
+    { "name": "BuildSmart Ops", "skill_count": 6, "skills": ["boq-audit", "solar-sizing", "town-seo", "kes-pricing", "paystack-verify", "whatsapp-funnel"] },
+    { "name": "Auto & Freight", "skill_count": 5, "skills": ["kra-crsp", "kebs-8yr", "mombasa-clearing", "lcl-cargo", "hs-code"] },
+    { "name": "Land & Legal", "skill_count": 5, "skills": ["ardhisasa-audit", "stamp-duty", "cam-review", "lease-risk", "caveat-check"] },
+    { "name": "Cloud & Deploy", "skill_count": 5, "skills": ["clone-repo", "cf-pages-deploy", "render-health", "github-sync", "scrape-audit"] }
+  ],
+  "skills": [
+    "boq-audit", "solar-sizing", "town-seo", "kes-pricing", "paystack-verify", "whatsapp-funnel",
+    "kra-crsp", "kebs-8yr", "mombasa-clearing", "lcl-cargo", "hs-code",
+    "ardhisasa-audit", "stamp-duty", "cam-review", "lease-risk", "caveat-check",
+    "clone-repo", "cf-pages-deploy", "render-health", "github-sync", "scrape-audit"
+  ],
+  "tools": [
+    "agent-loop", "chat", "clone-repo", "cf-deploy", "code-search", "git-ops", "metrics", "publish-social", "run-workflow", "scrape"
+  ],
+  "tool_routing": {
+    "clone": "/api/clone-repo",
+    "agent": "/api/agent-loop",
+    "scrape": "/api/scrape",
+    "social": "/api/publish-social"
+  }
+}

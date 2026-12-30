@@ -1,0 +1,16 @@
+{
+  "tasks": [
+    {
+      "id": "c_1",
+      "title": "Expand 50-Town SEO pages for BuildSmart & ShambaShield",
+      "bot": "Scout",
+      "column": "backlog"
+    },
+    {
+      "id": "c_2",
+      "title": "Verify Paystack webhook instant report delivery on GariSmart",
+      "bot": "Keeper",
+      "column": "progress"
+    }
+  ]
+}

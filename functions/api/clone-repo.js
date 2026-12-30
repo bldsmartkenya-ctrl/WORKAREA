@@ -268,11 +268,11 @@ export async function onRequestPost(context) {
       const jwt = tokenData.result?.jwt;
       if (!jwt) throw new Error('Failed to get Cloudflare upload-token');
 
-      // 3c: Compute SHA-256 hash of base64 content & upload asset
-      const b64Html = btoa(unescape(encodeURIComponent(html)));
-      const b64Bytes = new TextEncoder().encode(b64Html);
-      const hashBuf = await crypto.subtle.digest('SHA-256', b64Bytes);
-      const hashHex = Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 32);
+         // 3c: Compute SHA-256 hash of base64 content + extension ('html')
+   const b64Html = btoa(unescape(encodeURIComponent(html)));
+   const hashInput = new TextEncoder().encode(b64Html + 'html');
+   const hashBuf = await crypto.subtle.digest('SHA-256', hashInput);
+   const hashHex = Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 32);
 
       const uploadRes = await fetch(`${CF_API}/pages/assets/upload`, {
         method: 'POST',

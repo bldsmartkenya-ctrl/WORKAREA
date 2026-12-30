@@ -1,6 +1,17 @@
 {
   "projects": [
     {
+      "id": "cp_1798646811170",
+      "clientName": "kenya rift",
+      "repoName": "buildsmartkenya-agents/kenya-rift",
+      "template": "freight-calculator",
+      "templateName": "Freight & Clearing Calculator",
+      "liveUrl": "https://kenya-rift.pages.dev",
+      "priceKes": 30000,
+      "cfStatus": "failed",
+      "createdAt": "2026-12-30T16:06:51.170Z"
+    },
+    {
       "id": "cp_1798645836330",
       "clientName": "kenya airways",
       "repoName": "buildsmartkenya-agents/kenya-airways",
@@ -67,6 +78,6 @@
       "createdAt": "2026-12-30T14:16:38.385Z"
     }
   ],
-  "last_updated": "2026-12-30T15:50:36.680Z",
+  "last_updated": "2026-12-30T16:06:51.515Z",
   "owner": "Alex Mwangi"
 }

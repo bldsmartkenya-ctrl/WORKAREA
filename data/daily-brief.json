@@ -40,12 +40,12 @@
         "status": "timeout"
       }
     ],
-    "lastSocialRun": "2026-12-31T09:01:39.360Z",
-    "lastSocialSlot": "12:00 EAT (Midday)",
-    "publishedInLastWave": 1,
-    "queuedRemaining": 2,
-    "totalPublishedAllTime": 8,
-    "activeClientSites": 9,
+    "lastSocialRun": "2026-12-31T15:41:59.381Z",
+    "lastSocialSlot": "18:00 EAT (Evening)",
+    "publishedInLastWave": 0,
+    "queuedRemaining": 3,
+    "totalPublishedAllTime": 12,
+    "activeClientSites": 10,
     "configuredChannels": {
       "facebook": false,
       "linkedin": true,
@@ -53,6 +53,7 @@
       "webhook": true
     },
     "lastSocialErrors": [
+      "facebook: latestVideoUrl is not defined",
       "linkedin: Invalid access token",
       "x: Authenticating with OAuth 2.0 Application-Only is forbidden for this endpoint.  Supported authentication types are [OAuth 1.0a User Context, OAuth 2.0 User Context]."
     ]

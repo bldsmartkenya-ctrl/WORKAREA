@@ -9,7 +9,8 @@
       "status": "queued",
       "generatedBy": "Social Pilot",
       "createdAt": "2026-12-31T11:16:16.619Z",
-      "publishedAt": null
+      "publishedAt": null,
+      "lastAttemptError": "Invalid access token"
     },
     {
       "id": "auto_facebook_1798715710214_0",
@@ -20,7 +21,8 @@
       "status": "queued",
       "generatedBy": "Social Pilot",
       "createdAt": "2026-12-31T11:15:10.214Z",
-      "publishedAt": null
+      "publishedAt": null,
+      "lastAttemptError": "latestVideoUrl is not defined"
     },
     {
       "id": "auto_linkedin_1798710386619_1",
@@ -186,10 +188,10 @@
   ],
   "totalQueued": 3,
   "totalPublished": 12,
-  "lastGenerated": "2026-12-31T11:16:16.619Z",
+  "lastGenerated": "2026-12-31T15:41:58.955Z",
   "lastPublishedSlots": [
     "2026-12-31_1200",
     "2026-12-31_0700"
   ],
-  "lastPublishAttempt": "2026-12-31T10:07:46.050Z"
+  "lastPublishAttempt": "2026-12-31T15:41:59.381Z"
 }

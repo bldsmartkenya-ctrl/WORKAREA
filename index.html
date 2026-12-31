@@ -1228,7 +1228,14 @@ a{color:var(--accent);text-decoration:none}
     <div class="glass" style="height:calc(100vh - 180px);display:flex;flex-direction:column;overflow:hidden;position:relative;">
       <div style="position:absolute;right:12px;top:8px;z-index:5;display:flex;gap:8px;align-items:center;">
         <select id="terminal-repo-select" style="padding:6px 10px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--surface);color:var(--text);font-size:.78rem;outline:none;" onchange="logActivity('Selected repository: ' + this.value)">
-          <option value="WORKAREA">bldsmartkenya-ctrl/WORKAREA</option>
+          <optgroup label="Core Repositories (bldsmartkenya-ctrl)">
+            <option value="WORKAREA">bldsmartkenya-ctrl/WORKAREA</option>
+            <option value="buildsmart-kenya2">bldsmartkenya-ctrl/buildsmart-kenya2</option>
+            <option value="Gari_Smart">bldsmartkenya-ctrl/Gari_Smart</option>
+            <option value="freight">bldsmartkenya-ctrl/freight</option>
+            <option value="shambashield">bldsmartkenya-ctrl/shambashield</option>
+            <option value="LEASE">bldsmartkenya-ctrl/LEASE</option>
+          </optgroup>
         </select>
         <input type="text" id="terminal-filepath" value="index.html" style="width:130px;padding:6px 10px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--surface);color:var(--text);font-size:.78rem;outline:none;" placeholder="File path..." />
         <button class="btn btn-sm" onclick="fetchGithubRepos()" title="Refresh Repos">&#8635; Repos</button>
@@ -1782,25 +1789,51 @@ async function fetchGithubRepos() {
   const selectEl = document.getElementById('terminal-repo-select');
   if (!selectEl) return;
 
+  const CORE_REPOS = [
+    { value: 'WORKAREA', name: 'bldsmartkenya-ctrl/WORKAREA' },
+    { value: 'buildsmart-kenya2', name: 'bldsmartkenya-ctrl/buildsmart-kenya2' },
+    { value: 'Gari_Smart', name: 'bldsmartkenya-ctrl/Gari_Smart' },
+    { value: 'freight', name: 'bldsmartkenya-ctrl/freight' },
+    { value: 'shambashield', name: 'bldsmartkenya-ctrl/shambashield' },
+    { value: 'LEASE', name: 'bldsmartkenya-ctrl/LEASE' }
+  ];
+
+  let agentRepos = [];
   try {
     const headers = { 'Accept': 'application/vnd.github.v3+json' };
     if (token) headers['Authorization'] = `token ${token}`;
 
     const res = await fetch('https://api.github.com/orgs/buildsmartkenya-agents/repos?per_page=50', { headers });
-    if (!res.ok) throw new Error(`GitHub API error: ${res.status}`);
-    const repos = await res.json();
-
-    if (Array.isArray(repos) && repos.length > 0) {
-      const currentVal = selectEl.value;
-      selectEl.innerHTML = repos.map(r => `<option value="${r.name}">${r.full_name}</option>`).join('');
-      if ([...selectEl.options].some(o => o.value === currentVal)) {
-        selectEl.value = currentVal;
+    if (res.ok) {
+      const repos = await res.json();
+      if (Array.isArray(repos)) {
+        agentRepos = repos.map(r => ({ value: r.full_name, name: r.full_name }));
       }
-      showToast(`Loaded ${repos.length} live GitHub repositories`, 'success');
     }
   } catch (err) {
-    console.warn('Could not fetch live GitHub repos (token may be needed):', err.message);
+    console.warn('Could not fetch buildsmartkenya-agents repos (token may be needed):', err.message);
   }
+
+  const currentVal = selectEl.value;
+  let optionsHtml = '<optgroup label="Core Repositories (bldsmartkenya-ctrl)">';
+  CORE_REPOS.forEach(r => {
+    optionsHtml += `<option value="${r.value}">${r.name}</option>`;
+  });
+  optionsHtml += '</optgroup>';
+
+  if (agentRepos.length > 0) {
+    optionsHtml += '<optgroup label="Agent Repositories (buildsmartkenya-agents)">';
+    agentRepos.forEach(r => {
+      optionsHtml += `<option value="${r.value}">${r.name}</option>`;
+    });
+    optionsHtml += '</optgroup>';
+  }
+
+  selectEl.innerHTML = optionsHtml;
+  if ([...selectEl.options].some(o => o.value === currentVal)) {
+    selectEl.value = currentVal;
+  }
+  showToast(`Loaded ${CORE_REPOS.length} core repos + ${agentRepos.length} agent repos`, 'success');
 }
 
 // ===== SIDEBAR =====
@@ -3399,7 +3432,9 @@ async function executeTerminalCmd() {
   if (!cmd) return;
 
   const consoleEl = document.getElementById('terminal-console');
-  const repo = document.getElementById('terminal-repo-select').value || 'WORKAREA';
+  const rawRepo = document.getElementById('terminal-repo-select').value || 'WORKAREA';
+  const fullRepo = rawRepo.includes('/') ? rawRepo : `bldsmartkenya-ctrl/${rawRepo}`;
+  const repo = rawRepo.includes('/') ? rawRepo.split('/')[1] : rawRepo;
   const filePath = document.getElementById('terminal-filepath').value.trim() || 'index.html';
   const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
   const token = apiConfig.githubToken || '';
@@ -3421,14 +3456,14 @@ async function executeTerminalCmd() {
     } 
     
     if (cmd === 'repos' || cmd === 'git status') {
-      logActivity(`[${time}] Calling GitHub API for bldsmartkenya-ctrl/${repo} commits...`);
-      consoleEl.innerHTML += `<div style="color:var(--muted)">[${time}] Fetching recent commits for ${repo}...</div>`;
+      logActivity(`[${time}] Calling GitHub API for ${fullRepo} commits...`);
+      consoleEl.innerHTML += `<div style="color:var(--muted)">[${time}] Fetching recent commits for ${fullRepo}...</div>`;
       
-      const res = await fetch(`https://api.github.com/repos/bldsmartkenya-ctrl/${repo}/commits?per_page=3`, { headers });
+      const res = await fetch(`https://api.github.com/repos/${fullRepo}/commits?per_page=3`, { headers });
       if (!res.ok) throw new Error(`GitHub API HTTP ${res.status} (Check GitHub Token in Manage tab)`);
       const commits = await res.json();
 
-      let output = `Repository: bldsmartkenya-ctrl/${repo}\nBranch: main\nRecent Commits:\n`;
+      let output = `Repository: ${fullRepo}\nBranch: main\nRecent Commits:\n`;
       commits.forEach((c, idx) => {
         const sha = c.sha.substring(0, 7);
         const msg = c.commit.message.split('\n')[0];
@@ -3436,7 +3471,7 @@ async function executeTerminalCmd() {
         output += `  [${sha}] ${msg} (${date})\n`;
       });
       consoleEl.innerHTML += `<div style="margin-top:4px;color:#e2e8f0;white-space:pre-wrap;">${escHtml(output)}</div>`;
-      logActivity(`Fetched ${commits.length} recent GitHub commits for ${repo}`);
+      logActivity(`Fetched ${commits.length} recent GitHub commits for ${fullRepo}`);
     } 
     
     else if (cmd === 'render health' || cmd === 'curl global-auditor-api.onrender.com/health') {
@@ -3462,11 +3497,11 @@ async function executeTerminalCmd() {
       }
 
       const instructions = cmd.replace(/^(build:|update:|fix:)/i, '').trim();
-      logActivity(`[${time}] Fetching ${filePath} from bldsmartkenya-ctrl/${repo}...`);
+      logActivity(`[${time}] Fetching ${filePath} from ${fullRepo}...`);
       consoleEl.innerHTML += `<div style="color:var(--muted)">[${time}] Downloading ${filePath} from GitHub repository...</div>`;
 
       // 1. Fetch file content from GitHub
-      const fileRes = await fetch(`https://api.github.com/repos/bldsmartkenya-ctrl/${repo}/contents/${filePath}`, { headers });
+      const fileRes = await fetch(`https://api.github.com/repos/${fullRepo}/contents/${filePath}`, { headers });
       if (!fileRes.ok) throw new Error(`Failed to fetch file ${filePath} from GitHub (HTTP ${fileRes.status})`);
       const fileData = await fileRes.json();
       const originalContent = atob(fileData.content.replace(/\n/g, ''));
@@ -3512,7 +3547,7 @@ async function executeTerminalCmd() {
 
       // 3. Commit & push back to GitHub via Contents API
       const encodedContent = btoa(unescape(encodeURIComponent(cleanCode)));
-      const commitRes = await fetch(`https://api.github.com/repos/bldsmartkenya-ctrl/${repo}/contents/${filePath}`, {
+      const commitRes = await fetch(`https://api.github.com/repos/${fullRepo}/contents/${filePath}`, {
         method: 'PUT',
         headers: {
           'Accept': 'application/vnd.github.v3+json',
@@ -3535,7 +3570,7 @@ async function executeTerminalCmd() {
       const commitData = await commitRes.json();
       const newSha = commitData.commit.sha.substring(0, 7);
 
-      const successMsg = `[${time}] ✓ Successfully committed SHA ${newSha} to main on bldsmartkenya-ctrl/${repo}.\nCloudflare Pages auto-deploy triggered for ${filePath}.`;
+      const successMsg = `[${time}] ✓ Successfully committed SHA ${newSha} to main on ${fullRepo}.\nCloudflare Pages auto-deploy triggered for ${filePath}.`;
       consoleEl.innerHTML += `<div style="margin-top:4px;color:var(--green);white-space:pre-wrap;">${escHtml(successMsg)}</div>`;
       logActivity(`Pushed update to GitHub: SHA ${newSha} (${filePath})`);
       showToast('Successfully updated and pushed file to GitHub!', 'success');

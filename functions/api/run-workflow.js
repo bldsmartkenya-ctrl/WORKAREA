@@ -95,15 +95,22 @@ export async function onRequestPost(context) {
       const res = await fetch(`${GH_API}${path}`, { ...opts, headers: { ...headers, ...(opts.headers || {}) } });
       if (!res.ok) {
         const text = await res.text();
-        throw new Error(`GitHub ${res.status}: ${text.substring(0, 300)}`);
+        const err = new Error(`GitHub ${res.status}: ${text.substring(0, 300)}`);
+        err.status = res.status;
+        err.raw = text;
+        throw err;
       }
-      return res.json();
+      if (res.status === 204) {
+        return null;
+      }
+      const text = await res.text();
+      return text ? JSON.parse(text) : null;
     }
 
     // Resolve workflow
     let wfRepo = repo;
     let wfFile = workflow;
-    let wfInputs = { ...inputs };
+    let wfInputs = (inputs && typeof inputs === 'object') ? { ...inputs } : {};
 
     if (!wfFile && task) {
       // Try to match task to known workflow
@@ -119,44 +126,66 @@ export async function onRequestPost(context) {
 
     if (!wfRepo) wfRepo = 'auditor-automations';
     if (!wfFile) wfFile = `${task}.yml`;
+    if (!wfFile.endsWith('.yml') && !wfFile.endsWith('.yaml')) wfFile = `${wfFile}.yml`;
 
-    // Build workflow inputs
-    const workflowInputs = {
-      task: task || 'manual',
-      target_url: target_url || '',
-      towns: towns || '',
-      triggered_by: 'caspian-cloud-terminal',
-      triggered_at: new Date().toISOString(),
-      ...wfInputs
-    };
-
-    // Remove empty values
-    for (const [k, v] of Object.entries(workflowInputs)) {
-      if (v === '' || v === null || v === undefined) delete workflowInputs[k];
+    // Build workflow inputs ONLY if explicitly supplied by caller.
+    // Do NOT inject synthetic undeclared keys (task, triggered_by, triggered_at)
+    // because GitHub rejects undeclared inputs with 422 if workflow_dispatch has no matching schema.
+    const workflowInputs = {};
+    if (target_url) workflowInputs.target_url = target_url;
+    if (towns) workflowInputs.towns = towns;
+    for (const [k, v] of Object.entries(wfInputs)) {
+      if (v !== '' && v !== null && v !== undefined) {
+        workflowInputs[k] = typeof v === 'string' ? v : String(v);
+      }
     }
 
-    // Trigger workflow_dispatch
-    const dispatchResult = await gh(
-      `/repos/${ORG}/${wfRepo}/actions/workflows/${wfFile}/dispatches`,
-      {
-        method: 'POST',
-        body: JSON.stringify({
-          ref: 'main',
-          inputs: workflowInputs
-        })
+    const hasInputs = Object.keys(workflowInputs).length > 0;
+    const dispatchPayload = { ref: 'main' };
+    if (hasInputs) {
+      dispatchPayload.inputs = workflowInputs;
+    }
+
+    // Trigger workflow_dispatch with automatic 422 fallback
+    let dispatchedWithoutInputs = false;
+    try {
+      await gh(
+        `/repos/${ORG}/${wfRepo}/actions/workflows/${wfFile}/dispatches`,
+        {
+          method: 'POST',
+          body: JSON.stringify(dispatchPayload)
+        }
+      );
+    } catch (dispatchErr) {
+      // If GitHub returned 422 "Unexpected inputs provided", immediately retry with { ref: 'main' } without inputs
+      const isUnexpectedInputs = dispatchErr.status === 422 ||
+        (dispatchErr.message && dispatchErr.message.includes('Unexpected inputs provided')) ||
+        (dispatchErr.raw && dispatchErr.raw.includes('Unexpected inputs provided'));
+
+      if (isUnexpectedInputs && dispatchPayload.inputs) {
+        await gh(
+          `/repos/${ORG}/${wfRepo}/actions/workflows/${wfFile}/dispatches`,
+          {
+            method: 'POST',
+            body: JSON.stringify({ ref: 'main' })
+          }
+        );
+        dispatchedWithoutInputs = true;
+      } else {
+        throw dispatchErr;
       }
-    );
+    }
 
     // GitHub returns 204 No Content on success
     // Now poll for the workflow run
-    await new Promise(r => setTimeout(r, 3000));
+    await new Promise(r => setTimeout(r, 2000));
 
     // Get recent runs to find our triggered one
     let runId = null;
     let runStatus = 'queued';
     try {
       const runs = await gh(`/repos/${ORG}/${wfRepo}/actions/runs?per_page=5&event=workflow_dispatch`);
-      const recentRun = (runs.workflow_runs || [])[0];
+      const recentRun = (runs?.workflow_runs || [])[0];
       if (recentRun) {
         runId = recentRun.id;
         runStatus = recentRun.status;
@@ -170,11 +199,11 @@ export async function onRequestPost(context) {
       action: 'workflow_dispatch',
       repo: `${ORG}/${wfRepo}`,
       workflow: wfFile,
-      task,
-      inputs: workflowInputs,
+      task: task || wfFile,
+      inputs: dispatchedWithoutInputs ? {} : (hasInputs ? workflowInputs : {}),
       run_id: runId,
       run_status: runStatus,
-      run_url: runId ? `https://github.com/${ORG}/${wfRepo}/actions/runs/${runId}` : null,
+      run_url: runId ? `https://github.com/${ORG}/${wfRepo}/actions/runs/${runId}` : `https://github.com/${ORG}/${wfRepo}/actions/workflows/${wfFile}`,
       message: `Workflow ${wfFile} triggered on ${ORG}/${wfRepo}${runId ? ` (run #${runId})` : ''}`,
       triggered_at: new Date().toISOString()
     });

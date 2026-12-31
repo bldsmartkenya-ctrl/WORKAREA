@@ -4,6 +4,19 @@ on:
   schedule:
     - cron: '30 */6 * * *'
   workflow_dispatch:
+    inputs:
+      task:
+        description: 'Task or trigger trigger reason'
+        required: false
+        default: 'manual'
+      target_url:
+        description: 'Target URL (optional)'
+        required: false
+        default: ''
+      towns:
+        description: 'Towns to target (optional)'
+        required: false
+        default: ''
 
 permissions:
   contents: write

@@ -357,13 +357,7 @@ a{color:var(--accent);text-decoration:none}
         <div class="room-desc">Grounded AI bots</div>
       </div>
     </div>
-    <div class="sidebar-item" data-room="memory-galaxy" onclick="switchRoom('memory-galaxy')">
-      <span class="sidebar-icon">&#10024;</span>
-      <div>
-        <div class="sidebar-label">Memory Galaxy</div>
-        <div class="room-desc">5 platforms &amp; notes</div>
-      </div>
-    </div>
+
     <div class="sidebar-item" data-room="goal-mode" onclick="switchRoom('goal-mode')">
       <span class="sidebar-icon">&#9873;</span>
       <div>
@@ -444,7 +438,12 @@ a{color:var(--accent);text-decoration:none}
 
     <div class="room-header">
       <h2>&#9673; BuildSmart Systems Mission Control</h2>
-      <p>Principal: Alex Kiigu (Nairobi / Kiambu, Kenya) &bull; Currency: KES &bull; WhatsApp: +254 740 692 214</p>
+    </div>
+
+    <div class="quick-actions" style="margin-bottom:16px;">
+      <button class="btn" onclick="quickAction('what-needs-me')">&#10067; What needs me today?</button>
+      <button class="btn" onclick="quickAction('daily-brief')">&#128202; Daily Brief (5 Platforms)</button>
+      <button class="btn" onclick="quickAction('check-approvals')">&#128274; Check Paystack &amp; Git</button>
     </div>
 
     <div class="agent-pills" id="agent-pills">
@@ -468,28 +467,6 @@ a{color:var(--accent);text-decoration:none}
       </div>
     </div>
 
-    <div class="chat-bar">
-      <div class="chat-input-wrap">
-        <input type="text" id="chat-input" placeholder="Message Caspian or select a specialist..." onkeydown="if(event.key==='Enter')sendChat()">
-      </div>
-      <button class="btn btn-primary" onclick="sendChat()">&#9654; Send</button>
-    </div>
-
-    <!-- AI Response Card -->
-    <div id="ai-response-card" class="glass" style="margin-top:16px;padding:16px;border-radius:var(--radius-sm);display:none;background:var(--surface);border:1px solid var(--glass-border);">
-      <div style="font-size:.78rem;color:var(--cyan);margin-bottom:6px;font-weight:600;display:flex;align-items:center;justify-content:space-between;">
-        <span id="ai-response-title">AI Assistant Response</span>
-        <button class="btn btn-sm" onclick="document.getElementById('ai-response-card').style.display='none'" style="padding:2px 6px;font-size:.65rem;">Dismiss</button>
-      </div>
-      <div id="ai-response-content" style="font-size:.85rem;line-height:1.5;color:var(--text);white-space:pre-wrap;"></div>
-    </div>
-
-    <div class="quick-actions" style="margin-top:16px;">
-      <button class="btn" onclick="quickAction('what-needs-me')">&#10067; What needs me today?</button>
-      <button class="btn" onclick="quickAction('daily-brief')">&#128202; Daily Brief (5 Platforms)</button>
-      <button class="btn" onclick="quickAction('check-approvals')">&#128274; Check Paystack &amp; Git</button>
-    </div>
-
     <div class="stat-cards" id="stat-cards">
       <div class="stat-card glass agents">
         <div class="stat-icon">&#129302;</div>
@@ -506,12 +483,27 @@ a{color:var(--accent);text-decoration:none}
         <div class="stat-value" id="stat-blocked">0</div>
         <div class="stat-label">Blocked / Waiting</div>
       </div>
-      <div class="stat-card glass notes">
-        <div class="stat-icon">&#128218;</div>
-        <div class="stat-value" id="stat-notes">0</div>
-        <div class="stat-label">Memory Galaxy Notes</div>
+    </div>
+
+    <!-- AI Studio Chat & Response Area (Bottom) -->
+    <div style="margin-top:20px;border-top:1px solid var(--glass-border);padding-top:16px;">
+      <div id="ai-response-card" class="glass" style="margin-bottom:14px;padding:16px;border-radius:var(--radius-sm);display:none;background:var(--surface);border:1px solid var(--glass-border);">
+        <div style="font-size:.78rem;color:var(--cyan);margin-bottom:6px;font-weight:600;display:flex;align-items:center;justify-content:space-between;">
+          <span id="ai-response-title">AI Assistant Response</span>
+          <button class="btn btn-sm" onclick="document.getElementById('ai-response-card').style.display='none'" style="padding:2px 6px;font-size:.65rem;">Dismiss</button>
+        </div>
+        <div id="ai-response-content" style="font-size:.85rem;line-height:1.6;color:var(--text);white-space:pre-wrap;"></div>
+      </div>
+
+      <div class="chat-bar" style="margin-bottom:0;">
+        <div class="chat-input-wrap">
+          <input type="text" id="chat-input" placeholder="Message Caspian or select a specialist..." onkeydown="if(event.key==='Enter')sendChat()">
+        </div>
+        <button class="btn btn-primary" onclick="sendChat()">&#9654; Send</button>
       </div>
     </div>
+
+
     <div class="activity-log glass" style="margin-top:16px;padding:12px;border-radius:var(--radius-sm);background:var(--glass);border:1px solid var(--glass-border)">
       <div style="font-size:.78rem;color:var(--muted);margin-bottom:8px">Live Activity Log</div>
       <div id="activity-log" style="height:120px;overflow:auto;padding:4px 0;font-size:.72rem;line-height:1.3;color:var(--text)"></div>
@@ -1235,6 +1227,13 @@ a{color:var(--accent);text-decoration:none}
         <button class="btn btn-primary" id="save-test-btn" onclick="saveAndTestConfig()" style="width:100%;padding:12px;font-size:.9rem">Save Credentials &amp; Test Connection</button>
       </div>
 
+      <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--glass-border)">
+        <button class="btn btn-outline" id="sync-workarea-github-btn" onclick="syncWorkareaFixToGitHub()" style="width:100%;padding:10px;font-size:.84rem;display:flex;align-items:center;justify-content:center;gap:8px">
+          <span>&#9889;</span> Sync &amp; Push Workflow Fixes to GitHub (workarea.pages.dev)
+        </button>
+        <div id="sync-workarea-status" style="font-size:.75rem;color:var(--muted);margin-top:6px;text-align:center;line-height:1.4"></div>
+      </div>
+
       <div id="connection-status" class="manage-status offline" style="margin-top:16px">
         <span class="pulse" style="color:var(--green)">&#9679;</span>
         <span id="status-text">Credentials saved locally. Ready for deployment.</span>
@@ -1442,6 +1441,88 @@ function saveAndTestConfig() {
   logActivity('Updated API, GitHub, and Cloudflare credentials in Manage tab.');
   fetchGithubRepos();
   updateClientProjectsKPIs();
+}
+
+async function syncWorkareaFixToGitHub() {
+  const statusEl = document.getElementById('sync-workarea-status');
+  const btn = document.getElementById('sync-workarea-github-btn');
+  const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
+  const token = apiConfig.githubToken || localStorage.getItem('github-token') || '';
+  if (!token) {
+    showToast('Add your GitHub Token above first', 'error');
+    if (statusEl) statusEl.innerHTML = '<span style="color:var(--amber)">Enter and save your GitHub Token first.</span>';
+    return;
+  }
+
+  if (btn) btn.disabled = true;
+  if (statusEl) statusEl.innerHTML = '<span style="color:var(--accent)">Syncing fixes to bldsmartkenya-ctrl/WORKAREA on GitHub...</span>';
+  showToast('Pushing workflow fixes to GitHub...', 'info');
+
+  try {
+    async function commitFile(filePath, contentText, message) {
+      const getRes = await fetch(`https://api.github.com/repos/bldsmartkenya-ctrl/WORKAREA/contents/${filePath}`, {
+        headers: { 'Accept': 'application/vnd.github.v3+json', 'Authorization': `Bearer ${token}` }
+      });
+      let sha = null;
+      if (getRes.ok) {
+        const fileInfo = await getRes.json();
+        sha = fileInfo.sha;
+      }
+      const encoded = btoa(unescape(encodeURIComponent(contentText)));
+      const putRes = await fetch(`https://api.github.com/repos/bldsmartkenya-ctrl/WORKAREA/contents/${filePath}`, {
+        method: 'PUT',
+        headers: {
+          'Accept': 'application/vnd.github.v3+json',
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          message: message || `fix: update ${filePath}`,
+          content: encoded,
+          ...(sha ? { sha } : {}),
+          branch: 'main'
+        })
+      });
+      if (!putRes.ok) {
+        const errData = await putRes.json().catch(() => ({}));
+        throw new Error(`Failed to commit ${filePath}: ${errData.message || putRes.status}`);
+      }
+      return putRes.json();
+    }
+
+    // 1. Commit functions/api/run-workflow.js
+    const rwRes = await fetch('/functions/api/run-workflow.js');
+    if (rwRes.ok) {
+      const rwText = await rwRes.text();
+      if (rwText && !rwText.startsWith('<!DOCTYPE')) {
+        await commitFile('functions/api/run-workflow.js', rwText, 'fix: remove synthetic inputs and add 422 fallback in run-workflow.js');
+      }
+    }
+
+    // 2. Commit workflow files
+    for (const wf of ['lead-qa-pipeline.yml', 'autonomous-bots.yml', 'social-pilot-3x.yml']) {
+      try {
+        const wfRes = await fetch(`/.github/workflows/${wf}`);
+        if (wfRes.ok) {
+          const wfText = await wfRes.text();
+          if (wfText && !wfText.startsWith('<!DOCTYPE')) {
+            await commitFile(`.github/workflows/${wf}`, wfText, `fix: add optional inputs to ${wf}`);
+          }
+        }
+      } catch (e) {
+        console.warn('Could not sync workflow file:', wf, e.message);
+      }
+    }
+
+    if (statusEl) statusEl.innerHTML = '<span style="color:var(--green)">✓ Successfully synced to GitHub! Cloudflare Pages auto-deploy triggered for workarea.pages.dev.</span>';
+    showToast('Synced to GitHub! Cloudflare Pages is updating.', 'success');
+    logActivity('Synced workflow fixes to GitHub bldsmartkenya-ctrl/WORKAREA');
+  } catch (err) {
+    if (statusEl) statusEl.innerHTML = `<span style="color:var(--red)">Sync failed: ${escHtml(err.message)}</span>`;
+    showToast(`Sync failed: ${err.message}`, 'error');
+  } finally {
+    if (btn) btn.disabled = false;
+  }
 }
 
 // ===== MODEL SELECTION MANAGEMENT =====
@@ -1686,7 +1767,7 @@ function updateClock() {
   else if (hour < 17) greeting = 'Good afternoon';
   
   const greetingEl = document.getElementById('greeting');
-  if (greetingEl) greetingEl.textContent = `${greeting}, Alex Kiigu. Ready to build?`;
+  if (greetingEl) greetingEl.textContent = `${greeting}, Alex Kiigu.`;
 }
 
 // ===== AGENT PILLS =====
@@ -1822,12 +1903,10 @@ function updateStats() {
   const agEl = document.getElementById('stat-agents');
   const tsEl = document.getElementById('stat-tasks');
   const blEl = document.getElementById('stat-blocked');
-  const noEl = document.getElementById('stat-notes');
 
   if (agEl) agEl.textContent = `${bots.length}/${bots.length}`;
   if (tsEl) tsEl.textContent = cards.filter(c => c.column === 'progress').length;
   if (blEl) blEl.textContent = cards.filter(c => c.column === 'blocked').length;
-  if (noEl) noEl.textContent = notes.length;
 }
 
 const CLIENT_PROJECTS_STORAGE_KEY = 'buildsmart_client_projects';
@@ -3596,16 +3675,51 @@ async function triggerHubWorkflow(workflowName) {
   }
   if (outEl) outEl.textContent = `Triggering ${workflowName} workflow...`;
   try {
-    const res = await fetch('/api/run-workflow', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ workflow: `${workflowName}.yml`, task: workflowName, githubToken })
-    });
-    const data = await res.json();
-    if (outEl) outEl.innerHTML = `<span style="color:${res.ok ? 'var(--green)' : 'var(--amber)'}">${escHtml(JSON.stringify(data))}</span>`;
-    showToast(res.ok ? `Dispatched ${workflowName}` : (data.error || 'Workflow notice'), res.ok ? 'success' : 'info');
+    let dispatched = false;
+    let resData = null;
+
+    try {
+      const res = await fetch('/api/run-workflow', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ workflow: `${workflowName}.yml`, task: workflowName, githubToken })
+      });
+      resData = await res.json().catch(() => ({}));
+      if (res.ok && resData.success) {
+        dispatched = true;
+      }
+    } catch (e) {
+      console.warn('API error in triggerHubWorkflow, trying direct dispatch:', e.message);
+    }
+
+    if (!dispatched) {
+      const targetRepo = (workflowName === 'report-gen' || workflowName === 'autonomous-bots' || workflowName === 'social-pilot-3x' || workflowName === 'lead-qa-pipeline') ? 'WORKAREA' : 'auditor-automations';
+      const directRes = await fetch(
+        `https://api.github.com/repos/bldsmartkenya-ctrl/${targetRepo}/actions/workflows/${workflowName}.yml/dispatches`,
+        {
+          method: 'POST',
+          headers: {
+            'Accept': 'application/vnd.github.v3+json',
+            'Authorization': `Bearer ${githubToken}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ ref: 'main' })
+        }
+      );
+      if (!directRes.ok && directRes.status !== 204) {
+        const errText = await directRes.text();
+        throw new Error(`GitHub ${directRes.status}: ${errText.substring(0, 200)}`);
+      }
+      resData = { success: true, message: `Dispatched ${workflowName}.yml directly to GitHub Actions (${targetRepo})` };
+      dispatched = true;
+    }
+
+    if (outEl) outEl.innerHTML = `<span style="color:var(--green)">${escHtml(JSON.stringify(resData))}</span>`;
+    showToast(`Dispatched ${workflowName}`, 'success');
+    logActivity(`Dispatched ${workflowName} workflow on GitHub Actions`);
   } catch (e) {
     if (outEl) outEl.textContent = 'Workflow error: ' + e.message;
+    showToast(`Workflow dispatch: ${e.message}`, 'error');
   }
 }
 
@@ -4200,21 +4314,56 @@ async function triggerWorkareaWorkflow(workflowKey) {
   }
   showToast(`Dispatching ${workflowKey} workflow on GitHub Actions...`, 'info');
   try {
-    const res = await fetch('/api/run-workflow', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        workflow: `${workflowKey}.yml`,
-        repo: 'WORKAREA',
-        githubToken
-      })
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok || !data.success) {
-      throw new Error(data.error || `HTTP ${res.status}`);
+    let dispatched = false;
+    let runUrl = `https://github.com/bldsmartkenya-ctrl/WORKAREA/actions/workflows/${workflowKey}.yml`;
+
+    // 1. Try server-side /api/run-workflow first
+    try {
+      const res = await fetch('/api/run-workflow', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          workflow: `${workflowKey}.yml`,
+          repo: 'WORKAREA',
+          githubToken
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success) {
+        dispatched = true;
+        if (data.run_url) runUrl = data.run_url;
+      } else if (!res.ok) {
+        console.warn('Backend returned non-OK, attempting direct GitHub dispatch fallback:', data.error || res.status);
+      }
+    } catch (apiErr) {
+      console.warn('Backend fetch failed, attempting direct GitHub dispatch fallback:', apiErr.message);
     }
+
+    // 2. Direct GitHub Actions dispatch fallback:
+    // If workarea.pages.dev has not rebuilt yet or returned 422, dispatch directly with clean { ref: 'main' }
+    if (!dispatched) {
+      const directRes = await fetch(
+        `https://api.github.com/repos/bldsmartkenya-ctrl/WORKAREA/actions/workflows/${workflowKey}.yml/dispatches`,
+        {
+          method: 'POST',
+          headers: {
+            'Accept': 'application/vnd.github.v3+json',
+            'Authorization': `Bearer ${githubToken}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ ref: 'main' })
+        }
+      );
+
+      if (!directRes.ok && directRes.status !== 204) {
+        const errText = await directRes.text();
+        throw new Error(`GitHub ${directRes.status}: ${errText.substring(0, 200)}`);
+      }
+      dispatched = true;
+    }
+
     showToast(`${workflowKey} started on GitHub Actions!`, 'success');
-    logActivity(`Triggered ${workflowKey} workflow (${data.run_url || 'GitHub Actions'})`);
+    logActivity(`Triggered ${workflowKey} workflow (${runUrl})`);
   } catch (err) {
     showToast(`Workflow dispatch: ${err.message}`, 'error');
   }

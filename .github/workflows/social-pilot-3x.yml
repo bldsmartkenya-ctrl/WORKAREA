@@ -5,6 +5,11 @@ on:
     # 07:00 EAT = 04:00 UTC | 12:00 EAT = 09:00 UTC | 18:00 EAT = 15:00 UTC
     - cron: '0 4,9,15 * * *'
   workflow_dispatch:
+    inputs:
+      task:
+        description: 'Task or trigger trigger reason'
+        required: false
+        default: 'manual'
 
 permissions:
   contents: write

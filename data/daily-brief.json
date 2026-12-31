@@ -40,11 +40,11 @@
         "status": "timeout"
       }
     ],
-    "lastSocialRun": "2026-12-31T00:38:52.818Z",
-    "lastSocialSlot": "07:00 EAT (Morning)",
-    "publishedInLastWave": 2,
+    "lastSocialRun": "2026-12-31T09:01:39.360Z",
+    "lastSocialSlot": "12:00 EAT (Midday)",
+    "publishedInLastWave": 1,
     "queuedRemaining": 2,
-    "totalPublishedAllTime": 2,
+    "totalPublishedAllTime": 8,
     "activeClientSites": 9,
     "configuredChannels": {
       "facebook": false,

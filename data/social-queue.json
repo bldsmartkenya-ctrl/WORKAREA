@@ -1,6 +1,20 @@
 {
   "posts": [
     {
+      "id": "auto_facebook_1798707698489_0",
+      "platform": "LeaseShield",
+      "channel": "facebook",
+      "content": "Commercial lease review & CAM service charge audits made simple for Kenya. BuildSmart Systems’ Agency Trial Bundle (KES 8,000-15,000) uncovers hidden costs, validates operational charges, and protects your bottom line. Take the first step today – message us on WhatsApp +254 740 692 214 or visit https://lease-dxh.pages.dev",
+      "link": "https://lease-dxh.pages.dev",
+      "status": "published",
+      "generatedBy": "Social Pilot",
+      "createdAt": "2026-12-31T09:01:38.489Z",
+      "publishedAt": "2026-12-31T09:01:39.177Z",
+      "publishMethod": "webhook",
+      "externalPostId": "wh_1798707699177",
+      "slot": "2026-12-31_1200"
+    },
+    {
       "id": "auto_x_1798700186068_2",
       "platform": "BuildSmart Kenya",
       "channel": "x",
@@ -9,7 +23,8 @@
       "status": "queued",
       "generatedBy": "Social Pilot",
       "createdAt": "2026-12-31T06:56:26.068Z",
-      "publishedAt": null
+      "publishedAt": null,
+      "lastAttemptError": "Authenticating with OAuth 2.0 Application-Only is forbidden for this endpoint.  Supported authentication types are [OAuth 1.0a User Context, OAuth 2.0 User Context]."
     },
     {
       "id": "auto_linkedin_1798700171311_1",
@@ -20,7 +35,8 @@
       "status": "queued",
       "generatedBy": "Social Pilot",
       "createdAt": "2026-12-31T06:56:11.311Z",
-      "publishedAt": null
+      "publishedAt": null,
+      "lastAttemptError": "Invalid access token"
     },
     {
       "id": "auto_facebook_1798700141841_0",
@@ -110,10 +126,11 @@
     }
   ],
   "totalQueued": 2,
-  "totalPublished": 7,
-  "lastGenerated": "2026-12-31T06:56:26.068Z",
+  "totalPublished": 8,
+  "lastGenerated": "2026-12-31T09:01:38.489Z",
   "lastPublishedSlots": [
+    "2026-12-31_1200",
     "2026-12-31_0700"
   ],
-  "lastPublishAttempt": "2026-12-31T07:45:06.726Z"
+  "lastPublishAttempt": "2026-12-31T09:01:39.359Z"
 }

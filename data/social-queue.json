@@ -18,10 +18,11 @@
       "channel": "tiktok",
       "content": "(Quick hook) Ever spot red flags in a quote? Let's audit a sample case right now!\n\n(Sample clearly labeled) SAMPLE CASE – US Medical (USD): ER Visit Statement: 99284 Emergency Dept Visit $1,850, IV Saline Bag 1000mL $320, Ibuprofen 800mg tab $45, Duplicate Lab Panel 80053 $410, 80053 $410. Total: $3,035. Notice the two identical 80053 codes? That’s the kind of thing we catch.\n\n(Service) At BuildSmart Kenya, we run instant quote audits for just KES 500. We break down every line item, flag duplicates, and verify market pricing so you never overpay.\n\n(CTA) Got a quote you want checked? WhatsApp us now +254 740 692 214 and send it over. We’ll analyze it fast. More at BuildSmartKenya.pages.dev.\n\n(Close) Don’t trust blindly—verify instantly!",
       "link": "https://buildsmart-kenya.pages.dev",
-      "status": "queued",
+      "status": "published",
       "generatedBy": "Content Factory (06)",
       "createdAt": "2026-12-31T01:29:33.314Z",
-      "publishedAt": null
+      "publishedAt": "2026-12-31T05:22:21.555Z",
+      "publishMethod": "manual_mark"
     },
     {
       "id": "post_bsk_x_1",
@@ -72,11 +73,11 @@
       "slot": "2026-12-31_0700"
     }
   ],
-  "totalQueued": 3,
-  "totalPublished": 3,
+  "totalQueued": 2,
+  "totalPublished": 4,
   "lastGenerated": "2026-12-31T00:38:52.008Z",
   "lastPublishedSlots": [
     "2026-12-31_0700"
   ],
-  "lastPublishAttempt": "2026-12-31T05:22:16.222Z"
+  "lastPublishAttempt": "2026-12-31T05:22:21.555Z"
 }

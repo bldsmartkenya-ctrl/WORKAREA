@@ -1,6 +1,17 @@
 {
   "projects": [
     {
+      "id": "cp_1798711947492",
+      "clientName": "kenya high",
+      "repoName": "buildsmartkenya-agents/kenya-high",
+      "template": "shambashield-calculator",
+      "templateName": "Land Stamp Duty Calculator",
+      "liveUrl": "https://kenya-high.pages.dev",
+      "priceKes": 20000,
+      "cfStatus": "success",
+      "createdAt": "2026-12-31T10:12:27.492Z"
+    },
+    {
       "id": "cp_1798653710912",
       "clientName": "Sheffield Cargo Logistics",
       "repoName": "buildsmartkenya-agents/sheffield-cargo-logistics",
@@ -100,6 +111,6 @@
       "createdAt": "2026-12-30T14:16:38.385Z"
     }
   ],
-  "last_updated": "2026-12-30T18:01:51.263Z",
+  "last_updated": "2026-12-31T10:12:27.855Z",
   "owner": "Alex Mwangi"
 }

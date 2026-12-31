@@ -59,7 +59,7 @@
     ]
   },
   "qa_health": {
-    "checkedAt": "2026-12-31T14:47:25.830Z",
+    "checkedAt": "2026-12-31T19:14:02.615Z",
     "healthy": false,
     "renderHealthOk": true,
     "renderDetail": "ok",
@@ -70,7 +70,7 @@
     "failedSites": []
   },
   "reddit_lead_auditor": {
-    "lastRunAt": "2026-12-31T14:47:28.471Z",
+    "lastRunAt": "2026-12-31T19:14:04.972Z",
     "newLeadsInLastRun": 0,
     "renderAuditedInLastRun": 0,
     "totalStoredLeads": 0

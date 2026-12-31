@@ -1,25 +1,163 @@
 {
   "tasks": [
-    {"id": "tsk_sales_1", "title": "Kenyan agency outreach list - pitch KES 8,000-15,000 trial bundles to 20 target agencies in Nairobi/Mombasa", "bot": "Sales", "column": "backlog", "status": "Needs Your OK"},
-    {"id": "tsk_sales_2", "title": "Follow up KES 500 single audit conversions via Paystack M-Pesa flow", "bot": "Sales", "column": "backlog", "status": "Needs Your OK"},
-    {"id": "tsk_social_1", "title": "X/LinkedIn/WhatsApp promo posts - 3 daily posts (07:00, 12:00, 18:00 EAT) with KES 500 audit offers", "bot": "Social Pilot", "column": "backlog", "status": "Needs Your OK"},
-    {"id": "tsk_social_2", "title": "WhatsApp broadcast to existing leads: KES 500 single audit landing page", "bot": "Social Pilot", "column": "backlog", "status": "Needs Your OK"},
-    {"id": "tsk_paystack_1", "title": "Audit KES 500 checkout conversion funnel - verify webhook → receipt → dashboard logging", "bot": "Paystack Ops", "column": "backlog", "status": "Needs Your OK"},
-    {"id": "tsk_paystack_2", "title": "Reconcile Paystack M-Pesa settlement reports with Render Postgres leads table", "bot": "Paystack Ops", "column": "backlog", "status": "Needs Your OK"},
-    {"id": "tsk_deploy_1", "title": "Verify client .pages.dev deployments - check all 5 live sites return 200 & SSL", "bot": "Deploy Engineer", "column": "backlog", "status": "Needs Your OK"},
-    {"id": "tsk_deploy_2", "title": "Audit white-label client repo sync status - ensure bldsmartkenya-ctrl repos are current", "bot": "Deploy Engineer", "column": "backlog", "status": "Needs Your OK"},
-    {"id": "tsk_garismart_1", "title": "Generate live Kenyan market audit brief - KRA CRSP depreciation tables for car importers", "bot": "GariSmart Specialist", "column": "backlog", "status": "Needs Your OK"},
-    {"id": "tsk_garismart_2", "title": "Produce 75-town SEO opportunity map for GariSmart with KEBS KS 1515:2000 compliance notes", "bot": "GariSmart Specialist", "column": "backlog", "status": "Needs Your OK"},
-    {"id": "tsk_shambashield_1", "title": "Generate live Kenyan market audit brief - ArdhiSasa title caveat screening for 10 plots in Kiambu", "bot": "ShambaShield Specialist", "column": "backlog", "status": "Needs Your OK"},
-    {"id": "tsk_shambashield_2", "title": "Produce stamp duty estimate guide for Nairobi/Mombasa land purchases at KES 500 audit price", "bot": "ShambaShield Specialist", "column": "backlog", "status": "Needs Your OK"},
-    {"id": "tsk_freight_1", "title": "Generate live Kenyan market audit brief - Mombasa port CFS fees & HS code checks for importers", "bot": "FreightCheck Specialist", "column": "backlog", "status": "Needs Your OK"},
-    {"id": "tsk_freight_2", "title": "Audit East Africa corridor haulage quotes - compare 3 quotes for 40ft container Mombasa-Nairobi", "bot": "FreightCheck Specialist", "column": "backlog", "status": "Needs Your OK"},
-    {"id": "tsk_leaseshield_1", "title": "Generate live Kenyan market audit brief - lease clause review for Nairobi CBD commercial spaces", "bot": "LeaseShield Specialist", "column": "backlog", "status": "Needs Your OK"},
-    {"id": "tsk_leaseshield_2", "title": "Produce CAM service charge compliance checklist for residential lettings at KES 500 audit price", "bot": "LeaseShield Specialist", "column": "backlog", "status": "Needs Your OK"},
-    {"id": "tsk_auditor_1", "title": "Audit KES 500 checkout conversion consistency across all 5 BuildSmart platform pages", "bot": "Auditor", "column": "backlog", "status": "Needs Your OK"},
-    {"id": "tsk_devops_1", "title": "Set up autonomous cron for bot execution pipeline - schedule /api/agent-loop runs every 6 hours", "bot": "DevOps", "column": "backlog", "status": "Needs Your OK"},
-    {"id": "tsk_auto_1", "title": "Automate task assignment and bot dispatch workflow - route new tasks to appropriate specialist bots", "bot": "Auto", "column": "backlog", "status": "Needs Your OK"},
-    {"id": "tsk_freight_3", "title": "Freight cost optimization - develop Kenyan importer pricing model for Mombasa-EA corridor", "bot": "Freight", "column": "backlog", "status": "Needs Your OK"},
-    {"id": "tsk_build_1", "title": "BuildSmart platform sprint - deliver KES 10,000 funnel activation module with Paystack integration", "bot": "Build", "column": "backlog", "status": "Needs Your OK"}
+    {
+      "id": "tsk_sales_1",
+      "title": "Kenyan agency outreach list - pitch KES 8,000-15,000 trial bundles to 20 target agencies in Nairobi/Mombasa",
+      "bot": "Sales",
+      "column": "blocked",
+      "status": "Needs Your OK",
+      "aiDraft": "[ERROR] API error: {\"type\":\"about:blank\",\"title\":\"Gone\",\"status\":410,\"detail\":\"The model 'meta/llama-3.3-70b-instruct' has reached its end of life on 2026-08-26T09:00:00Z and is no longer available.\"}",
+      "errorAt": "2026-12-31T00:38:51.631Z"
+    },
+    {
+      "id": "tsk_sales_2",
+      "title": "Follow up KES 500 single audit conversions via Paystack M-Pesa flow",
+      "bot": "Sales",
+      "column": "blocked",
+      "status": "Needs Your OK",
+      "aiDraft": "[ERROR] API error: {\"type\":\"about:blank\",\"title\":\"Gone\",\"status\":410,\"detail\":\"The model 'meta/llama-3.3-70b-instruct' has reached its end of life on 2026-08-26T09:00:00Z and is no longer available.\"}",
+      "errorAt": "2026-12-31T00:38:51.719Z"
+    },
+    {
+      "id": "tsk_social_1",
+      "title": "X/LinkedIn/WhatsApp promo posts - 3 daily posts (07:00, 12:00, 18:00 EAT) with KES 500 audit offers",
+      "bot": "Social Pilot",
+      "column": "blocked",
+      "status": "Needs Your OK",
+      "aiDraft": "[ERROR] API error: {\"type\":\"about:blank\",\"title\":\"Gone\",\"status\":410,\"detail\":\"The model 'meta/llama-3.3-70b-instruct' has reached its end of life on 2026-08-26T09:00:00Z and is no longer available.\"}",
+      "errorAt": "2026-12-31T00:38:51.727Z"
+    },
+    {
+      "id": "tsk_social_2",
+      "title": "WhatsApp broadcast to existing leads: KES 500 single audit landing page",
+      "bot": "Social Pilot",
+      "column": "blocked",
+      "status": "Needs Your OK",
+      "aiDraft": "[ERROR] API error: {\"type\":\"about:blank\",\"title\":\"Gone\",\"status\":410,\"detail\":\"The model 'meta/llama-3.3-70b-instruct' has reached its end of life on 2026-08-26T09:00:00Z and is no longer available.\"}",
+      "errorAt": "2026-12-31T00:38:51.734Z"
+    },
+    {
+      "id": "tsk_paystack_1",
+      "title": "Audit KES 500 checkout conversion funnel - verify webhook → receipt → dashboard logging",
+      "bot": "Paystack Ops",
+      "column": "blocked",
+      "status": "Needs Your OK",
+      "aiDraft": "[ERROR] API error: {\"type\":\"about:blank\",\"title\":\"Gone\",\"status\":410,\"detail\":\"The model 'meta/llama-3.3-70b-instruct' has reached its end of life on 2026-08-26T09:00:00Z and is no longer available.\"}",
+      "errorAt": "2026-12-31T00:38:51.741Z"
+    },
+    {
+      "id": "tsk_paystack_2",
+      "title": "Reconcile Paystack M-Pesa settlement reports with Render Postgres leads table",
+      "bot": "Paystack Ops",
+      "column": "blocked",
+      "status": "Needs Your OK",
+      "aiDraft": "[ERROR] API error: {\"type\":\"about:blank\",\"title\":\"Gone\",\"status\":410,\"detail\":\"The model 'meta/llama-3.3-70b-instruct' has reached its end of life on 2026-08-26T09:00:00Z and is no longer available.\"}",
+      "errorAt": "2026-12-31T00:38:51.748Z"
+    },
+    {
+      "id": "tsk_deploy_1",
+      "title": "Verify client .pages.dev deployments - check all 5 live sites return 200 & SSL",
+      "bot": "Deploy Engineer",
+      "column": "backlog",
+      "status": "Needs Your OK"
+    },
+    {
+      "id": "tsk_deploy_2",
+      "title": "Audit white-label client repo sync status - ensure bldsmartkenya-ctrl repos are current",
+      "bot": "Deploy Engineer",
+      "column": "backlog",
+      "status": "Needs Your OK"
+    },
+    {
+      "id": "tsk_garismart_1",
+      "title": "Generate live Kenyan market audit brief - KRA CRSP depreciation tables for car importers",
+      "bot": "GariSmart Specialist",
+      "column": "backlog",
+      "status": "Needs Your OK"
+    },
+    {
+      "id": "tsk_garismart_2",
+      "title": "Produce 75-town SEO opportunity map for GariSmart with KEBS KS 1515:2000 compliance notes",
+      "bot": "GariSmart Specialist",
+      "column": "backlog",
+      "status": "Needs Your OK"
+    },
+    {
+      "id": "tsk_shambashield_1",
+      "title": "Generate live Kenyan market audit brief - ArdhiSasa title caveat screening for 10 plots in Kiambu",
+      "bot": "ShambaShield Specialist",
+      "column": "backlog",
+      "status": "Needs Your OK"
+    },
+    {
+      "id": "tsk_shambashield_2",
+      "title": "Produce stamp duty estimate guide for Nairobi/Mombasa land purchases at KES 500 audit price",
+      "bot": "ShambaShield Specialist",
+      "column": "backlog",
+      "status": "Needs Your OK"
+    },
+    {
+      "id": "tsk_freight_1",
+      "title": "Generate live Kenyan market audit brief - Mombasa port CFS fees & HS code checks for importers",
+      "bot": "FreightCheck Specialist",
+      "column": "backlog",
+      "status": "Needs Your OK"
+    },
+    {
+      "id": "tsk_freight_2",
+      "title": "Audit East Africa corridor haulage quotes - compare 3 quotes for 40ft container Mombasa-Nairobi",
+      "bot": "FreightCheck Specialist",
+      "column": "backlog",
+      "status": "Needs Your OK"
+    },
+    {
+      "id": "tsk_leaseshield_1",
+      "title": "Generate live Kenyan market audit brief - lease clause review for Nairobi CBD commercial spaces",
+      "bot": "LeaseShield Specialist",
+      "column": "backlog",
+      "status": "Needs Your OK"
+    },
+    {
+      "id": "tsk_leaseshield_2",
+      "title": "Produce CAM service charge compliance checklist for residential lettings at KES 500 audit price",
+      "bot": "LeaseShield Specialist",
+      "column": "backlog",
+      "status": "Needs Your OK"
+    },
+    {
+      "id": "tsk_auditor_1",
+      "title": "Audit KES 500 checkout conversion consistency across all 5 BuildSmart platform pages",
+      "bot": "Auditor",
+      "column": "backlog",
+      "status": "Needs Your OK"
+    },
+    {
+      "id": "tsk_devops_1",
+      "title": "Set up autonomous cron for bot execution pipeline - schedule /api/agent-loop runs every 6 hours",
+      "bot": "DevOps",
+      "column": "backlog",
+      "status": "Needs Your OK"
+    },
+    {
+      "id": "tsk_auto_1",
+      "title": "Automate task assignment and bot dispatch workflow - route new tasks to appropriate specialist bots",
+      "bot": "Auto",
+      "column": "backlog",
+      "status": "Needs Your OK"
+    },
+    {
+      "id": "tsk_freight_3",
+      "title": "Freight cost optimization - develop Kenyan importer pricing model for Mombasa-EA corridor",
+      "bot": "Freight",
+      "column": "backlog",
+      "status": "Needs Your OK"
+    },
+    {
+      "id": "tsk_build_1",
+      "title": "BuildSmart platform sprint - deliver KES 10,000 funnel activation module with Paystack integration",
+      "bot": "Build",
+      "column": "backlog",
+      "status": "Needs Your OK"
+    }
   ]
 }

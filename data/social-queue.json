@@ -8,7 +8,8 @@
       "link": "https://buildsmart-kenya.pages.dev",
       "status": "queued",
       "createdAt": "2026-12-30T07:00:00.000Z",
-      "publishedAt": null
+      "publishedAt": null,
+      "lastAttemptError": "Authenticating with OAuth 2.0 Application-Only is forbidden for this endpoint.  Supported authentication types are [OAuth 1.0a User Context, OAuth 2.0 User Context]."
     },
     {
       "id": "post_gari_li_1",
@@ -18,7 +19,8 @@
       "link": "https://gari-smart.pages.dev",
       "status": "queued",
       "createdAt": "2026-12-30T07:05:00.000Z",
-      "publishedAt": null
+      "publishedAt": null,
+      "lastAttemptError": "Invalid access token"
     },
     {
       "id": "post_shamba_wa_1",
@@ -26,9 +28,12 @@
       "channel": "whatsapp",
       "content": "Quick Land Check: Buying a plot in Kenya? Screen title caveats, stamp duty & ArdhiSasa readiness for KES 500 before signing: https://shambashield.pages.dev",
       "link": "https://shambashield.pages.dev",
-      "status": "queued",
+      "status": "published",
       "createdAt": "2026-12-30T07:10:00.000Z",
-      "publishedAt": null
+      "publishedAt": "2026-12-31T00:38:52.817Z",
+      "publishMethod": "webhook",
+      "externalPostId": "wh_1798677532817",
+      "slot": "2026-12-31_0700"
     },
     {
       "id": "post_freight_fb_1",
@@ -36,9 +41,19 @@
       "channel": "facebook",
       "content": "Shipping goods to Mombasa? Estimate sea/air freight, port clearing & 16% VAT in 60 seconds with FreightCheck (KES 500 instant audit or KES 10,000 agency funnel).\nhttps://freight-61x.pages.dev\nWhatsApp: +254 740 692 214",
       "link": "https://freight-61x.pages.dev",
-      "status": "queued",
+      "status": "published",
       "createdAt": "2026-12-30T07:15:00.000Z",
-      "publishedAt": null
+      "publishedAt": "2026-12-31T00:38:52.477Z",
+      "publishMethod": "webhook",
+      "externalPostId": "wh_1798677532477",
+      "slot": "2026-12-31_0700"
     }
-  ]
+  ],
+  "totalQueued": 2,
+  "totalPublished": 2,
+  "lastGenerated": "2026-12-31T00:38:52.008Z",
+  "lastPublishedSlots": [
+    "2026-12-31_0700"
+  ],
+  "lastPublishAttempt": "2026-12-31T00:38:52.817Z"
 }

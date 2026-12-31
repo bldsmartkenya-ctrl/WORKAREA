@@ -1,6 +1,15 @@
 {
   "tasks": [
     {
+      "id": "tsk_qa_alert_1798711833648",
+      "title": "ALERT: QA Health Check failed (Audit check)",
+      "bot": "Keeper",
+      "column": "blocked",
+      "status": "Needs Your OK",
+      "aiDraft": "Checked: 2026-12-31T10:10:32.390Z\nRender /health: ok\nSynthetic Audit: HTTP 400 {\"detail\":\"Provide x-agent-wallet (AI agents, testnet USDC) or x-customer-email (humans, KES via Paystack).\"}\nFailed Sites: []",
+      "createdAt": "2026-12-31T10:10:32.390Z"
+    },
+    {
       "id": "tsk_qa_alert_1798702930552",
       "title": "ALERT: QA Health Check failed (Audit check)",
       "bot": "Keeper",

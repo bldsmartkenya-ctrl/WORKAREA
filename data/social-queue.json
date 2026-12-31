@@ -42,10 +42,11 @@
       "channel": "linkedin",
       "content": "Kenyan car importers & dealers: verify KRA CRSP valuations and the 8-year KEBS KS 1515:2000 rule before paying a deposit. Instant KES 500 import duty audit now live.\nhttps://gari-smart.pages.dev | White-label Funnels from KES 10,000",
       "link": "https://gari-smart.pages.dev",
-      "status": "queued",
+      "status": "published",
       "createdAt": "2026-12-30T07:05:00.000Z",
-      "publishedAt": null,
-      "lastAttemptError": "Invalid access token"
+      "publishedAt": "2026-12-31T05:48:05.866Z",
+      "lastAttemptError": "Invalid access token",
+      "publishMethod": "manual_mark"
     },
     {
       "id": "post_shamba_wa_1",
@@ -74,11 +75,11 @@
       "slot": "2026-12-31_0700"
     }
   ],
-  "totalQueued": 1,
-  "totalPublished": 5,
+  "totalQueued": 0,
+  "totalPublished": 6,
   "lastGenerated": "2026-12-31T00:38:52.008Z",
   "lastPublishedSlots": [
     "2026-12-31_0700"
   ],
-  "lastPublishAttempt": "2026-12-31T05:22:33.153Z"
+  "lastPublishAttempt": "2026-12-31T05:48:05.866Z"
 }

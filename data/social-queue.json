@@ -6,10 +6,11 @@
       "channel": "facebook",
       "content": "Contractor BOQ checks & solar sizing across 50 Kenyan towns made simple! For KES 10,000, activate the BuildSmart White-Label Funnel and get precise, town-verified project data instantly. Stop guessing, start building. WhatsApp +254 740 692 214 now: https://buildsmart-kenya.pages.dev",
       "link": "https://buildsmart-kenya.pages.dev",
-      "status": "queued",
+      "status": "published",
       "generatedBy": "Social Pilot",
       "createdAt": "2026-12-31T09:13:21.153Z",
-      "publishedAt": null
+      "publishedAt": "2026-12-31T09:30:31.397Z",
+      "publishMethod": "webhook"
     },
     {
       "id": "auto_facebook_1798707698489_0",
@@ -137,12 +138,12 @@
       "slot": "2026-12-31_0700"
     }
   ],
-  "totalQueued": 2,
-  "totalPublished": 9,
+  "totalQueued": 1,
+  "totalPublished": 10,
   "lastGenerated": "2026-12-31T09:13:21.153Z",
   "lastPublishedSlots": [
     "2026-12-31_1200",
     "2026-12-31_0700"
   ],
-  "lastPublishAttempt": "2026-12-31T09:29:44.978Z"
+  "lastPublishAttempt": "2026-12-31T09:30:31.397Z"
 }

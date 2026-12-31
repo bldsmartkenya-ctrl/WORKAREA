@@ -6,10 +6,11 @@
       "channel": "facebook",
       "content": "This sample ER quote totals $3,035 for minimal US emergency care, exposing billing opacity.  \nBuildSmart Kenya breaks down hidden costs: https://buildsmart-kenya.pages.dev  \nWhatsApp +254 740 692 214 to audit your medical bills.  \nThis is an example only.",
       "link": "https://buildsmart-kenya.pages.dev",
-      "status": "queued",
+      "status": "published",
       "generatedBy": "Content Factory (06)",
       "createdAt": "2026-12-31T01:29:33.314Z",
-      "publishedAt": null
+      "publishedAt": "2026-12-31T05:22:16.222Z",
+      "publishMethod": "manual_mark"
     },
     {
       "id": "factory_tiktok_1798680573315",
@@ -71,11 +72,11 @@
       "slot": "2026-12-31_0700"
     }
   ],
-  "totalQueued": 4,
-  "totalPublished": 2,
+  "totalQueued": 3,
+  "totalPublished": 3,
   "lastGenerated": "2026-12-31T00:38:52.008Z",
   "lastPublishedSlots": [
     "2026-12-31_0700"
   ],
-  "lastPublishAttempt": "2026-12-31T00:38:52.817Z"
+  "lastPublishAttempt": "2026-12-31T05:22:16.222Z"
 }

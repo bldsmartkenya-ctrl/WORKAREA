@@ -6,10 +6,11 @@
       "channel": "linkedin",
       "content": "Kenyan property agents, hidden title red-flags on ArdhiSasa are killing deals. 🛡️ ShambaShield gives you instant screening & stamp duty verification to protect every transaction.  \n👉 KES 8,000-15,000 Agency Trial Bundle  \n📲 WhatsApp +254 740 692 214 now or grab it at https://shambashield.pages.dev",
       "link": "https://shambashield.pages.dev",
-      "status": "queued",
+      "status": "published",
       "generatedBy": "Social Pilot",
       "createdAt": "2026-12-31T09:46:26.619Z",
-      "publishedAt": null
+      "publishedAt": "2026-12-31T10:07:46.050Z",
+      "publishMethod": "webhook"
     },
     {
       "id": "auto_facebook_1798710365338_0",
@@ -161,12 +162,12 @@
       "slot": "2026-12-31_0700"
     }
   ],
-  "totalQueued": 2,
-  "totalPublished": 11,
+  "totalQueued": 1,
+  "totalPublished": 12,
   "lastGenerated": "2026-12-31T09:46:26.619Z",
   "lastPublishedSlots": [
     "2026-12-31_1200",
     "2026-12-31_0700"
   ],
-  "lastPublishAttempt": "2026-12-31T10:05:47.381Z"
+  "lastPublishAttempt": "2026-12-31T10:07:46.050Z"
 }

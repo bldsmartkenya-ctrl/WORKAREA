@@ -1,6 +1,6 @@
 /**
  * Cloudflare Pages Function: /api/clone-repo
- * POST { sourceRepo, targetRepo, clientName, template, githubToken, cloudflareAccountId?, cloudflareApiToken? }
+ * POST { sourceRepo, targetRepo, clientName, template, whatsappNumber? }
  * Creates targetRepo under buildsmartkenya-agents with auto_init: true,
  * generates a tailored standalone mobile index.html matching the chosen template
  * (calculator, red-flag scanner, SEO landing page, WhatsApp funnel, or AI Q&A widget)
@@ -8,12 +8,7 @@
  * Git-connected Cloudflare Pages project and triggers a production deployment,
  * returns { ok, repoUrl, liveUrl, cfStatus, cfError, template, priceKes }
  */
-const CORS = {
-  'Content-Type': 'application/json',
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, Authorization'
-};
+import { adminJson, corsHeaders, requireAdmin } from './_admin.js';
 
 const GH_API = 'https://api.github.com';
 const ORG = 'buildsmartkenya-agents';
@@ -138,26 +133,24 @@ function formatCloudflareGitError(cfPayload, fallbackStatus) {
 }
 
 export async function onRequestPost(context) {
+  const { request, env = {} } = context;
+  const json = (data, status = 200) => adminJson(request, data, status);
+  const denied = requireAdmin(request, env);
+  if (denied) return json({ ok: false, error: denied.error }, denied.status);
+
   try {
-    const body = await context.request.json();
-    const env = context.env || {};
+    const body = await request.json();
     const {
       sourceRepo = '',
       targetRepo = '',
       clientName = '',
       template = '',
-      githubToken = '',
-      cloudflareAccountId = '',
-      cloudflareApiToken = '',
-      cfAccountId = '',
-      cfToken = '',
       whatsappNumber = '254740692214'
     } = body;
 
-    // Fallback to server environment variables
-    const ghToken = githubToken || env.GITHUB_TOKEN;
-    const accountId = cloudflareAccountId || cfAccountId || env.CLOUDFLARE_ACCOUNT_ID;
-    const cfTokenResolved = cloudflareApiToken || cfToken || env.CLOUDFLARE_API_TOKEN;
+    const ghToken = env.GITHUB_TOKEN;
+    const accountId = env.CLOUDFLARE_ACCOUNT_ID;
+    const cfTokenResolved = env.CLOUDFLARE_API_TOKEN;
 
     if (!sourceRepo || !targetRepo) {
       return json({ ok: false, error: 'Missing required: sourceRepo and targetRepo' }, 400);
@@ -168,7 +161,7 @@ export async function onRequestPost(context) {
     }
 
     if (!accountId || !cfTokenResolved) {
-      return json({ ok: false, error: 'Cloudflare accountId and apiToken required (body or server env CLOUDFLARE_ACCOUNT_ID / CLOUDFLARE_API_TOKEN)' }, 400);
+      return json({ ok: false, error: 'CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN must be configured server-side.' }, 503);
     }
 
     // Validate template
@@ -191,6 +184,9 @@ export async function onRequestPost(context) {
     // Use provided targetRepo, or fall back to clean slug from clientName
     // This enforces clean client URLs: kenya-rift -> https://kenya-rift.pages.dev
     const effectiveTargetRepo = targetRepo || cleanSlug;
+    if (!/^[a-z0-9](?:[a-z0-9-]{0,98}[a-z0-9])?$/.test(effectiveTargetRepo)) {
+      return json({ ok: false, error: 'Target repository name is invalid.' }, 400);
+    }
 
     async function gh(path, opts = {}) {
       const res = await fetch(`${GH_API}${path}`, { ...opts, headers: { ...headers, ...(opts.headers || {}) } });
@@ -388,7 +384,7 @@ export async function onRequestPost(context) {
     const encodedContent = btoa(unescape(encodeURIComponent(JSON.stringify({
       projects: existingProjects,
       last_updated: new Date().toISOString(),
-      owner: 'Alex Mwangi'
+      owner: 'BuildSmart Systems team'
     }, null, 2))));
 
     await gh(`/repos/bldsmartkenya-ctrl/WORKAREA/contents/data/client-projects.json`, {
@@ -426,12 +422,11 @@ export async function onRequestPost(context) {
   }
 }
 
-export async function onRequestOptions() {
-  return new Response(null, { status: 204, headers: CORS });
-}
-
-function json(data, status = 200) {
-  return new Response(JSON.stringify(data), { status, headers: CORS });
+export async function onRequestOptions(context) {
+  return new Response(null, {
+    status: 204,
+    headers: corsHeaders(context.request, 'POST, OPTIONS'),
+  });
 }
 
 function escapeHtml(text) {

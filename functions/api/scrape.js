@@ -14,15 +14,15 @@
  * Prometheus metrics exposed at /api/metrics
  */
 
-const CORS = {
-  'Content-Type': 'application/json',
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, Authorization, x-api-key'
-};
+import { adminJson, corsHeaders, requireAdmin } from './_admin.js';
 
 const NIM_URL = 'https://integrate.api.nvidia.com/v1/chat/completions';
-const DEFAULT_MODEL = 'nvidia/nemotron-3.5-lightning-30b-a3b';
+const MODELS = [
+  'nvidia/nemotron-3-super-120b-a12b',
+  'meta/llama-3.3-70b-instruct',
+  'nvidia/nemotron-3.5-lightning-30b-a3b',
+  'nvidia/nemotron-3-ultra-550b-a55b'
+];
 
 export async function onRequestPost(context) {
   return handleScrape(context);
@@ -33,11 +33,15 @@ export async function onRequestGet(context) {
 }
 
 async function handleScrape(context) {
+  const { request, env = {} } = context;
+  const denied = requireAdmin(request, env);
+  if (denied) return adminJson(request, { error: denied.error }, denied.status, 'GET, POST, OPTIONS');
+  const json = (data, status = 200) => adminJson(request, data, status, 'GET, POST, OPTIONS');
   try {
+    const scrapeStartedAt = Date.now();
     const { searchParams } = new URL(context.request.url);
     let url = searchParams.get('url');
     let extractPrompt = searchParams.get('extractPrompt');
-    let apiKey = searchParams.get('apiKey') || '';
     let mode = searchParams.get('mode') || 'inspect';
 
     if (context.request.method === 'POST') {
@@ -45,13 +49,23 @@ async function handleScrape(context) {
         const body = await context.request.json();
         url = body.url || url;
         extractPrompt = body.extractPrompt || extractPrompt;
-        apiKey = body.apiKey || apiKey;
         mode = body.mode || mode;
       } catch { /* ignore invalid JSON body */ }
     }
 
     if (!url) {
       return json({ error: 'Missing required parameter: url' }, 400);
+    }
+    if (!env.NVIDIA_API_KEY) {
+      return json({ error: 'NVIDIA_API_KEY must be configured server-side.' }, 503);
+    }
+    const target = new URL(url);
+    if (!['http:', 'https:'].includes(target.protocol) ||
+      target.hostname === 'localhost' ||
+      target.hostname.endsWith('.local') ||
+      /^(127\.|10\.|192\.168\.|169\.254\.|0\.)/.test(target.hostname) ||
+      /^172\.(1[6-9]|2\d|3[01])\./.test(target.hostname)) {
+      return json({ error: 'Only publicly routable HTTP(S) URLs are allowed.' }, 400);
     }
 
     // Fetch the live webpage server-side (bypassing CORS)
@@ -126,27 +140,6 @@ async function handleScrape(context) {
     };
 
     // Resolve NVIDIA API key
-    const nvidiaApiKey =
-      context.env?.NVIDIA_API_KEY ||
-      apiKey ||
-      context.request.headers.get('x-api-key') ||
-      '';
-
-    // If no API key, return raw extraction
-    if (!nvidiaApiKey) {
-      return json({
-        ...extraction,
-        _raw_text: textContent.substring(0, 5000),
-        note: 'Returned raw extracted webpage data. Add NVIDIA_API_KEY in Manage tab for AI-powered analysis.',
-        _metrics: {
-          fetch_latency_ms: 0,
-          ai_analysis: false,
-          pricing_figures_count: extraction._pricing_length,
-          contact_count: extraction._contacts.phones.length + extraction._contacts.emails.length
-        }
-      });
-    }
-
     // Build mode-specific prompt for NIM
     let prompt;
     if (mode === 'benchmark') {
@@ -158,38 +151,37 @@ async function handleScrape(context) {
     }
 
     // Call NVIDIA NIM
-    const nimResponse = await fetch(NIM_URL, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${nvidiaApiKey}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        model: DEFAULT_MODEL,
-        stream: false,
-        max_tokens: 3000,
-        messages: [
-          {
-            role: 'system',
-            content: 'You are Caspian, an autonomous research agent for BuildSmart Systems (Nairobi, Kenya). You extract structured business intelligence from web content for the Kenyan market. You know BuildSmart Kenya, GariSmart, Freight & Clearing, ShambaShield, and LEASE platforms. You understand KES pricing, KEBS 8-year rule, KRA customs, NEMA compliance, and Kenyan business regulations. Output ONLY valid JSON. No markdown fences, no conversational text.'
-          },
-          { role: 'user', content: prompt }
-        ]
-      })
-    });
-
-    if (!nimResponse.ok) {
-      const errText = await nimResponse.text();
-      console.error('NIM API error:', errText);
-      // Return extraction even if AI fails
-      return json({
-        ...extraction,
-        _ai_error: `NIM API returned ${nimResponse.status}`,
-        _raw_text: textContent.substring(0, 3000)
+    let nimResponse;
+    let nimData;
+    for (const model of MODELS) {
+      nimResponse = await fetch(NIM_URL, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${env.NVIDIA_API_KEY}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          model,
+          stream: false,
+          max_tokens: 3000,
+          messages: [
+            {
+              role: 'system',
+              content: 'You are Caspian, an autonomous research agent for BuildSmart Systems (Nairobi, Kenya). You extract structured business intelligence from web content for the Kenyan market. You know BuildSmart Kenya, GariSmart, Freight & Clearing, ShambaShield, and LEASE platforms. You understand KES pricing, KEBS 8-year rule, KRA customs, NEMA compliance, and Kenyan business regulations. Output ONLY valid JSON. No markdown fences, no conversational text.'
+            },
+            { role: 'user', content: prompt }
+          ]
+        })
       });
+      nimData = await nimResponse.json().catch(() => ({}));
+      if (nimResponse.ok || ![400, 404, 410].includes(nimResponse.status)) break;
     }
 
-    const nimData = await nimResponse.json();
+    if (!nimResponse.ok) {
+      console.error('NIM API error:', nimData?.error?.message || `HTTP ${nimResponse.status}`);
+      return json({ error: nimData?.error?.message || `NIM API returned ${nimResponse.status}` }, 502);
+    }
+
     const aiContent = nimData.choices?.[0]?.message?.content || '{}';
 
     // Try to parse as JSON
@@ -208,16 +200,16 @@ async function handleScrape(context) {
     return json({
       ...extraction,
       _ai_analysis: structuredResult,
-      _ai_model: DEFAULT_MODEL,
+      _ai_model: nimData.model || MODELS.find(model => model === nimData.model) || MODELS[0],
       _metrics: {
-        fetch_latency_ms: Date.now() - scrape_start,
+        fetch_latency_ms: Date.now() - scrapeStartedAt,
         ai_analysis: true,
-        pricing_figures_count: extraction._pricing_length,
+        pricing_figures_count: extraction._pricing_count,
         contact_count: extraction._contacts.phones.length + extraction._contacts.emails.length,
         nim_status: nimResponse.status
-              }
-            })
-          } catch (error) {
+      }
+    });
+  } catch (error) {
     console.error('Scrape function error:', error);
     return json({ error: error.message }, 500);
   }
@@ -531,10 +523,6 @@ Provide JSON with:
 Output ONLY valid JSON.`;
 }
 
-export async function onRequestOptions() {
-  return new Response(null, { status: 204, headers: CORS });
-}
-
-function json(data, status = 200) {
-  return new Response(JSON.stringify(data), { status, headers: CORS });
+export async function onRequestOptions({ request }) {
+  return new Response(null, { status: 204, headers: corsHeaders(request, 'GET, POST, OPTIONS') });
 }

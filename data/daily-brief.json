@@ -1,6 +1,6 @@
 {
   "date": "2026-12-31",
-  "principal": "Alex Mwangi",
+  "principal": "BuildSmart Systems team",
   "location": "Nairobi / Kiambu, Kenya",
   "summary": "All 5 BuildSmart Systems properties are live on Cloudflare Pages. Render API (global-auditor-api.onrender.com) is configured for KES 500 instant Paystack audits and webhook lead logging.",
   "kes_priorities": [

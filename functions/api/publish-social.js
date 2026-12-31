@@ -1,6 +1,6 @@
 /**
  * Cloudflare Pages Function: /api/publish-social
- * POST { postId?, post?, githubToken?, facebookPageId?, facebookPageAccessToken? }
+ * POST { postId?, post? }
  * Publishes a queued or direct social post via configured credentials.
  *
  * Environment Variables (Cloudflare Pages):
@@ -15,45 +15,45 @@
  * Marks queued posts as "published" with timestamp in data/social-queue.json via GitHub API.
  */
 
-const CORS = {
-  'Content-Type': 'application/json',
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, Authorization'
-};
+import { adminJson, corsHeaders, requireAdmin } from './_admin.js';
 
 const GH_API = 'https://api.github.com';
 const REPO = 'bldsmartkenya-ctrl/WORKAREA';
 const QUEUE_PATH = 'data/social-queue.json';
 
 export async function onRequestPost(context) {
+  const { request, env = {} } = context;
+  const json = (data, status = 200) =>
+    adminJson(request, data, status, 'GET, POST, OPTIONS');
+  const denied = requireAdmin(request, env);
+  if (denied) return json({ error: denied.error }, denied.status);
+
   try {
-    const body = await context.request.json();
+    const body = await request.json();
     const {
       postId,
-      post: directPost = null,
-      githubToken = '',
-      facebookPageId = '',
-      facebookPageAccessToken = ''
+      post: directPost = null
     } = body;
 
-    const env = context.env || {};
     const SOCIAL_WEBHOOK_URL = env.SOCIAL_WEBHOOK_URL || '';
     const X_BEARER_TOKEN = env.X_BEARER_TOKEN || '';
     const LINKEDIN_ACCESS_TOKEN = env.LINKEDIN_ACCESS_TOKEN || '';
     const LINKEDIN_AUTHOR_URN = env.LINKEDIN_AUTHOR_URN || 'me';
-    const FACEBOOK_PAGE_ID = facebookPageId || env.FACEBOOK_PAGE_ID || '';
-    const FACEBOOK_PAGE_ACCESS_TOKEN = facebookPageAccessToken || env.FACEBOOK_PAGE_ACCESS_TOKEN || '';
+    const FACEBOOK_PAGE_ID = env.FACEBOOK_PAGE_ID || '';
+    const FACEBOOK_PAGE_ACCESS_TOKEN = env.FACEBOOK_PAGE_ACCESS_TOKEN || '';
 
     if (!postId && (!directPost || !directPost.content)) {
       return json({ error: 'Missing required: postId or post.content' }, 400);
+    }
+    if (postId && !env.GITHUB_TOKEN) {
+      return json({ error: 'GITHUB_TOKEN must be configured server-side to publish queued posts.' }, 503);
     }
 
     const headers = {
       'Accept': 'application/vnd.github.v3+json',
       'User-Agent': 'BuildSmart-Agent/1.0'
     };
-    if (githubToken) headers['Authorization'] = `Bearer ${githubToken}`;
+    if (env.GITHUB_TOKEN) headers['Authorization'] = `Bearer ${env.GITHUB_TOKEN}`;
 
     let fileSha = '';
     let queueContent = {};
@@ -210,19 +210,13 @@ export async function onRequestPost(context) {
       (post.channel === 'linkedin' && Boolean(LINKEDIN_ACCESS_TOKEN)) ||
       (post.channel === 'facebook' && Boolean(FACEBOOK_PAGE_ID && FACEBOOK_PAGE_ACCESS_TOKEN));
 
-    // If no publisher configured for queue items, mark as published manually; direct API posts require credentials
     if (!published && !hasChannelCredential) {
-      if (!postId && post.channel === 'facebook') {
-        return json({
-          error: 'Add your Facebook Page ID and Page Access Token in Social Studio (or set FACEBOOK_PAGE_ID / FACEBOOK_PAGE_ACCESS_TOKEN) to auto-publish via API.',
-          postId: null,
-          platform: post.platform,
-          channel: post.channel
-        }, 400);
-      }
-      published = true;
-      publishMethod = 'manual_mark';
-      publishResult = { method: 'manual_mark', note: 'No credentials configured — marked published manually' };
+      return json({
+        error: 'No server-side publisher is configured for this channel.',
+        postId: postId || null,
+        platform: post.platform,
+        channel: post.channel
+      }, 503);
     }
 
     if (!published) {
@@ -304,14 +298,19 @@ export async function onRequestPost(context) {
 }
 
 export async function onRequestGet(context) {
+  const { request, env = {} } = context;
+  const json = (data, status = 200) =>
+    adminJson(request, data, status, 'GET, POST, OPTIONS');
+  const denied = requireAdmin(request, env);
+  if (denied) return json({ error: denied.error }, denied.status);
+
   // Return current queue status
   try {
     const headers = {
       'Accept': 'application/vnd.github.v3+json',
       'User-Agent': 'BuildSmart-Agent/1.0'
     };
-    const githubToken = context.request.headers.get('Authorization')?.replace('Bearer ', '') || '';
-    if (githubToken) headers['Authorization'] = `Bearer ${githubToken}`;
+    if (env.GITHUB_TOKEN) headers['Authorization'] = `Bearer ${env.GITHUB_TOKEN}`;
 
     const res = await fetch(`${GH_API}/repos/${REPO}/contents/${QUEUE_PATH}`, { headers });
     if (!res.ok) {
@@ -330,12 +329,11 @@ export async function onRequestGet(context) {
   }
 }
 
-export async function onRequestOptions() {
-  return new Response(null, { status: 204, headers: CORS });
-}
-
-function json(data, status = 200) {
-  return new Response(JSON.stringify(data), { status, headers: CORS });
+export async function onRequestOptions(context) {
+  return new Response(null, {
+    status: 204,
+    headers: corsHeaders(context.request, 'GET, POST, OPTIONS'),
+  });
 }
 
 function decodeBase64(b64) {

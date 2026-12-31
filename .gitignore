@@ -1,1 +1,13 @@
-nul
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.wrangler/
+.dev.vars
+.dev.vars.*
+*.credentials.json
+credentials.json
+service-account*.json
+node_modules/
+dist/

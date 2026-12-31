@@ -27,7 +27,7 @@
     },
     {
       "parameters": {
-        "sendTo": "bldsmartkenya@gmail.com",
+        "sendTo": "{{BUSINESS_SUPPORT_EMAIL}}",
         "subject": "=n8n error: {{ $json.workflow.name }}",
         "message": "=Workflow: {{ $json.workflow.name }}\nNode: {{ $json.execution.lastNodeExecuted }}\nError: {{ $json.execution.error.message }}\nExecution: {{ $json.execution.url }}",
         "options": {}

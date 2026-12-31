@@ -1,16 +1,11 @@
 /**
  * Cloudflare Pages Function: /api/code-search
- * POST { keyword, githubToken, repos (optional array) }
+ * POST { keyword, repos (optional array) }
  * Searches across all bldsmartkenya-ctrl repositories via GitHub Code Search API.
  * Returns matching file paths, line snippets, and repository names.
  */
 
-const CORS = {
-  'Content-Type': 'application/json',
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, Authorization'
-};
+import { adminJson, corsHeaders, requireAdmin } from './_admin.js';
 
 const GH_API = 'https://api.github.com';
 const ORG = 'bldsmartkenya-ctrl';
@@ -30,28 +25,33 @@ const DEFAULT_REPOS = [
 ];
 
 export async function onRequestPost(context) {
+  const { request, env = {} } = context;
+  const denied = requireAdmin(request, env);
+  if (denied) return adminJson(request, { error: denied.error }, denied.status, 'GET, POST, OPTIONS');
   try {
-    const body = await context.request.json();
+    const body = await request.json();
     const {
       keyword = '',
-      githubToken = '',
       repos = null,
       maxResults = 30
     } = body;
 
     if (!keyword) {
-      return json({ error: 'Missing required: keyword' }, 400);
+      return adminJson(request, { error: 'Missing required: keyword' }, 400, 'GET, POST, OPTIONS');
     }
 
     const headers = {
       'Accept': 'application/vnd.github.v3+json',
-      'User-Agent': 'Caspian-Search/1.0'
+      'User-Agent': 'Caspian-Search/1.0',
+      ...(env.GITHUB_TOKEN ? { 'Authorization': `Bearer ${env.GITHUB_TOKEN}` } : {})
     };
-    if (githubToken) {
-      headers['Authorization'] = `Bearer ${githubToken}`;
+    if (!env.GITHUB_TOKEN) {
+      return adminJson(request, { error: 'GITHUB_TOKEN must be configured server-side.' }, 503, 'GET, POST, OPTIONS');
     }
 
-    const searchRepos = repos || DEFAULT_REPOS;
+    const searchRepos = Array.isArray(repos)
+      ? repos.filter(repo => DEFAULT_REPOS.includes(repo))
+      : DEFAULT_REPOS;
     const allResults = [];
     const repoErrors = [];
 
@@ -96,7 +96,7 @@ export async function onRequestPost(context) {
 
     // If we have a token, try to fetch actual file content for top results
     let enrichedResults = limited;
-    if (githubToken && limited.length > 0 && limited.length <= 10) {
+    if (limited.length > 0 && limited.length <= 10) {
       enrichedResults = [];
       for (const result of limited) {
         try {
@@ -140,7 +140,7 @@ export async function onRequestPost(context) {
       }
     }
 
-    return json({
+    return adminJson(request, {
       success: true,
       keyword,
       org: ORG,
@@ -149,32 +149,32 @@ export async function onRequestPost(context) {
       results: enrichedResults,
       repo_errors: repoErrors.length > 0 ? repoErrors : undefined,
       searched_at: new Date().toISOString()
-    });
+    }, 200, 'GET, POST, OPTIONS');
 
   } catch (error) {
-    return json({ error: error.message || 'Code search internal error' }, 500);
+    return adminJson(request, { error: error.message || 'Code search internal error' }, 500, 'GET, POST, OPTIONS');
   }
 }
 
 export async function onRequestGet(context) {
+  const { request, env = {} } = context;
+  const denied = requireAdmin(request, env);
+  if (denied) return adminJson(request, { error: denied.error }, denied.status, 'GET, POST, OPTIONS');
   const url = new URL(context.request.url);
   const keyword = url.searchParams.get('q') || url.searchParams.get('keyword') || '';
-  const token = url.searchParams.get('token') || '';
   if (!keyword) {
-    return json({ error: 'Missing keyword parameter (q or keyword)' }, 400);
+    return adminJson(request, { error: 'Missing keyword parameter (q or keyword)' }, 400, 'GET, POST, OPTIONS');
   }
   return onRequestPost({
-    request: new Request('https://internal/api/code-search', {
+    request: new Request(request.url, {
       method: 'POST',
-      body: JSON.stringify({ keyword, githubToken: token })
-    })
+      headers: request.headers,
+      body: JSON.stringify({ keyword })
+    }),
+    env
   });
 }
 
-export async function onRequestOptions() {
-  return new Response(null, { status: 204, headers: CORS });
-}
-
-function json(data, status = 200) {
-  return new Response(JSON.stringify(data), { status, headers: CORS });
+export async function onRequestOptions({ request }) {
+  return new Response(null, { status: 204, headers: corsHeaders(request, 'GET, POST, OPTIONS') });
 }

@@ -1,39 +1,48 @@
 /**
  * Cloudflare Pages Function: /api/agent-loop
- * POST { goal, agentPrompt, githubToken, nvidiaKey, model, repo }
+ * POST { goal, agentPrompt, repo, branch, maxSteps }
  * Executes up to 6 autonomous server-side steps against GitHub REST API + NVIDIA NIM.
  * Steps: search_code, read_tree, read_file, patch_file, write_file, done
  * Returns live step-by-step execution trace and final commit SHAs.
  * Prometheus metrics exposed at /api/metrics
 
 */
-const CORS = {
-  'Content-Type': 'application/json',
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, Authorization'
-};
+import { adminJson, corsHeaders, requireAdmin } from './_admin.js';
 
 const GH_API = 'https://api.github.com';
 const NIM_URL = 'https://integrate.api.nvidia.com/v1/chat/completions';
 
 export async function onRequestPost(context) {
+  const { request, env = {} } = context;
+  const json = (data, status = 200) => adminJson(request, data, status);
+  const denied = requireAdmin(request, env);
+  if (denied) return json({ error: denied.error }, denied.status);
+
   try {
-    const body = await context.request.json();
+    const body = await request.json();
     const {
       goal = '',
       agentPrompt = '',
-      githubToken = '',
-      nvidiaKey = '',
-      model = 'nvidia/nemotron-3.5-lightning-30b-a3b',
       repo = 'bldsmartkenya-ctrl/WORKAREA',
       branch = 'main',
-      maxSteps = 6
+      maxSteps = 6,
     } = body;
 
     if (!goal && !agentPrompt) {
       return json({ error: 'Missing required: goal or agentPrompt' }, 400);
     }
+    if (!env.GITHUB_TOKEN || !env.NVIDIA_API_KEY) {
+      return json({ error: 'GITHUB_TOKEN and NVIDIA_API_KEY must be configured server-side.' }, 503);
+    }
+
+    const requestedRepo = fileRepoFromGoal(goal, repo);
+    if (!/^bldsmartkenya-ctrl\/[A-Za-z0-9_.-]+$/.test(requestedRepo)) {
+      return json({ error: 'Only repositories in bldsmartkenya-ctrl are allowed.' }, 400);
+    }
+    if (!/^[A-Za-z0-9._/-]{1,100}$/.test(branch) || branch.includes('..')) {
+      return json({ error: 'Invalid branch name.' }, 400);
+    }
+    const stepLimit = Math.max(1, Math.min(6, Number(maxSteps) || 6));
 
     const trace = [];
     const commits = [];
@@ -47,7 +56,7 @@ export async function onRequestPost(context) {
         'Content-Type': 'application/json',
         'User-Agent': 'Caspian-Agent/1.0'
       };
-      if (githubToken) headers['Authorization'] = `Bearer ${githubToken}`;
+      headers['Authorization'] = `Bearer ${env.GITHUB_TOKEN}`;
       const res = await fetch(url, { ...opts, headers: { ...headers, ...(opts.headers || {}) } });
       if (!res.ok) {
         const text = await res.text();
@@ -61,10 +70,15 @@ export async function onRequestPost(context) {
       const res = await fetch(NIM_URL, {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${nvidiaKey}`,
+          'Authorization': `Bearer ${env.NVIDIA_API_KEY}`,
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify({ model, stream: false, messages, max_tokens: 2048 })
+        body: JSON.stringify({
+          model: env.WORKAREA_NVIDIA_MODEL || 'meta/llama-3.3-70b-instruct',
+          stream: false,
+          messages,
+          max_tokens: 2048
+        })
       });
       if (!res.ok) {
         const t = await res.text();
@@ -93,14 +107,17 @@ export async function onRequestPost(context) {
     });
 
     // Use first file ref or default repo
-    const targetRepo = fileRefs[0]?.repo || repo;
+    const targetRepo = fileRefs[0]?.repo || requestedRepo;
+    if (!/^bldsmartkenya-ctrl\/[A-Za-z0-9_.-]+$/.test(targetRepo)) {
+      return json({ error: 'Only repositories in bldsmartkenya-ctrl are allowed.' }, 400);
+    }
     const [owner, repoName] = targetRepo.split('/');
 
     // Load skills registry for brain injection
         let skillCatalogPrompt = '';
 
         // Step loop
-        while (stepsRun < maxSteps) {
+        while (stepsRun < stepLimit) {
       stepsRun++;
       const stepStart = Date.now();
       let stepAction = '';
@@ -132,7 +149,7 @@ Available actions:
 - {"action":"write_file","path":"<file>","content":"<full file content>"} — write/create a file
 - {"action":"done","summary":"<what was accomplished>"} — finish
 
-Steps completed so far: ${stepsRun - 1} of ${maxSteps}.`;
+Steps completed so far: ${stepsRun - 1} of ${stepLimit}.`;
 
         const nimRaw = await nim([
           { role: 'system', content: systemPrompt },
@@ -167,7 +184,7 @@ Steps completed so far: ${stepsRun - 1} of ${maxSteps}.`;
           trace.push({
             step: stepsRun,
             action: 'reasoning',
-            detail: `Step ${stepsRun}/${maxSteps}`,
+            detail: `Step ${stepsRun}/${stepLimit}`,
             result: reasoning,
             reasoning: true,
             duration_ms: 0,
@@ -391,10 +408,21 @@ Steps completed so far: ${stepsRun - 1} of ${maxSteps}.`;
   }
 }
 
-export async function onRequestOptions() {
-  return new Response(null, { status: 204, headers: CORS });
+export async function onRequestOptions(context) {
+  return new Response(null, {
+    status: 204,
+    headers: corsHeaders(context.request, 'POST, OPTIONS'),
+  });
 }
 
 function json(data, status = 200) {
-  return new Response(JSON.stringify(data), { status, headers: CORS });
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  });
+}
+
+function fileRepoFromGoal(goal, fallbackRepo) {
+  const repoRef = String(goal).match(/\[([^\]]+):([^\]]+)\]/);
+  return repoRef?.[1] || fallbackRepo;
 }

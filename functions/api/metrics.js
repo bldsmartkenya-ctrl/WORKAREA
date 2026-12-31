@@ -13,27 +13,24 @@
  *   - scrape_nim_status
  */
 
-const CORS = {
-  'Content-Type': 'text/plain; version=0.0.4; charset=utf-8',
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type'
-};
+import { adminJson, corsHeaders, requireAdmin } from './_admin.js';
 
 export async function onRequestGet(context) {
+  const { request, env = {} } = context;
+  const denied = requireAdmin(request, env);
+  if (denied) return adminJson(request, { error: denied.error }, denied.status, 'GET, OPTIONS');
   return handleMetrics(context);
 }
 
 export async function onRequestPost(context) {
-  return handleMetrics(context);
+  const { request, env = {} } = context;
+  const denied = requireAdmin(request, env);
+  if (denied) return adminJson(request, { error: denied.error }, denied.status, 'GET, POST, OPTIONS');
+  return adminJson(request, { error: 'Metrics only supports GET.' }, 405, 'GET, POST, OPTIONS');
 }
 
-export async function onRequestOptions() {
-  return new Response(null, { status: 204, headers: CORS });
-}
-
-function json(data, status = 200) {
-  return new Response(JSON.stringify(data), { status, headers: CORS });
+export async function onRequestOptions({ request }) {
+  return new Response(null, { status: 204, headers: corsHeaders(request, 'GET, POST, OPTIONS') });
 }
 
 async function handleMetrics(context) {
@@ -57,28 +54,6 @@ async function handleMetrics(context) {
     
     timestamp: new Date().toISOString()
   };
-  
-  // Try to get metrics from function context if available
-  try {
-    // Check for per-function metrics in the request context
-    // This is a placeholder - real deployment would use KV/D1
-    const body = await context.request.json().catch(() => ({}));
-    
-    if (body.agent_loop) {
-      metrics.agent_loop_steps_total = body.agent_loop.steps_total || 0;
-      metrics.agent_loop_commits_total = body.agent_loop.commits_total || 0;
-      metrics.agent_loop_errors_total = body.agent_loop.errors_total || 0;
-      metrics.agent_loop_duration_ms = body.agent_loop.duration_ms || 0;
-    }
-    
-    if (body.scrape) {
-      metrics.scrape_fetch_latency_ms = body.scrape.fetch_latency_ms || 0;
-      metrics.scrape_ai_analysis_total = body.scrape.ai_analysis_total || 0;
-      metrics.scrape_pricing_figures_total = body.scrape.pricing_figures_total || 0;
-      metrics.scrape_contact_count = body.scrape.contact_count || 0;
-      metrics.scrape_nim_status = body.scrape.nim_status || 0;
-    }
-  } catch {}
   
   // Return Prometheus text format
   const lines = [
@@ -115,6 +90,9 @@ async function handleMetrics(context) {
   ];
   
   return new Response(lines.join('\n'), {
-    headers: { ...CORS, 'Content-Type': 'text/plain' }
+    headers: {
+      ...corsHeaders(context.request, 'GET, OPTIONS'),
+      'Content-Type': 'text/plain; version=0.0.4; charset=utf-8'
+    }
   });
 }

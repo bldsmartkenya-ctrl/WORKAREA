@@ -141,7 +141,7 @@
     },
     {
       "parameters": {
-        "sendTo": "bldsmartkenya@gmail.com",
+        "sendTo": "{{BUSINESS_SUPPORT_EMAIL}}",
         "subject": "ALERT: Auditor API check failed",
         "message": "=Checked at {{ $json.checked_at }}\nhealth ok: {{ $json.health_ok }}\naudit ok: {{ $json.audit_ok }}\n{{ $json.detail }}",
         "options": {}

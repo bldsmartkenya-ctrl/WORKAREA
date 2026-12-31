@@ -158,7 +158,7 @@
     },
     {
       "parameters": {
-        "sendTo": "bldsmartkenya@gmail.com",
+        "sendTo": "{{BUSINESS_SUPPORT_EMAIL}}",
         "subject": "=Content pack {{ $json.date }}",
         "message": "={{ $json.content_pack }}",
         "options": {}

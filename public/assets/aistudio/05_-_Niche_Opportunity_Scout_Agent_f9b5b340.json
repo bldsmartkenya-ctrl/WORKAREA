@@ -121,7 +121,7 @@
     },
     {
       "parameters": {
-        "sendTo": "bldsmartkenya@gmail.com",
+        "sendTo": "{{BUSINESS_SUPPORT_EMAIL}}",
         "subject": "=Niche scout report {{ $json.date }}",
         "message": "={{ $json.opportunities_report }}",
         "options": {}

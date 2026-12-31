@@ -1,6 +1,6 @@
 /**
  * Cloudflare Pages Function: /api/git-ops
- * POST { action, repo, ...params, githubToken }
+ * POST { action, repo, ...params }
  * Actions:
  *   - diff <repo> <sha>: inspect exact line changes for a commit
  *   - branch <repo> <new-branch>: create feature branches
@@ -9,27 +9,26 @@
  *   - status <repo>: branch info and latest commit
  */
 
-const CORS = {
-  'Content-Type': 'application/json',
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, Authorization'
-};
+import { adminJson, corsHeaders, requireAdmin } from './_admin.js';
 
 const GH_API = 'https://api.github.com';
 const ORG = 'bldsmartkenya-ctrl';
 
 export async function onRequestPost(context) {
+  const { request, env = {} } = context;
+  const json = (data, status = 200) => adminJson(request, data, status);
+  const denied = requireAdmin(request, env);
+  if (denied) return json({ error: denied.error }, denied.status);
+
   try {
-    const body = await context.request.json();
+    const body = await request.json();
     const {
       action = '',
       repo = '',
       sha = '',
       newBranch = '',
       targetSha = '',
-      limit = 10,
-      githubToken = ''
+      limit = 10
     } = body;
 
     if (!action) {
@@ -45,11 +44,16 @@ export async function onRequestPost(context) {
       'Content-Type': 'application/json',
       'User-Agent': 'Caspian-GitOps/1.0'
     };
-    if (githubToken) {
-      headers['Authorization'] = `Bearer ${githubToken}`;
+    if (env.GITHUB_TOKEN) {
+      headers['Authorization'] = `Bearer ${env.GITHUB_TOKEN}`;
+    } else {
+      return json({ error: 'GITHUB_TOKEN must be configured server-side.' }, 503);
     }
 
     async function gh(path, opts = {}) {
+      if (!path.startsWith(`/repos/${ORG}/`)) {
+        throw new Error('Only repositories in bldsmartkenya-ctrl are allowed.');
+      }
       const res = await fetch(`${GH_API}${path}`, { ...opts, headers: { ...headers, ...(opts.headers || {}) } });
       if (!res.ok) {
         const text = await res.text();
@@ -60,6 +64,9 @@ export async function onRequestPost(context) {
 
     const [owner, repoName] = repo.includes('/') ? repo.split('/') : [ORG, repo];
     const fullRepo = `${owner}/${repoName}`;
+    if (owner !== ORG || !/^[A-Za-z0-9_.-]+$/.test(repoName)) {
+      return json({ error: 'Only valid bldsmartkenya-ctrl repositories are allowed.' }, 400);
+    }
 
     switch (action.toLowerCase()) {
       case 'diff': {
@@ -242,10 +249,16 @@ export async function onRequestPost(context) {
   }
 }
 
-export async function onRequestOptions() {
-  return new Response(null, { status: 204, headers: CORS });
+export async function onRequestOptions(context) {
+  return new Response(null, {
+    status: 204,
+    headers: corsHeaders(context.request, 'POST, OPTIONS'),
+  });
 }
 
 function json(data, status = 200) {
-  return new Response(JSON.stringify(data), { status, headers: CORS });
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  });
 }

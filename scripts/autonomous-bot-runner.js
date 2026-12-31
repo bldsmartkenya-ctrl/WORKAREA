@@ -97,7 +97,7 @@ async function runBotForTask(task, clientProjects) {
   };
 
   const activeSites = clientProjects.slice(0, 5).map(p => `${p.clientName} (${p.liveUrl})`).join(', ') || 'Core 5 BuildSmart pages';
-  const systemPrompt = `You are ${bot.name}, ${bot.role}. ${bot.desc}. You work for BuildSmart Systems (Alex Mwangi, Nairobi/Kiambu, Kenya). Official pricing: KES 500 Single Audit (Paystack), KES 8,000-15,000 Trial Bundle, KES 10,000 Funnel Activation, KES 2,000/mo Care Plan; WhatsApp +254 740 692 214. Active client sites: ${activeSites}. Produce concise, practical, immediately usable work.`;
+  const systemPrompt = `You are ${bot.name}, ${bot.role}. ${bot.desc}. You work for BuildSmart Systems (BuildSmart Systems team, Nairobi/Kiambu, Kenya). Official pricing: KES 500 Single Audit (Paystack), KES 8,000-15,000 Trial Bundle, KES 10,000 Funnel Activation, KES 2,000/mo Care Plan; WhatsApp +254 740 692 214. Active client sites: ${activeSites}. Produce concise, practical, immediately usable work.`;
 
   const userPrompt = `Task: ${task.title}${task.handoffContext ? `\n\nUpstream Agent Context:\n${task.handoffContext}` : ''}\n\nProvide concrete output ready for handoff to the next agent (Writer / Social Pilot / Keeper).`;
 

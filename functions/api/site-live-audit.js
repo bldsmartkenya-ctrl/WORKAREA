@@ -1,17 +1,17 @@
 /**
  * Cloudflare Pages Function: /api/site-live-audit
  * Migrated from n8n workflow "04 - Website Form Live Audit (BuildSmart & GariSmart)"
- * POST { audit_type, text, email, country, currency, site, website, unlock }
+ * POST { audit_type, text, email, country, currency, site, website, paystackReference }
  * - Enforces honeypot anti-spam field ("website")
  * - Routes audit_type (construction, mechanic, solar, medical, lease) to Render Auditor API
- * - Returns summary teaser when LOCK_FULL_REPORT = true unless unlocked
+ * - Returns summary teaser unless a matching successful Paystack transaction is verified
  */
 
 const CORS = {
   'Content-Type': 'application/json',
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, Authorization, x-api-key'
+  'Access-Control-Allow-Headers': 'Content-Type'
 };
 
 const ALLOWED_NICHES = ['construction', 'mechanic', 'solar', 'medical', 'lease'];
@@ -44,11 +44,7 @@ export async function onRequestPost(context) {
     const currency = String(body.currency || 'KES').trim().slice(0, 10);
     const site = String(body.site || 'web').trim().slice(0, 40);
 
-    const apiKey =
-      context.request.headers.get('x-api-key') ||
-      body.auditorApiKey ||
-      env.AUDITOR_API_KEY ||
-      '';
+    const apiKey = env.AUDITOR_API_KEY || '';
 
     const headers = { 'Content-Type': 'application/json' };
     if (apiKey) headers['x-api-key'] = apiKey;
@@ -82,7 +78,12 @@ export async function onRequestPost(context) {
         auditData.document_type !== undefined)
     );
 
-    const LOCK_FULL_REPORT = !Boolean(body.unlock && body.paystackReference);
+    const paymentVerified = await verifyPaystackPayment(
+      body.paystackReference,
+      visitorEmail,
+      env.PAYSTACK_SECRET_KEY
+    );
+    const LOCK_FULL_REPORT = !paymentVerified;
     const flags = Array.isArray(auditData.red_flags)
       ? auditData.red_flags
       : Array.isArray(auditData.risk_flags)
@@ -108,6 +109,7 @@ export async function onRequestPost(context) {
       contact: visitorEmail,
       summary,
       full_report_locked: LOCK_FULL_REPORT,
+      payment_verified: paymentVerified,
       audit: ok && !LOCK_FULL_REPORT ? auditData : null,
       confidence: ok ? (auditData.confidence || (country === 'Auto-detect' ? 'estimated' : 'estimated-local')) : null,
       disclaimer: 'Estimates for information only. Not legal, medical, financial or professional advice; verify with a qualified professional.',
@@ -117,6 +119,33 @@ export async function onRequestPost(context) {
     });
   } catch (error) {
     return json({ ok: false, error: error.message || 'Live audit internal error' }, 500);
+  }
+
+  async function verifyPaystackPayment(reference, email, secretKey) {
+    const transactionReference = String(reference || '').trim();
+    const transactionEmail = String(email || '').trim().toLowerCase();
+    if (
+      !secretKey ||
+      !transactionReference ||
+      transactionReference.length > 200 ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(transactionEmail)
+    ) return false;
+    const response = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(transactionReference)}`, {
+      method: 'GET',
+      headers: { 'Authorization': `Bearer ${secretKey}` }
+    });
+    if (!response.ok) return false;
+    const result = await response.json().catch(() => ({}));
+    const transaction = result?.data;
+    return Boolean(
+      result?.status === true &&
+      transaction?.status === 'success' &&
+      transaction?.reference === transactionReference &&
+      Number(transaction?.amount) === 50000 &&
+      transaction?.currency === 'KES' &&
+      typeof transaction?.customer?.email === 'string' &&
+      transaction.customer.email.toLowerCase() === transactionEmail
+    );
   }
 }
 

@@ -7,7 +7,7 @@
       "number": 1,
       "name": "Caspian",
       "role": "Master Orchestrator",
-      "desc": "Lead executive orchestrator for BuildSmart Systems (Alex Mwangi, Nairobi/Kiambu). Routes tasks across specialist bots, reads SOUL.md & HERMES_BRAIN.md, executes GitHub & Render operations via /api/agent-loop, and enforces KES pricing consistency.",
+      "desc": "Lead executive orchestrator for BuildSmart Systems (BuildSmart Systems team, Nairobi/Kiambu). Routes tasks across specialist bots, reads SOUL.md & HERMES_BRAIN.md, executes GitHub & Render operations via /api/agent-loop, and enforces KES pricing consistency.",
       "color": "#6366f1",
       "icon": "C1",
       "permissions": { "files": "allow", "external": "allow" }

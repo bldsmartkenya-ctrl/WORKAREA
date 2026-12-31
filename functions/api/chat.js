@@ -1,12 +1,9 @@
-const CORS_HEADERS = {
-  'Content-Type': 'application/json',
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, POST, PATCH, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, Authorization, x-admin-key'
-};
+import { adminJson, corsHeaders, requireAdmin } from './_admin.js';
 
-// Default model when none provided - fast, active, good for drafting
-const DEFAULT_MODEL = 'meta/llama-3.3-70b-instruct';
+const NVIDIA_URL = 'https://integrate.api.nvidia.com/v1/chat/completions';
+const NVIDIA_MODELS_URL = 'https://integrate.api.nvidia.com/v1/models';
+const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
+const RENDER_HEALTH_URL = 'https://global-auditor-api.onrender.com/health';
 
 const ACTION_SYSTEM_DIRECTIVE = `
 LIVE EXECUTION CAPABILITY (workarea.pages.dev):
@@ -23,31 +20,38 @@ Supported "type" values: "github_write", "add_task", "add_lead", "social_post".`
  * Falls back to env.NVIDIA_API_KEY when browser doesn't provide one.
  */
 export async function onRequestPost(context) {
-  try {
-    const { request, env } = context;
-    const body = await request.json();
-    const { endpoint, apiKey, payload, customHeaders, method, enableActions } = body;
+  const { request, env = {} } = context;
+  const denied = requireAdmin(request, env);
+  if (denied) {
+    return adminJson(request, { error: denied.error }, denied.status, 'GET, POST, OPTIONS');
+  }
 
-    // Use server-side env key if browser doesn't provide one
-    const effectiveApiKey = apiKey || env?.NVIDIA_API_KEY;
-    const targetEndpoint = endpoint || 'https://integrate.api.nvidia.com/v1/chat/completions';
-    const isRenderApi = targetEndpoint.startsWith('https://global-auditor-api.onrender.com');
-    const httpMethod = (method || (targetEndpoint.includes('/models') || targetEndpoint.includes('/health') ? 'GET' : 'POST')).toUpperCase();
+  try {
+    const body = await request.json();
+    const { endpoint, payload, method, enableActions } = body;
+    const targetEndpoint = endpoint || NVIDIA_URL;
+    const allowedEndpoints = new Map([
+      [NVIDIA_URL, { method: 'POST', key: env.NVIDIA_API_KEY }],
+      [NVIDIA_MODELS_URL, { method: 'GET', key: env.NVIDIA_API_KEY }],
+      [OPENROUTER_URL, { method: 'POST', key: env.OPENROUTER_API_KEY }],
+      [RENDER_HEALTH_URL, { method: 'GET', key: '' }],
+    ]);
+    const endpointConfig = allowedEndpoints.get(targetEndpoint);
+    if (!endpointConfig) {
+      return adminJson(request, { error: 'This upstream endpoint is not allowed.' }, 400, 'GET, POST, OPTIONS');
+    }
+    const httpMethod = String(method || endpointConfig.method).toUpperCase();
+    if (httpMethod !== endpointConfig.method) {
+      return adminJson(request, { error: 'HTTP method is not allowed for this upstream endpoint.' }, 405, 'GET, POST, OPTIONS');
+    }
     const isGet = httpMethod === 'GET' || httpMethod === 'HEAD';
 
-    if (!effectiveApiKey && !isRenderApi) {
-      return new Response(JSON.stringify({ error: 'API key is required (provide in request or set NVIDIA_API_KEY env)' }), {
-        status: 400,
-        headers: CORS_HEADERS
-      });
+    if (!endpointConfig.key && targetEndpoint !== RENDER_HEALTH_URL) {
+      return adminJson(request, { error: 'Required upstream key is not configured server-side.' }, 503, 'GET, POST, OPTIONS');
     }
 
-    // Ensure payload has a model - use fast active default if none provided
-    if (payload && !isRenderApi && !isGet) {
+    if (payload && !isGet) {
       payload.stream = false;
-      if (!payload.model) {
-        payload.model = DEFAULT_MODEL;
-      }
       if (Array.isArray(payload.messages) && enableActions) {
         const sysIdx = payload.messages.findIndex(m => m && m.role === 'system');
         if (sysIdx >= 0) {
@@ -64,15 +68,8 @@ export async function onRequestPost(context) {
     const fetchHeaders = {
       'Content-Type': 'application/json'
     };
-    if (effectiveApiKey) {
-      fetchHeaders['Authorization'] = `Bearer ${effectiveApiKey}`;
-    }
-    if (customHeaders && typeof customHeaders === 'object') {
-      for (const [k, v] of Object.entries(customHeaders)) {
-        if (v !== undefined && v !== null && v !== '') {
-          fetchHeaders[k] = String(v);
-        }
-      }
+    if (endpointConfig.key) {
+      fetchHeaders['Authorization'] = `Bearer ${endpointConfig.key}`;
     }
 
     const fetchOptions = {
@@ -119,7 +116,7 @@ export async function onRequestPost(context) {
 
       return new Response(JSON.stringify(formattedJson), {
         status: 200,
-        headers: CORS_HEADERS
+        headers: corsHeaders(request, 'GET, POST, OPTIONS')
       });
     }
 
@@ -140,43 +137,42 @@ export async function onRequestPost(context) {
 
     return new Response(JSON.stringify(data), {
       status: response.status,
-      headers: CORS_HEADERS
+      headers: corsHeaders(request, 'GET, POST, OPTIONS')
     });
   } catch (error) {
     return new Response(JSON.stringify({ error: error.message || 'Proxy internal error' }), {
       status: 500,
-      headers: CORS_HEADERS
+      headers: corsHeaders(request, 'GET, POST, OPTIONS')
     });
   }
 }
 
 export async function onRequestGet(context) {
-  const url = new URL(context.request.url);
-  const endpoint = url.searchParams.get('endpoint') || 'https://global-auditor-api.onrender.com/health';
+  const { request, env = {} } = context;
+  const denied = requireAdmin(request, env);
+  if (denied) {
+    return adminJson(request, { error: denied.error }, denied.status, 'GET, POST, OPTIONS');
+  }
   try {
-    const res = await fetch(endpoint, { method: 'GET' });
+    const res = await fetch(RENDER_HEALTH_URL, { method: 'GET' });
     const text = await res.text();
     let data;
     try { data = JSON.parse(text); } catch { data = { raw: text }; }
     return new Response(JSON.stringify(data), {
       status: res.status,
-      headers: CORS_HEADERS
+      headers: corsHeaders(request, 'GET, POST, OPTIONS')
     });
   } catch (error) {
     return new Response(JSON.stringify({ error: error.message }), {
       status: 500,
-      headers: CORS_HEADERS
+      headers: corsHeaders(request, 'GET, POST, OPTIONS')
     });
   }
 }
 
-export async function onRequestOptions() {
+export async function onRequestOptions(context) {
   return new Response(null, {
     status: 204,
-    headers: {
-      'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Methods': 'GET, POST, PATCH, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type, Authorization, x-admin-key'
-    }
+    headers: corsHeaders(context.request, 'GET, POST, OPTIONS')
   });
 }

@@ -1,6 +1,6 @@
 /**
  * Cloudflare Pages Function: /api/cf-deploy
- * POST { action, projectId, cfApiToken, cfAccountId, githubToken }
+ * POST { action, projectId, repo }
  * Actions:
  *   - deploy: trigger fresh Cloudflare Pages deployment
  *   - status: check deployment status for a project
@@ -9,12 +9,7 @@
  *   - domains: check live status across all 5 customer .pages.dev domains
  */
 
-const CORS = {
-  'Content-Type': 'application/json',
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, Authorization'
-};
+import { adminJson, corsHeaders, requireAdmin } from './_admin.js';
 
 const CF_API = 'https://api.cloudflare.com/client/v4';
 const GH_API = 'https://api.github.com';
@@ -30,26 +25,26 @@ const CUSTOMER_DOMAINS = [
 ];
 
 export async function onRequestPost(context) {
+  const { request, env = {} } = context;
+  const json = (data, status = 200) => adminJson(request, data, status);
+  const denied = requireAdmin(request, env);
+  if (denied) return json({ error: denied.error }, denied.status);
+
   try {
-    const body = await context.request.json();
+    const body = await request.json();
     const {
       action = 'status',
       projectId = '',
-      cfApiToken = '',
-      cfAccountId = '',
-      githubToken = '',
       repo = ''
     } = body;
 
-    // Resolve CF credentials from body or env
-    const token = cfApiToken || context.env?.CF_API_TOKEN || '';
-    const accountId = cfAccountId || context.env?.CF_ACCOUNT_ID || '';
+    const token = env.CLOUDFLARE_API_TOKEN || '';
+    const accountId = env.CLOUDFLARE_ACCOUNT_ID || '';
 
     if (!token || !accountId) {
       return json({
-        error: 'Cloudflare API Token and Account ID required. Set them in the Manage tab or pass cfApiToken and cfAccountId.',
-        hint: 'Go to Manage tab → Cloudflare Pages section → enter your API Token and Account ID'
-      }, 400);
+        error: 'CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID must be configured server-side.'
+      }, 503);
     }
 
     const cfHeaders = {
@@ -244,10 +239,16 @@ export async function onRequestPost(context) {
   }
 }
 
-export async function onRequestOptions() {
-  return new Response(null, { status: 204, headers: CORS });
+export async function onRequestOptions(context) {
+  return new Response(null, {
+    status: 204,
+    headers: corsHeaders(context.request, 'POST, OPTIONS'),
+  });
 }
 
 function json(data, status = 200) {
-  return new Response(JSON.stringify(data), { status, headers: CORS });
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  });
 }

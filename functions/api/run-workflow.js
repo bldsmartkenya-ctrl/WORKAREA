@@ -1,17 +1,12 @@
 /**
  * Cloudflare Pages Function: /api/run-workflow
- * POST { task, target_url, towns, githubToken, workflow, repo }
+ * POST { task, target_url, towns, workflow, repo }
  * Triggers GitHub Actions workflow_dispatch on bldsmartkenya-ctrl repos
  * with custom JSON inputs so Caspian can run real Python scripts and
  * bulk SEO/lead-scraping jobs in the cloud on demand.
  */
 
-const CORS = {
-  'Content-Type': 'application/json',
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, Authorization'
-};
+import { adminJson, corsHeaders, requireAdmin } from './_admin.js';
 
 const GH_API = 'https://api.github.com';
 const ORG = 'bldsmartkenya-ctrl';
@@ -61,27 +56,31 @@ const WORKFLOWS = {
 };
 
 export async function onRequestPost(context) {
+  const { request, env = {} } = context;
+  const json = (data, status = 200) =>
+    adminJson(request, data, status, 'GET, POST, OPTIONS');
+  const denied = requireAdmin(request, env);
+  if (denied) return json({ error: denied.error }, denied.status);
+
   try {
-    const body = await context.request.json();
-    const env = context.env || {};
+    const body = await request.json();
     const {
       task = '',
       target_url = '',
       towns = '',
-      githubToken = '',
       workflow = '',
       repo = '',
       inputs = {}
     } = body;
 
-    const ghToken = githubToken || env.GITHUB_TOKEN || '';
+    const ghToken = env.GITHUB_TOKEN || '';
 
     if (!task && !workflow) {
       return json({ error: 'Missing required: task or workflow name' }, 400);
     }
 
     if (!ghToken) {
-      return json({ error: 'GitHub token required to trigger workflows (add in Manage tab)' }, 400);
+      return json({ error: 'GITHUB_TOKEN must be configured server-side.' }, 503);
     }
 
     const headers = {
@@ -127,6 +126,12 @@ export async function onRequestPost(context) {
     if (!wfRepo) wfRepo = 'auditor-automations';
     if (!wfFile) wfFile = `${task}.yml`;
     if (!wfFile.endsWith('.yml') && !wfFile.endsWith('.yaml')) wfFile = `${wfFile}.yml`;
+    const allowedWorkflow = Object.values(WORKFLOWS).find(
+      (item) => item.repo === wfRepo && item.file === wfFile
+    );
+    if (!allowedWorkflow) {
+      return json({ error: 'Workflow is not in the approved workflow list.' }, 400);
+    }
 
     // Build workflow inputs ONLY if explicitly supplied by caller.
     // Do NOT inject synthetic undeclared keys (task, triggered_by, triggered_at)
@@ -214,8 +219,13 @@ export async function onRequestPost(context) {
 }
 
 export async function onRequestGet(context) {
+  const { request, env = {} } = context;
+  const denied = requireAdmin(request, env);
+  if (denied) {
+    return adminJson(request, { error: denied.error }, denied.status, 'GET, POST, OPTIONS');
+  }
   // List available workflows
-  return json({
+  return adminJson(request, {
     success: true,
     available_workflows: Object.entries(WORKFLOWS).map(([key, wf]) => ({
       name: key,
@@ -223,14 +233,20 @@ export async function onRequestGet(context) {
       file: wf.file,
       description: wf.description
     })),
-    hint: 'POST with { task, target_url, towns, githubToken } to trigger a workflow'
+    hint: 'POST with { task, target_url, towns } to trigger a workflow'
+  }, 200, 'GET, POST, OPTIONS');
+}
+
+export async function onRequestOptions(context) {
+  return new Response(null, {
+    status: 204,
+    headers: corsHeaders(context.request, 'GET, POST, OPTIONS'),
   });
 }
 
-export async function onRequestOptions() {
-  return new Response(null, { status: 204, headers: CORS });
-}
-
 function json(data, status = 200) {
-  return new Response(JSON.stringify(data), { status, headers: CORS });
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  });
 }

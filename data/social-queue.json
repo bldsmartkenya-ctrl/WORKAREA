@@ -30,10 +30,11 @@
       "channel": "x",
       "content": "Planning a home build in Kiambu, Nairobi, or Nakuru? Verify contractor BOQs & solar sizing in 60 seconds for KES 500 via Paystack.\nhttps://buildsmart-kenya.pages.dev\nWhatsApp: https://wa.me/254740692214 #KenyaConstruction #BuildSmart",
       "link": "https://buildsmart-kenya.pages.dev",
-      "status": "queued",
+      "status": "published",
       "createdAt": "2026-12-30T07:00:00.000Z",
-      "publishedAt": null,
-      "lastAttemptError": "Authenticating with OAuth 2.0 Application-Only is forbidden for this endpoint.  Supported authentication types are [OAuth 1.0a User Context, OAuth 2.0 User Context]."
+      "publishedAt": "2026-12-31T05:22:33.153Z",
+      "lastAttemptError": "Authenticating with OAuth 2.0 Application-Only is forbidden for this endpoint.  Supported authentication types are [OAuth 1.0a User Context, OAuth 2.0 User Context].",
+      "publishMethod": "manual_mark"
     },
     {
       "id": "post_gari_li_1",
@@ -73,11 +74,11 @@
       "slot": "2026-12-31_0700"
     }
   ],
-  "totalQueued": 2,
-  "totalPublished": 4,
+  "totalQueued": 1,
+  "totalPublished": 5,
   "lastGenerated": "2026-12-31T00:38:52.008Z",
   "lastPublishedSlots": [
     "2026-12-31_0700"
   ],
-  "lastPublishAttempt": "2026-12-31T05:22:21.555Z"
+  "lastPublishAttempt": "2026-12-31T05:22:33.153Z"
 }

@@ -9,11 +9,16 @@
     "Activate KES 10,000 Funnels & KES 2,000/mo Care Plans"
   ],
   "autonomous_status": {
-    "lastBotChainRun": "2026-12-31T06:55:13.088Z",
+    "lastBotChainRun": "2026-12-31T12:44:06.961Z",
     "tasksProcessedLastRun": 0,
     "handoffsCreated": [],
     "socialPostsQueuedFromHandoffs": [],
     "siteHealthSample": [
+      {
+        "name": "kenya high",
+        "url": "https://kenya-high.pages.dev",
+        "status": 200
+      },
       {
         "name": "Sheffield Cargo Logistics",
         "url": "https://sheffield-cargo-logistics.pages.dev",
@@ -32,11 +37,6 @@
       {
         "name": "kenya airways",
         "url": "https://kenya-airways.pages.dev",
-        "status": "timeout"
-      },
-      {
-        "name": "Sheffield Logistics",
-        "url": "https://53204a68.sheffield-logistics.pages.dev",
         "status": "timeout"
       }
     ],

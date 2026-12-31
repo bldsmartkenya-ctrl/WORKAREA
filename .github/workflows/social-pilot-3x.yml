@@ -26,6 +26,12 @@ jobs:
         with:
           node-version: '20'
 
+      - name: Setup edge-tts & FFmpeg Video Renderer
+        run: |
+          pip install edge-tts
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+
       - name: Generate & Publish 3x/Day Social Wave
         env:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
@@ -37,12 +43,12 @@ jobs:
           SOCIAL_WEBHOOK_URL: ${{ secrets.SOCIAL_WEBHOOK_URL }}
         run: node scripts/social-autoposter.js
 
-      - name: Commit social queue & daily brief
+      - name: Commit social queue, TikTok video & daily brief
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/social-queue.json data/daily-brief.json
+          git add data/social-queue.json data/daily-brief.json media/tiktok-latest.mp4
           if ! git diff --staged --quiet; then
-            git commit -m "chore: social pilot 3x/day wave update"
+            git commit -m "chore: social pilot 3x/day wave update and tiktok video"
             git push origin main
           fi

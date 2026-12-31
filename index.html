@@ -397,6 +397,14 @@ a{color:var(--accent);text-decoration:none}
       </div>
     </div>
 
+    <div class="sidebar-item" data-room="deep-research" onclick="switchRoom('deep-research')">
+      <span class="sidebar-icon">&#128269;</span>
+      <div>
+        <div class="sidebar-label">Deep Research</div>
+        <div class="room-desc">Gemini web intelligence &amp; citations</div>
+      </div>
+    </div>
+
     <div class="sidebar-item" data-room="cloud-terminal" onclick="switchRoom('cloud-terminal')">
       <span class="sidebar-icon">&#128241;</span>
       <div>
@@ -1137,7 +1145,80 @@ a{color:var(--accent);text-decoration:none}
     </div>
   </div>
 
-  <!-- ROOM 6: CLOUD TERMINAL -->  <!-- ROOM 6: CLOUD TERMINAL -->
+  <!-- ROOM: DEEP RESEARCH -->
+  <div class="room" id="room-deep-research">
+    <div class="room-header">
+      <h2>&#128269; Autonomous Deep Research Desk</h2>
+      <p>Multi-step web investigation powered by Gemini Interactions API. Inspect live reasoning thoughts, verified web queries, and grounded citations.</p>
+    </div>
+
+    <div class="pro-panel" style="margin-bottom:20px">
+      <div class="pro-panel-header">
+        <div class="pro-panel-title">&#10024; Deep Research Topic &amp; Focus</div>
+        <span class="pro-badge cyan">Gemini Interactions API</span>
+      </div>
+
+      <div style="margin-bottom:12px">
+        <label style="display:block;font-size:.82rem;color:var(--muted);margin-bottom:6px">Quick Kenyan Market Prompts:</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn btn-sm btn-outline" onclick="setResearchQuery('Current 2026 Kenyan building material prices: cement, steel rebar, timber in Nairobi &amp; Kiambu')">&#127959; Building Material Prices</button>
+          <button type="button" class="btn btn-sm btn-outline" onclick="setResearchQuery('KRA CRSP valuation tables, depreciation schedule and 8-year KEBS KS 1515:2000 rule for vehicle imports')">&#128663; KRA Vehicle Import Duty</button>
+          <button type="button" class="btn btn-sm btn-outline" onclick="setResearchQuery('ArdhiSasa land title search, caveat red flags, and common plot scams in Kiambu &amp; Kajiado')">&#127793; ArdhiSasa Land Due Diligence</button>
+          <button type="button" class="btn btn-sm btn-outline" onclick="setResearchQuery('Mombasa port CFS clearing tariffs, demurrage penalty rates and shipping line charges in Kenya')">&#128674; Mombasa Port Tariffs</button>
+        </div>
+      </div>
+
+      <div style="margin-bottom:14px">
+        <textarea id="deep-research-input" rows="3" style="width:100%;padding:12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--surface);color:var(--text);font-size:.88rem;resize:vertical;outline:none;" placeholder="Enter topic to investigate autonomously across the web..."></textarea>
+      </div>
+
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between">
+        <div style="display:flex;gap:10px;align-items:center">
+          <label style="font-size:.8rem;color:var(--muted)">Agent / Engine:</label>
+          <select id="deep-research-engine" style="padding:6px 10px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--surface);color:var(--text);font-size:.82rem">
+            <option value="deep-research-preview-04-2026">Deep Research Agent (deep-research-preview-04-2026)</option>
+            <option value="gemini-helium">Gemini Helium (Google Search Grounded)</option>
+          </select>
+        </div>
+        <div style="display:flex;gap:10px">
+          <button type="button" class="btn btn-primary" id="run-deep-research-btn" onclick="startDeepResearch()" style="display:flex;align-items:center;gap:6px">
+            <span>&#10024;</span> Run Autonomous Deep Research
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LIVE TELEMETRY & PROGRESS CARD -->
+    <div class="pro-panel" id="deep-research-telemetry" style="display:none;margin-bottom:20px">
+      <div class="pro-panel-header">
+        <div class="pro-panel-title">&#9889; Research Progress &amp; Grounding Steps</div>
+        <span class="pro-badge" id="deep-research-status-badge">Initializing...</span>
+      </div>
+      <div id="deep-research-steps-list" style="display:flex;flex-direction:column;gap:8px;margin-top:10px;font-size:.82rem"></div>
+    </div>
+
+    <!-- CITATIONS CARD -->
+    <div class="pro-panel" id="deep-research-citations" style="display:none;margin-bottom:20px">
+      <div class="pro-panel-header">
+        <div class="pro-panel-title">&#128279; Grounded Citations &amp; Web Sources</div>
+      </div>
+      <div id="deep-research-sources-list" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"></div>
+    </div>
+
+    <!-- RESEARCH REPORT OUTPUT -->
+    <div class="pro-panel" id="deep-research-report-card" style="display:none">
+      <div class="pro-panel-header">
+        <div class="pro-panel-title">&#128221; Synthesized Research Findings</div>
+        <div style="display:flex;gap:8px">
+          <button type="button" class="btn btn-sm btn-outline" onclick="copyResearchFindings()">&#128203; Copy Report</button>
+          <button type="button" class="btn btn-sm btn-success" onclick="exportResearchToJobBoard()">&#10133; Export to Job Board</button>
+        </div>
+      </div>
+      <div id="deep-research-report-content" style="margin-top:14px;line-height:1.7;font-size:.88rem;color:var(--text);white-space:pre-wrap;background:rgba(0,0,0,0.2);padding:16px;border-radius:var(--radius-sm);border:1px solid var(--glass-border)"></div>
+    </div>
+  </div>
+
+  <!-- ROOM 6: CLOUD TERMINAL -->
   <div class="room" id="room-cloud-terminal">
     <div class="room-header">
       <h2>&#128241; Cloud Terminal &amp; Repositories</h2>
@@ -4581,6 +4662,174 @@ function exportToJobBoard() {
   updateStats();
   switchRoom('job-board');
   showToast(`Exported ${lastMastermindPlan.length} tasks to Job Board`, 'success');
+}
+
+// ===== DEEP RESEARCH FUNCTIONS =====
+let currentResearchReport = '';
+let currentResearchQuery = '';
+
+function setResearchQuery(q) {
+  const el = document.getElementById('deep-research-input');
+  if (el) el.value = q;
+}
+
+async function startDeepResearch() {
+  const inputEl = document.getElementById('deep-research-input');
+  const engineEl = document.getElementById('deep-research-engine');
+  const btn = document.getElementById('run-deep-research-btn');
+  const telemetryCard = document.getElementById('deep-research-telemetry');
+  const badgeEl = document.getElementById('deep-research-status-badge');
+  const stepsList = document.getElementById('deep-research-steps-list');
+  const citationsCard = document.getElementById('deep-research-citations');
+  const sourcesList = document.getElementById('deep-research-sources-list');
+  const reportCard = document.getElementById('deep-research-report-card');
+  const reportContent = document.getElementById('deep-research-report-content');
+
+  const query = (inputEl ? inputEl.value : '').trim();
+  if (!query) {
+    showToast('Enter a research topic or click a quick prompt', 'error');
+    return;
+  }
+
+  currentResearchQuery = query;
+  currentResearchReport = '';
+
+  if (btn) btn.disabled = true;
+  if (telemetryCard) telemetryCard.style.display = 'block';
+  if (citationsCard) citationsCard.style.display = 'none';
+  if (reportCard) reportCard.style.display = 'none';
+  if (badgeEl) {
+    badgeEl.textContent = 'Researching...';
+    badgeEl.className = 'pro-badge cyan';
+  }
+  if (stepsList) {
+    stepsList.innerHTML = `
+      <div style="display:flex;align-items:center;gap:8px;color:var(--accent)">
+        <span class="pulse" style="color:var(--accent)">&#9679;</span>
+        <span>Initiating autonomous research via Gemini Interactions API...</span>
+      </div>
+    `;
+  }
+
+  showToast('Launching deep web investigation...', 'info');
+
+  try {
+    const selectedAgent = engineEl?.value || 'deep-research-preview-04-2026';
+    const res = await fetch('/api/deep-research', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        query,
+        agent: selectedAgent,
+        collaborativePlanning: false
+      })
+    });
+
+    const data = await res.json().catch(() => ({}));
+
+    if (!res.ok || !data.success) {
+      if (data.isQuota) {
+        if (stepsList) {
+          stepsList.innerHTML += `
+            <div style="margin-top:8px;padding:12px;border-radius:var(--radius-sm);background:rgba(245,158,11,0.15);border:1px solid rgba(245,158,11,0.3);color:var(--amber)">
+              <strong>Gemini API Quota Notice:</strong> The free tier rate limit was reached. You can select a billing-enabled key in Settings &gt; Secrets, or retry shortly.
+            </div>
+          `;
+        }
+        if (badgeEl) {
+          badgeEl.textContent = 'Quota Exceeded';
+          badgeEl.className = 'pro-badge amber';
+        }
+        throw new Error(data.error || 'Gemini quota limit reached');
+      }
+      throw new Error(data.error || `HTTP ${res.status}`);
+    }
+
+    // Render Steps & Telemetry
+    if (stepsList) {
+      stepsList.innerHTML = '';
+      if (Array.isArray(data.thoughts) && data.thoughts.length > 0) {
+        stepsList.innerHTML += `
+          <div style="padding:8px 12px;background:rgba(255,255,255,0.03);border-radius:var(--radius-sm);border-left:3px solid var(--accent)">
+            <div style="color:var(--muted);font-size:.72rem;text-transform:uppercase;margin-bottom:3px">Reasoning &amp; Planning</div>
+            <div>${escHtml(data.thoughts.join(' '))}</div>
+          </div>
+        `;
+      }
+
+      if (Array.isArray(data.searchQueries) && data.searchQueries.length > 0) {
+        stepsList.innerHTML += `
+          <div style="padding:8px 12px;background:rgba(255,255,255,0.03);border-radius:var(--radius-sm);border-left:3px solid var(--cyan)">
+            <div style="color:var(--muted);font-size:.72rem;text-transform:uppercase;margin-bottom:4px">Web Searches Executed</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              ${data.searchQueries.map(q => `<span style="background:rgba(56,189,248,0.15);color:var(--cyan);padding:2px 8px;border-radius:12px;font-size:.75rem">&#128269; ${escHtml(q)}</span>`).join('')}
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // Render Sources
+    if (citationsCard && sourcesList && Array.isArray(data.sources) && data.sources.length > 0) {
+      citationsCard.style.display = 'block';
+      sourcesList.innerHTML = data.sources.map(s => `
+        <a href="${escHtml(s.url)}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--glass-border);color:var(--accent);padding:6px 10px;border-radius:var(--radius-sm);text-decoration:none;font-size:.78rem">
+          <span>&#128279;</span>
+          <span>${escHtml(s.title || s.url)}</span>
+        </a>
+      `).join('');
+    }
+
+    // Render Report
+    if (data.report && reportCard && reportContent) {
+      currentResearchReport = data.report;
+      reportContent.textContent = data.report;
+      reportCard.style.display = 'block';
+    }
+
+    if (badgeEl) {
+      badgeEl.textContent = 'Completed';
+      badgeEl.className = 'pro-badge green';
+    }
+    showToast('Deep research synthesis ready!', 'success');
+    logActivity(`Completed autonomous deep research on: "${query.slice(0, 50)}..."`);
+
+  } catch (err) {
+    showToast(`Research error: ${err.message}`, 'error');
+    if (badgeEl) {
+      badgeEl.textContent = 'Failed';
+      badgeEl.className = 'pro-badge red';
+    }
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+function copyResearchFindings() {
+  if (!currentResearchReport) return;
+  navigator.clipboard?.writeText(currentResearchReport);
+  showToast('Copied research report to clipboard', 'success');
+}
+
+function exportResearchToJobBoard() {
+  if (!currentResearchReport) return;
+  cards.unshift({
+    id: 'card_' + Date.now(),
+    title: 'Research Insights: ' + (currentResearchQuery || 'Market Findings').slice(0, 60),
+    platform: 'All Systems',
+    bot: 'Caspian',
+    column: 'progress',
+    createdAt: new Date().toLocaleString(),
+    completedAt: null,
+    proof: currentResearchReport.slice(0, 400) + '...',
+    aiDraft: currentResearchReport
+  });
+  saveState();
+  renderKanban();
+  updateStats();
+  switchRoom('job-board');
+  showToast('Exported research report to Job Board!', 'success');
+  logActivity(`Exported deep research report to Job Board: "${currentResearchQuery.slice(0, 40)}"`);
 }
 </script>
 </body>

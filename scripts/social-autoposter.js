@@ -9,6 +9,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { generateTiktokVideo } from './generate-tiktok-video.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -227,6 +228,7 @@ async function publishPostExternal(post) {
 
   // 4. Universal Webhook (Blotato AI / Make.com / Buffer / Zapier)
   if (SOCIAL_WEBHOOK_URL) {
+    const rawVideoUrl = post.video_url || latestVideoUrl || `https://raw.githubusercontent.com/bldsmartkenya-ctrl/WORKAREA/main/media/tiktok-latest.mp4?t=${Date.now()}`;
     const res = await fetch(SOCIAL_WEBHOOK_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -235,6 +237,7 @@ async function publishPostExternal(post) {
         channel: post.channel,
         content: post.content,
         link: post.link,
+        video_url: rawVideoUrl,
         timestamp: new Date().toISOString()
       })
     });
@@ -256,13 +259,25 @@ export async function runSocialAutoposter({ isDryRun = false, force = false, for
   const slotInfo = getEatSlotInfo(new Date(), forcedSlot);
   console.log(`=== Social Pilot Autoposter (${slotInfo.label}) ===`);
 
+  // Generate or refresh 1080x1920 vertical TikTok video with Kenyan voiceover
+  let latestVideoUrl = '';
+  try {
+    const videoResult = await generateTiktokVideo({ isDryRun });
+    if (videoResult?.video_url) {
+      latestVideoUrl = videoResult.video_url;
+      console.log(`✓ Automated TikTok video ready: ${latestVideoUrl}`);
+    }
+  } catch (videoErr) {
+    console.warn(`[TikTok Video Renderer] Non-fatal notice: ${videoErr.message}`);
+  }
+
   const { added, queueData } = await topUpSocialQueue({ minPerChannel: 1, isDryRun });
   if (added > 0) console.log(`Stocked ${added} fresh post(s) in social-queue.json`);
 
   if (!Array.isArray(queueData.lastPublishedSlots)) queueData.lastPublishedSlots = [];
   if (!force && queueData.lastPublishedSlots.includes(slotInfo.slotKey)) {
     console.log(`Slot ${slotInfo.slotKey} already dispatched today; skipping duplicate run.`);
-    return { slotInfo, published: 0, skipped: 0, added, alreadyRanSlot: true };
+    return { slotInfo, published: 0, skipped: 0, added, alreadyRanSlot: true, videoUrl: latestVideoUrl };
   }
 
   const channelsToDispatch = ['facebook', 'linkedin', 'x', 'tiktok', 'whatsapp'];
@@ -274,13 +289,17 @@ export async function runSocialAutoposter({ isDryRun = false, force = false, for
     const post = queueData.posts.find(p => p.channel === ch && p.status === 'queued');
     if (!post) continue;
 
+    if (latestVideoUrl && !post.video_url) {
+      post.video_url = latestVideoUrl;
+    }
+
     if (isDryRun) {
       console.log(`[dry-run] Would publish [${ch}] (${post.platform}): ${post.content.slice(0, 70)}...`);
       continue;
     }
 
     try {
-      const result = await publishPostExternal(post);
+      const result = await publishPostExternal(post, latestVideoUrl);
       if (result.ok) {
         post.status = 'published';
         post.publishedAt = new Date().toISOString();

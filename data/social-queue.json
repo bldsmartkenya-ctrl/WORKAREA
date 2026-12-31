@@ -1,6 +1,28 @@
 {
   "posts": [
     {
+      "id": "auto_linkedin_1798715776619_1",
+      "platform": "BuildSmart Kenya",
+      "channel": "linkedin",
+      "content": "Contractors and solar engineers across Kenya: precise BOQ checks and solar sizing across 50 Kenyan towns prevent costly errors. BuildSmart Systems offers a KES 2,000/mo Care Plan with accurate estimates, compliance-ready documentation, and expert review for 50 Kenyan towns. Message us on WhatsApp +254 740 692 214 or visit https://buildsmart-kenya.pages.dev to start your Care Plan today.",
+      "link": "https://buildsmart-kenya.pages.dev",
+      "status": "queued",
+      "generatedBy": "Social Pilot",
+      "createdAt": "2026-12-31T11:16:16.619Z",
+      "publishedAt": null
+    },
+    {
+      "id": "auto_facebook_1798715710214_0",
+      "platform": "ShambaShield",
+      "channel": "facebook",
+      "content": "ArdhiSasa title red-flag screening & stamp duty checks? ShambaShield’s Agency Trial Bundle has you covered. For KES 8,000-15,000, get fast title verification, red-flag detection, and stamp duty validation. Protect your land today!  \n👉 https://shambashield.pages.dev  \n📲 WhatsApp: +254 740 692 214  \nInvest smart, secure your title.",
+      "link": "https://shambashield.pages.dev",
+      "status": "queued",
+      "generatedBy": "Social Pilot",
+      "createdAt": "2026-12-31T11:15:10.214Z",
+      "publishedAt": null
+    },
+    {
       "id": "auto_linkedin_1798710386619_1",
       "platform": "ShambaShield",
       "channel": "linkedin",
@@ -162,9 +184,9 @@
       "slot": "2026-12-31_0700"
     }
   ],
-  "totalQueued": 1,
+  "totalQueued": 3,
   "totalPublished": 12,
-  "lastGenerated": "2026-12-31T09:46:26.619Z",
+  "lastGenerated": "2026-12-31T11:16:16.619Z",
   "lastPublishedSlots": [
     "2026-12-31_1200",
     "2026-12-31_0700"

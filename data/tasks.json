@@ -1,6 +1,24 @@
 {
   "tasks": [
     {
+      "id": "tsk_niche_scout_1798680617447",
+      "title": "Weekly Niche Scout: 3 new high-pain /audit/ verticals (2026-12-31)",
+      "bot": "Scout",
+      "column": "review",
+      "status": "Needs Your OK",
+      "aiDraft": "Here are 3 high-pain, document-fee audit niches directly inspired by the overcharge posts, designed to slot into your existing AI document auditor framework:\n\n### 1. Cloud & AI Platform Invoice Anomaly Auditor\n- **Target Buyer:** SMBs, freelancers, and startups that consume AI/Cloud APIs (OpenAI, Anthropic, AWS, etc.) and receive monthly usage invoices.\n- **Suggested Endpoint Path:** `POST /audit/cloud-invoice`  \n  *Ingest PDF/itemized usage bill → parse line-item compute/token/bandwidth metrics → auto-resolve against provider pricing tiers & regional rate cards → output anomaly score, estimated overcharge amount, and a ready-to-send recredit claim template.*\n\n### 2. Healthcare Drug & Insurance Bill Auditor\n- **Target Buyer:** Patient advocacy groups, self-insured employers, and insurance transparency nonprofits.\n- **Suggested Endpoint Path:** `POST /audit/medical-bill`  \n  *Ingest itemized hospital/pharmacy bill or EOB → extract NDC/HCPCS codes → cross-reference with Wholesale Acquisition Cost (WAC), GPO contracts, and global reference pricing → calculate %overcharge vs. benchmark → generate appeal letter, CMS claim form, or legal-ready audit report.*\n\n### 3. Cross-Border E-Commerce Marketplace Fee Auditor\n- **Target Buyer:** Small online sellers (dropshippers, marketplace vendors) on platforms like Aliexpress, Amazon, eBay.\n- **Suggested Endpoint Path:** `POST /audit/ecom-statement`  \n  *Parse monthly sales/fee PDF/CSV → normalize currencies, extract platform commissions, payment processing fees, and shipping line items → benchmark against typical fee structures (e.g., 8–15% platform cut, 2–4% FX markup) → flag overcharges, calculate refund-eligible amounts, and output a dispute-ready spreadsheet or API payload for the marketplace.*\n\nEach path feeds directly into your existing document-intake pipeline, uses the same OCR/parser hooks as your current 5 auditors, and outputs actionable buyer-side artifacts (claims, reports, dispute forms) rather than just raw data.",
+      "createdAt": "2026-12-31T01:30:17.447Z"
+    },
+    {
+      "id": "tsk_qa_alert_1798680544836",
+      "title": "ALERT: QA Health Check failed (Audit check)",
+      "bot": "Keeper",
+      "column": "blocked",
+      "status": "Needs Your OK",
+      "aiDraft": "Checked: 2026-12-31T01:29:02.623Z\nRender /health: ok\nSynthetic Audit: HTTP 400 {\"detail\":\"Provide x-agent-wallet (AI agents, testnet USDC) or x-customer-email (humans, KES via Paystack).\"}\nFailed Sites: []",
+      "createdAt": "2026-12-31T01:29:02.623Z"
+    },
+    {
       "id": "tsk_sales_1",
       "title": "Kenyan agency outreach list - pitch KES 8,000-15,000 trial bundles to 20 target agencies in Nairobi/Mombasa",
       "bot": "Sales",

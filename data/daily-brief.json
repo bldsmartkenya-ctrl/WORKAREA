@@ -56,5 +56,32 @@
       "linkedin: Invalid access token",
       "x: Authenticating with OAuth 2.0 Application-Only is forbidden for this endpoint.  Supported authentication types are [OAuth 1.0a User Context, OAuth 2.0 User Context]."
     ]
+  },
+  "qa_health": {
+    "checkedAt": "2026-12-31T01:29:02.623Z",
+    "healthy": false,
+    "renderHealthOk": true,
+    "renderDetail": "ok",
+    "syntheticAuditOk": false,
+    "auditDetail": "HTTP 400 {\"detail\":\"Provide x-agent-wallet (AI agents, testnet USDC) or x-customer-email (humans, KES via Paystack).\"}",
+    "sitesOk": 5,
+    "sitesTotal": 5,
+    "failedSites": []
+  },
+  "reddit_lead_auditor": {
+    "lastRunAt": "2026-12-31T01:29:05.891Z",
+    "newLeadsInLastRun": 0,
+    "renderAuditedInLastRun": 0,
+    "totalStoredLeads": 0
+  },
+  "content_factory": {
+    "lastRunAt": "2026-12-31T01:29:33.314Z",
+    "sampleNiche": "medical",
+    "sampleCountry": "United States",
+    "assetsQueued": 2
+  },
+  "niche_scout": {
+    "lastRunAt": "2026-12-31T01:30:17.447Z",
+    "topSummary": "Here are 3 high-pain, document-fee audit niches directly inspired by the overcharge posts, designed to slot into your existing AI document auditor framework:\n\n### 1. Cloud & AI Platform Invoice Anomaly Auditor\n- **Target Buyer:** SMBs, freelancers, and startup"
   }
 }

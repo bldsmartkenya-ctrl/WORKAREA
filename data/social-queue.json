@@ -43,11 +43,12 @@
       "channel": "linkedin",
       "content": "BuildSmart Systems: Kenyan investors, don't let ArdhiSasa title red flags or stamp duty errors erode your land value. Our KES 500 Single Audit on ShambaShield instantly screens titles, flags risks, and validates duty compliance. Secure your title in minutes. WhatsApp +254 740 692 214 or visit https://shambashield.pages.dev to get started.",
       "link": "https://shambashield.pages.dev",
-      "status": "queued",
+      "status": "published",
       "generatedBy": "Social Pilot",
       "createdAt": "2026-12-31T06:56:11.311Z",
-      "publishedAt": null,
-      "lastAttemptError": "Invalid access token"
+      "publishedAt": "2026-12-31T09:29:44.978Z",
+      "lastAttemptError": "Invalid access token",
+      "publishMethod": "webhook"
     },
     {
       "id": "auto_facebook_1798700141841_0",
@@ -136,12 +137,12 @@
       "slot": "2026-12-31_0700"
     }
   ],
-  "totalQueued": 3,
-  "totalPublished": 8,
+  "totalQueued": 2,
+  "totalPublished": 9,
   "lastGenerated": "2026-12-31T09:13:21.153Z",
   "lastPublishedSlots": [
     "2026-12-31_1200",
     "2026-12-31_0700"
   ],
-  "lastPublishAttempt": "2026-12-31T09:01:39.359Z"
+  "lastPublishAttempt": "2026-12-31T09:29:44.978Z"
 }

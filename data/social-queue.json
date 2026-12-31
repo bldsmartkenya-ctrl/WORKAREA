@@ -1,6 +1,39 @@
 {
   "posts": [
     {
+      "id": "auto_x_1798700186068_2",
+      "platform": "BuildSmart Kenya",
+      "channel": "x",
+      "content": "Kenyan contractors, stop leaving money on the table! 🇰🇪 Get precise contractor BOQ checks & solar sizing across 50+ towns with BuildSmart Kenya’s White-Label Funnel Activation – only KES 10,000. 🔥 Instant branding + ready leads. 👉 https://buildsmart-kenya.pages.dev 💬 WhatsApp: +254 740 692 214 to start now!",
+      "link": "https://buildsmart-kenya.pages.dev",
+      "status": "queued",
+      "generatedBy": "Social Pilot",
+      "createdAt": "2026-12-31T06:56:26.068Z",
+      "publishedAt": null
+    },
+    {
+      "id": "auto_linkedin_1798700171311_1",
+      "platform": "ShambaShield",
+      "channel": "linkedin",
+      "content": "BuildSmart Systems: Kenyan investors, don't let ArdhiSasa title red flags or stamp duty errors erode your land value. Our KES 500 Single Audit on ShambaShield instantly screens titles, flags risks, and validates duty compliance. Secure your title in minutes. WhatsApp +254 740 692 214 or visit https://shambashield.pages.dev to get started.",
+      "link": "https://shambashield.pages.dev",
+      "status": "queued",
+      "generatedBy": "Social Pilot",
+      "createdAt": "2026-12-31T06:56:11.311Z",
+      "publishedAt": null
+    },
+    {
+      "id": "auto_facebook_1798700141841_0",
+      "platform": "GariSmart",
+      "channel": "facebook",
+      "content": "KRA CRSP import duty and 8-year KEBS KS 1515:2000 checks got you stuck? BuildSmart Systems turns compliance into cash flow. Activate your White-Label Funnel for KES 10,000 today. 🚀  \nGet yours: https://gari-smart.pages.dev  \nChat us on WhatsApp: +254 740 692 214",
+      "link": "https://gari-smart.pages.dev",
+      "status": "queued",
+      "generatedBy": "Social Pilot",
+      "createdAt": "2026-12-31T06:55:41.841Z",
+      "publishedAt": null
+    },
+    {
       "id": "factory_fb_1798680573314",
       "platform": "BuildSmart Kenya",
       "channel": "facebook",
@@ -75,9 +108,9 @@
       "slot": "2026-12-31_0700"
     }
   ],
-  "totalQueued": 0,
+  "totalQueued": 3,
   "totalPublished": 6,
-  "lastGenerated": "2026-12-31T00:38:52.008Z",
+  "lastGenerated": "2026-12-31T06:56:26.068Z",
   "lastPublishedSlots": [
     "2026-12-31_0700"
   ],

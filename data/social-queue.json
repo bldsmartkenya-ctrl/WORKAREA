@@ -17,10 +17,11 @@
       "channel": "facebook",
       "content": "KRA CRSP import duty & KEBS KS 1515:2000 8-year checks keeping you up at night? At BuildSmart Systems, we take the stress off your plate. For only KES 2,000/mo, our Care Plan handles every import duty & compliance check so you can focus on growth. \n👉 Get started: https://gari-smart.pages.dev \n📲 Message us: +254 740 692 214 \n#BuildSmartSystems #KRA #KEBS #KenyaBusiness",
       "link": "https://gari-smart.pages.dev",
-      "status": "queued",
+      "status": "published",
       "generatedBy": "Social Pilot",
       "createdAt": "2026-12-31T09:46:05.338Z",
-      "publishedAt": null
+      "publishedAt": "2026-12-31T10:05:47.381Z",
+      "publishMethod": "webhook"
     },
     {
       "id": "auto_facebook_1798708401153_0",
@@ -160,12 +161,12 @@
       "slot": "2026-12-31_0700"
     }
   ],
-  "totalQueued": 3,
-  "totalPublished": 10,
+  "totalQueued": 2,
+  "totalPublished": 11,
   "lastGenerated": "2026-12-31T09:46:26.619Z",
   "lastPublishedSlots": [
     "2026-12-31_1200",
     "2026-12-31_0700"
   ],
-  "lastPublishAttempt": "2026-12-31T09:30:31.397Z"
+  "lastPublishAttempt": "2026-12-31T10:05:47.381Z"
 }

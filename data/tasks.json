@@ -6,8 +6,9 @@
       "bot": "Keeper",
       "column": "blocked",
       "status": "Needs Your OK",
-      "aiDraft": "Checked: 2026-12-31T14:47:25.830Z\nRender /health: ok\nSynthetic Audit: HTTP 400 {\"detail\":\"Provide x-agent-wallet (AI agents, testnet USDC) or x-customer-email (humans, KES via Paystack).\"}\nFailed Sites: []",
-      "createdAt": "2026-12-31T14:47:25.830Z"
+      "aiDraft": "[ERROR] API error: {\"type\":\"about:blank\",\"title\":\"Gone\",\"status\":410,\"detail\":\"The model 'meta/llama-3.3-70b-instruct' has reached its end of life on 2026-08-26T09:00:00Z and is no longer available.\"}",
+      "createdAt": "2026-12-31T14:47:25.830Z",
+      "errorAt": "2026-12-31T18:37:39.197Z"
     },
     {
       "id": "tsk_qa_alert_1798723645566",
@@ -15,8 +16,9 @@
       "bot": "Keeper",
       "column": "blocked",
       "status": "Needs Your OK",
-      "aiDraft": "Checked: 2026-12-31T13:27:24.498Z\nRender /health: ok\nSynthetic Audit: HTTP 400 {\"detail\":\"Provide x-agent-wallet (AI agents, testnet USDC) or x-customer-email (humans, KES via Paystack).\"}\nFailed Sites: []",
-      "createdAt": "2026-12-31T13:27:24.498Z"
+      "aiDraft": "[ERROR] API error: {\"type\":\"about:blank\",\"title\":\"Gone\",\"status\":410,\"detail\":\"The model 'meta/llama-3.3-70b-instruct' has reached its end of life on 2026-08-26T09:00:00Z and is no longer available.\"}",
+      "createdAt": "2026-12-31T13:27:24.498Z",
+      "errorAt": "2026-12-31T18:37:39.244Z"
     },
     {
       "id": "tsk_qa_alert_1798711833648",
@@ -26,7 +28,7 @@
       "status": "Needs Your OK",
       "aiDraft": "[ERROR] API error: {\"type\":\"about:blank\",\"title\":\"Gone\",\"status\":410,\"detail\":\"The model 'meta/llama-3.3-70b-instruct' has reached its end of life on 2026-08-26T09:00:00Z and is no longer available.\"}",
       "createdAt": "2026-12-31T10:10:32.390Z",
-      "errorAt": "2026-12-31T12:44:05.804Z"
+      "errorAt": "2026-12-31T18:37:39.262Z"
     },
     {
       "id": "tsk_qa_alert_1798702930552",
@@ -36,7 +38,7 @@
       "status": "Needs Your OK",
       "aiDraft": "[ERROR] API error: {\"type\":\"about:blank\",\"title\":\"Gone\",\"status\":410,\"detail\":\"The model 'meta/llama-3.3-70b-instruct' has reached its end of life on 2026-08-26T09:00:00Z and is no longer available.\"}",
       "createdAt": "2026-12-31T07:42:08.957Z",
-      "errorAt": "2026-12-31T12:44:05.965Z"
+      "errorAt": "2026-12-31T18:37:39.280Z"
     },
     {
       "id": "tsk_niche_scout_1798680617447",
@@ -55,7 +57,7 @@
       "status": "Needs Your OK",
       "aiDraft": "[ERROR] API error: {\"type\":\"about:blank\",\"title\":\"Gone\",\"status\":410,\"detail\":\"The model 'meta/llama-3.3-70b-instruct' has reached its end of life on 2026-08-26T09:00:00Z and is no longer available.\"}",
       "createdAt": "2026-12-31T01:29:02.623Z",
-      "errorAt": "2026-12-31T12:44:06.017Z"
+      "errorAt": "2026-12-31T18:37:39.297Z"
     },
     {
       "id": "tsk_sales_1",
@@ -64,7 +66,7 @@
       "column": "blocked",
       "status": "Needs Your OK",
       "aiDraft": "[ERROR] API error: {\"type\":\"about:blank\",\"title\":\"Gone\",\"status\":410,\"detail\":\"The model 'meta/llama-3.3-70b-instruct' has reached its end of life on 2026-08-26T09:00:00Z and is no longer available.\"}",
-      "errorAt": "2026-12-31T12:44:06.068Z"
+      "errorAt": "2026-12-31T18:37:39.314Z"
     },
     {
       "id": "tsk_sales_2",

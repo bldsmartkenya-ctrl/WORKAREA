@@ -9,7 +9,7 @@
     "Activate KES 10,000 Funnels & KES 2,000/mo Care Plans"
   ],
   "autonomous_status": {
-    "lastBotChainRun": "2027-01-01T06:57:06.008Z",
+    "lastBotChainRun": "2027-01-01T12:42:40.177Z",
     "tasksProcessedLastRun": 0,
     "handoffsCreated": [],
     "socialPostsQueuedFromHandoffs": [],
@@ -40,7 +40,7 @@
         "status": "timeout"
       }
     ],
-    "lastSocialRun": "2027-01-01T09:44:35.269Z",
+    "lastSocialRun": "2027-01-01T12:42:40.592Z",
     "lastSocialSlot": "12:00 EAT (Midday)",
     "publishedInLastWave": 0,
     "queuedRemaining": 3,

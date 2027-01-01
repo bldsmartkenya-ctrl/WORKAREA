@@ -163,5 +163,72 @@
     },
     "carePlanMrrKes": 20000,
     "activeClients": 10
+  },
+  "caspian_watch": {
+    "checkedAt": "2027-01-01T18:39:25.573Z",
+    "healthy": true,
+    "online": 6,
+    "total": 6,
+    "platforms": [
+      {
+        "id": "buildsmart",
+        "name": "BuildSmart Kenya",
+        "url": "https://buildsmart-kenya.pages.dev",
+        "status": 200,
+        "ok": true,
+        "latencyMs": 228
+      },
+      {
+        "id": "garismart",
+        "name": "GariSmart Kenya",
+        "url": "https://gari-smart.pages.dev",
+        "status": 200,
+        "ok": true,
+        "latencyMs": 168
+      },
+      {
+        "id": "freightcheck",
+        "name": "FreightCheck Kenya",
+        "url": "https://freight-61x.pages.dev",
+        "status": 200,
+        "ok": true,
+        "latencyMs": 191
+      },
+      {
+        "id": "shambashield",
+        "name": "ShambaShield Kenya",
+        "url": "https://shambashield.pages.dev",
+        "status": 200,
+        "ok": true,
+        "latencyMs": 228
+      },
+      {
+        "id": "leaseshield",
+        "name": "LeaseShield Kenya",
+        "url": "https://lease-dxh.pages.dev",
+        "status": 200,
+        "ok": true,
+        "latencyMs": 220
+      },
+      {
+        "id": "render-auditor",
+        "name": "Render Auditor API",
+        "url": "https://global-auditor-api.onrender.com/health",
+        "status": 200,
+        "ok": true,
+        "latencyMs": 436
+      }
+    ],
+    "redeployResults": [],
+    "marketIntel": {
+      "refreshed": false,
+      "ageDays": 0.1
+    },
+    "paystack": {
+      "configured": true,
+      "ok": true,
+      "count": 10,
+      "totalKes": 0
+    }
   }
 }

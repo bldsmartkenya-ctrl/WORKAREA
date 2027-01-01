@@ -1,6 +1,18 @@
 {
   "posts": [
     {
+      "id": "auto_facebook_1798786626038_0",
+      "platform": "BuildSmart Kenya",
+      "channel": "facebook",
+      "content": "📌 BuildSmart Kenya — Instant Verified Checks in Kenya\n\nSkip guesswork on contractor BOQ checks & solar sizing across 50 Kenyan towns. Get your KES 2,000/mo Care Plan before paying or signing.\n\n👉 Live tool: https://buildsmart-kenya.pages.dev\n💬 Custom agency setup / WhatsApp desk: +254 740 692 214\n\n#BuildSmartKenya #KenyaBusiness #Nairobi",
+      "link": "https://buildsmart-kenya.pages.dev",
+      "status": "queued",
+      "generatedBy": "Social Pilot",
+      "createdAt": "2027-01-01T06:57:06.038Z",
+      "publishedAt": null,
+      "lastAttemptError": "latestVideoUrl is not defined"
+    },
+    {
       "id": "auto_linkedin_1798715776619_1",
       "platform": "BuildSmart Kenya",
       "channel": "linkedin",
@@ -187,12 +199,12 @@
       "slot": "2026-12-31_0700"
     }
   ],
-  "totalQueued": 2,
+  "totalQueued": 3,
   "totalPublished": 13,
-  "lastGenerated": "2027-01-01T04:53:25.227Z",
+  "lastGenerated": "2027-01-01T06:57:06.038Z",
   "lastPublishedSlots": [
     "2026-12-31_1200",
     "2026-12-31_0700"
   ],
-  "lastPublishAttempt": "2027-01-01T05:17:47.451Z"
+  "lastPublishAttempt": "2027-01-01T06:57:06.229Z"
 }

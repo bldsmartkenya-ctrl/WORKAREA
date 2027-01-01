@@ -1,6 +1,20 @@
 {
   "posts": [
     {
+      "id": "auto_facebook_1798828513554_0",
+      "platform": "BuildSmart Kenya",
+      "channel": "facebook",
+      "content": "📌 BuildSmart Kenya — Instant Verified Checks in Kenya\n\nSkip guesswork on contractor BOQ checks & solar sizing across 50 Kenyan towns. Get your KES 500 Single Audit (Paystack M-Pesa/Card) before paying or signing.\n\n👉 Live tool: https://buildsmart-kenya.pages.dev\n💬 Custom agency setup / WhatsApp desk: +254 740 692 214\n\n#BuildSmartKenya #KenyaBusiness #Nairobi",
+      "link": "https://buildsmart-kenya.pages.dev",
+      "status": "published",
+      "generatedBy": "Social Pilot",
+      "createdAt": "2027-01-01T18:35:13.554Z",
+      "publishedAt": "2027-01-01T18:35:13.998Z",
+      "publishMethod": "webhook",
+      "externalPostId": "wh_1798828513998",
+      "slot": "2027-01-01_1800"
+    },
+    {
       "id": "chain_fb_1798819801061",
       "platform": "ShambaShield Kenya",
       "channel": "facebook",
@@ -35,7 +49,8 @@
       "status": "queued",
       "generatedBy": "Caspian Master Chain (Writer + Social Pilot)",
       "createdAt": "2027-01-01T16:10:01.061Z",
-      "publishedAt": null
+      "publishedAt": null,
+      "lastAttemptError": "Authenticating with OAuth 2.0 Application-Only is forbidden for this endpoint.  Supported authentication types are [OAuth 1.0a User Context, OAuth 2.0 User Context]."
     },
     {
       "id": "chain_tiktok_1798819791136",
@@ -252,11 +267,12 @@
     }
   ],
   "totalQueued": 3,
-  "totalPublished": 17,
-  "lastGenerated": "2027-01-01T16:10:01.061Z",
+  "totalPublished": 18,
+  "lastGenerated": "2027-01-01T18:35:13.554Z",
   "lastPublishedSlots": [
+    "2027-01-01_1800",
     "2026-12-31_1200",
     "2026-12-31_0700"
   ],
-  "lastPublishAttempt": "2027-01-01T17:12:11.753Z"
+  "lastPublishAttempt": "2027-01-01T18:35:14.214Z"
 }

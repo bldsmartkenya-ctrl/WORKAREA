@@ -56,7 +56,7 @@
     "lastChainRunId": "chain_1798828915016"
   },
   "qa_health": {
-    "checkedAt": "2027-01-01T13:25:38.333Z",
+    "checkedAt": "2027-01-01T19:16:36.821Z",
     "healthy": false,
     "renderHealthOk": true,
     "renderDetail": "ok",
@@ -67,7 +67,7 @@
     "failedSites": []
   },
   "reddit_lead_auditor": {
-    "lastRunAt": "2027-01-01T13:25:40.602Z",
+    "lastRunAt": "2027-01-01T19:16:38.454Z",
     "newLeadsInLastRun": 0,
     "renderAuditedInLastRun": 0,
     "totalStoredLeads": 0

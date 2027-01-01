@@ -300,6 +300,13 @@ a{color:var(--accent);text-decoration:none}
 .pro-card{padding:16px;border-radius:var(--radius-sm);background:var(--glass);border:1px solid var(--glass-border);display:flex;flex-direction:column;gap:10px;transition:border-color .15s,transform .15s}
 .pro-card:hover{border-color:rgba(99,102,241,.45)}
 .pro-card.selected-card{border-color:var(--accent);background:rgba(99,102,241,.1)}
+details.caspian-dropdown{border-radius:8px;background:rgba(255,255,255,.03);border:1px solid var(--glass-border);margin-bottom:10px;transition:border-color .15s}
+details.caspian-dropdown:hover{border-color:rgba(99,102,241,.4)}
+details.caspian-dropdown summary{list-style:none;cursor:pointer;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:.78rem;user-select:none}
+details.caspian-dropdown summary::-webkit-details-marker{display:none}
+details.caspian-dropdown .dropdown-chevron{display:inline-block;transition:transform .2s;color:var(--muted);font-size:.78rem;margin-right:4px}
+details.caspian-dropdown[open] .dropdown-chevron{transform:rotate(90deg);color:var(--cyan)}
+details.caspian-dropdown .dropdown-body{padding:0 12px 12px;border-top:1px solid var(--glass-border);padding-top:10px}
 .pro-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:6px;font-size:.68rem;font-weight:600;border:1px solid var(--glass-border);background:rgba(255,255,255,.04);color:var(--text);white-space:nowrap}
 .pro-badge.green{background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.3);color:var(--green)}
 .pro-badge.amber{background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.3);color:var(--amber)}
@@ -464,7 +471,7 @@ a{color:var(--accent);text-decoration:none}
 
   <div class="sidebar-footer" id="sidebar-footer">
     <span id="sidebar-status-dot" class="pulse" style="color:var(--green)">&#9679;</span>
-    <span id="sidebar-status-text">Caspian Online &middot; Alex Mwangi</span>
+    <span id="sidebar-status-text">Online &middot; Alex Mwangi</span>
   </div>
 </aside>
 
@@ -530,30 +537,62 @@ a{color:var(--accent);text-decoration:none}
     </div>
 
     <!-- Autonomous 4-Stage Sequential Chain & Ready B2B Leads -->
-    <div id="caspian-chain-panel" class="glass" style="margin-top:16px;padding:16px;border-radius:var(--radius-sm);background:var(--glass);border:1px solid var(--glass-border);">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+    <details id="caspian-chain-panel" class="glass caspian-dropdown" style="margin-top:16px;padding:4px;border-radius:var(--radius-sm);background:var(--glass);border:1px solid var(--glass-border);" ontoggle="onCaspianDropdownToggle('caspian-chain-panel')">
+      <summary style="padding:12px;">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="dropdown-chevron">&#9654;</span>
           <span style="font-weight:700;font-size:.9rem;color:var(--text);">&#9889; Autonomous 4-Stage Bot Chain (6h Schedule)</span>
           <span class="pro-badge green" id="chain-status-badge">Loading latest run...</span>
+          <span class="pro-badge green" id="chain-read-badge" style="display:none;font-size:.64rem;">Read</span>
         </div>
         <div style="display:flex;align-items:center;gap:8px;">
           <span id="chain-last-run-time" style="font-size:.72rem;color:var(--muted);">Syncing logs...</span>
-          <button type="button" class="btn btn-sm" onclick="loadAutonomousChainState()" style="padding:3px 8px;font-size:.68rem;">&#8635; Refresh</button>
+          <button type="button" class="btn btn-sm" onclick="event.preventDefault();event.stopPropagation();loadAutonomousChainState()" style="padding:3px 8px;font-size:.68rem;">&#8635; Refresh</button>
+        </div>
+      </summary>
+
+      <div class="dropdown-body">
+        <div id="chain-stages-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-bottom:12px;"></div>
+
+        <details id="market-intel-dropdown" class="caspian-dropdown" ontoggle="onCaspianDropdownToggle('market-intel-dropdown')">
+          <summary>
+            <span style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span class="dropdown-chevron">&#9654;</span>
+              <strong style="color:var(--green);">&#128200; Live Kenyan Market Intel (KRA / NCA / KPA / ArdhiSasa)</strong>
+              <span class="pro-badge green" id="market-intel-read-badge" style="display:none;font-size:.64rem;">Read</span>
+            </span>
+            <span id="market-intel-summary-meta" style="font-size:.7rem;color:var(--muted);">Click to read</span>
+          </summary>
+          <div class="dropdown-body">
+            <div id="chain-market-intel-strip" style="font-size:.76rem;color:var(--text);"></div>
+            <div style="display:flex;justify-content:flex-end;margin-top:8px;">
+              <button type="button" class="btn btn-sm" onclick="collapseAfterReading('market-intel-dropdown')" style="padding:3px 9px;font-size:.68rem;">&#10003; Done Reading &middot; Collapse</button>
+            </div>
+          </div>
+        </details>
+
+        <details id="outreach-leads-dropdown" class="caspian-dropdown" style="margin-bottom:0;" ontoggle="onCaspianDropdownToggle('outreach-leads-dropdown')">
+          <summary>
+            <span style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span class="dropdown-chevron">&#9654;</span>
+              <strong style="color:var(--cyan);">&#128172; Ready-to-Send B2B WhatsApp Leads (Automated Outreach)</strong>
+              <span class="pro-badge green" id="outreach-leads-read-badge" style="display:none;font-size:.64rem;">Read</span>
+            </span>
+            <span id="outreach-ready-count" style="font-size:.7rem;color:var(--muted);">0 prospects &middot; Click to expand</span>
+          </summary>
+          <div class="dropdown-body">
+            <div id="chain-outreach-list" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;"></div>
+            <div style="display:flex;justify-content:flex-end;margin-top:10px;">
+              <button type="button" class="btn btn-sm" onclick="collapseAfterReading('outreach-leads-dropdown')" style="padding:3px 9px;font-size:.68rem;">&#10003; Done Reading &middot; Collapse</button>
+            </div>
+          </div>
+        </details>
+
+        <div style="display:flex;justify-content:flex-end;margin-top:10px;">
+          <button type="button" class="btn btn-sm" onclick="collapseAfterReading('caspian-chain-panel')" style="padding:3px 10px;font-size:.68rem;">&#10003; Done Reading Bot Chain &middot; Collapse</button>
         </div>
       </div>
-
-      <div id="chain-stages-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-bottom:12px;"></div>
-
-      <div id="chain-market-intel-strip" style="padding:10px 12px;border-radius:8px;background:rgba(255,255,255,.03);border:1px solid var(--glass-border);margin-bottom:12px;font-size:.76rem;color:var(--text);"></div>
-
-      <div>
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
-          <span style="font-size:.78rem;font-weight:700;color:var(--cyan);">&#128172; Ready-to-Send B2B WhatsApp Leads (Automated Outreach)</span>
-          <span id="outreach-ready-count" style="font-size:.7rem;color:var(--muted);">0 prospects</span>
-        </div>
-        <div id="chain-outreach-list" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;"></div>
-      </div>
-    </div>
+    </details>
 
     <!-- AI Studio Chat & Response Area (Bottom) -->
     <div style="margin-top:20px;border-top:1px solid var(--glass-border);padding-top:16px;">
@@ -1356,7 +1395,10 @@ a{color:var(--accent);text-decoration:none}
 
     <div class="pro-panel">
       <div class="pro-panel-header">
-        <div class="pro-panel-title">&#128229; Social Queue (GitHub &amp; Local)</div>
+        <div>
+          <div class="pro-panel-title">&#128229; Social Queue (GitHub &amp; Local)</div>
+          <div id="social-queue-meta" style="font-size:.7rem;color:var(--muted);margin-top:2px;">Loading timestamps...</div>
+        </div>
         <button type="button" class="btn btn-sm" onclick="initSocialStudio()">&#8635; Refresh Queue</button>
       </div>
       <div id="social-queue-log"></div>
@@ -3351,11 +3393,58 @@ function copyOutreachWhatsapp(idx) {
   showToast(`Copied WhatsApp outreach for ${item.company}!`, 'success');
 }
 
+function getDropdownStateMap() {
+  try { return JSON.parse(localStorage.getItem('caspian_dropdown_state') || '{}'); } catch { return {}; }
+}
+
+function onCaspianDropdownToggle(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const state = getDropdownStateMap();
+  state[id] = { ...(state[id] || {}), open: Boolean(el.open) };
+  localStorage.setItem('caspian_dropdown_state', JSON.stringify(state));
+}
+
+function collapseAfterReading(id) {
+  const el = document.getElementById(id);
+  if (el) el.open = false;
+  const state = getDropdownStateMap();
+  state[id] = { open: false, readAt: new Date().toISOString() };
+  localStorage.setItem('caspian_dropdown_state', JSON.stringify(state));
+  const badgeMap = {
+    'caspian-chain-panel': 'chain-read-badge',
+    'market-intel-dropdown': 'market-intel-read-badge',
+    'outreach-leads-dropdown': 'outreach-leads-read-badge'
+  };
+  const badge = document.getElementById(badgeMap[id] || '');
+  if (badge) badge.style.display = 'inline-block';
+}
+
+function restoreCaspianDropdowns() {
+  const state = getDropdownStateMap();
+  [
+    { id: 'caspian-chain-panel', badgeId: 'chain-read-badge' },
+    { id: 'market-intel-dropdown', badgeId: 'market-intel-read-badge' },
+    { id: 'outreach-leads-dropdown', badgeId: 'outreach-leads-read-badge' }
+  ].forEach(({ id, badgeId }) => {
+    const el = document.getElementById(id);
+    const entry = state[id];
+    if (el && entry && typeof entry.open === 'boolean') {
+      el.open = entry.open;
+    }
+    const badge = document.getElementById(badgeId);
+    if (badge && entry?.readAt) {
+      badge.style.display = 'inline-block';
+    }
+  });
+}
+
 function renderMissionControlChainPanel() {
   const badgeEl = document.getElementById('chain-status-badge');
   const timeEl = document.getElementById('chain-last-run-time');
   const stagesEl = document.getElementById('chain-stages-grid');
   const intelEl = document.getElementById('chain-market-intel-strip');
+  const intelMetaEl = document.getElementById('market-intel-summary-meta');
   const outreachEl = document.getElementById('chain-outreach-list');
   const outreachCountEl = document.getElementById('outreach-ready-count');
 
@@ -3403,27 +3492,26 @@ function renderMissionControlChainPanel() {
     }
   }
 
+  if (intelMetaEl) {
+    intelMetaEl.textContent = latestMarketIntel?.lastRefreshedAt
+      ? `Synced ${new Date(latestMarketIntel.lastRefreshedAt).toLocaleString()} · Click to toggle`
+      : 'Kenyan Baseline · Click to toggle';
+  }
+
   if (intelEl) {
     const domains = latestMarketIntel?.domains || {};
-    const keys = ['kra_crsp', 'nca_construction', 'kpa_cfs_tariffs', 'ardhisasa_stamp_duty'];
+    const keys = ['kra_crsp', 'nca_construction', 'kpa_cfs_tariffs', 'ardhisasa_stamp_duty', 'lease_cam_rates'];
     const items = keys
       .filter(k => domains[k])
-      .map(k => `<div style="margin-top:4px;"><strong style="color:var(--accent)">${escHtml(domains[k].platform || domains[k].label)}:</strong> ${escHtml(domains[k].summary || '')}</div>`);
-    const refreshedLabel = latestMarketIntel?.lastRefreshedAt
-      ? `Synced ${new Date(latestMarketIntel.lastRefreshedAt).toLocaleString()}`
-      : 'Kenyan Baseline';
-    intelEl.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
-        <strong style="color:var(--green);">&#128200; Live Kenyan Market Intel (KRA / NCA / KPA / ArdhiSasa)</strong>
-        <span style="font-size:.7rem;color:var(--muted);">${escHtml(refreshedLabel)}</span>
-      </div>
-      ${items.join('') || '<div style="color:var(--muted);">No market intel cached yet.</div>'}
-    `;
+      .map(k => `<div style="margin-top:5px;"><strong style="color:var(--accent)">${escHtml(domains[k].platform || domains[k].label)}:</strong> ${escHtml(domains[k].summary || '')}</div>`);
+    intelEl.innerHTML = items.join('') || '<div style="color:var(--muted);">No market intel cached yet.</div>';
   }
 
   if (outreachEl) {
     const prospects = Array.isArray(latestOutreachReady?.prospects) ? latestOutreachReady.prospects : [];
-    if (outreachCountEl) outreachCountEl.textContent = `${prospects.length} ready (${latestOutreachReady?.whatsappDesk || '+254 740 692 214'})`;
+    if (outreachCountEl) {
+      outreachCountEl.textContent = `${prospects.length} ready (${latestOutreachReady?.whatsappDesk || '+254 740 692 214'}) · Click to toggle`;
+    }
     if (prospects.length === 0) {
       outreachEl.innerHTML = '<div style="font-size:.76rem;color:var(--muted);">No B2B outreach drafts queued yet.</div>';
     } else {
@@ -3445,6 +3533,8 @@ function renderMissionControlChainPanel() {
       `).join('');
     }
   }
+
+  restoreCaspianDropdowns();
 }
 
 async function loadAutonomousChainState() {
@@ -5488,6 +5578,27 @@ async function initSocialStudio() {
   try { localPosts = JSON.parse(localStorage.getItem(SOCIAL_QUEUE_LOCAL_KEY) || '[]'); } catch (e) {}
   cachedSocialPosts = [...localPosts, ...diskPosts];
 
+  const queueMetaEl = document.getElementById('social-queue-meta');
+  const formatSocialDate = (iso) => {
+    if (!iso) return '';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return String(iso);
+    return d.toLocaleString(undefined, {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  };
+
+  if (queueMetaEl) {
+    const genStr = queueMeta.lastGenerated ? `Last generated: ${formatSocialDate(queueMeta.lastGenerated)}` : 'Synced with GitHub & Local';
+    const pubStr = queueMeta.lastPublishAttempt ? `Last dispatch check: ${formatSocialDate(queueMeta.lastPublishAttempt)}` : '';
+    const countsStr = `${diskPosts.length + localPosts.length} total (${queueMeta.totalQueued ?? 0} queued · ${queueMeta.totalPublished ?? 0} published)`;
+    queueMetaEl.textContent = [countsStr, genStr, pubStr].filter(Boolean).join(' · ');
+  }
+
   if (cachedSocialPosts.length === 0) {
     queueLogEl.innerHTML = '<div style="color:var(--muted);font-size:.82rem;">Queue is empty. Generate a post above to save or launch it.</div>';
     return;
@@ -5497,6 +5608,8 @@ async function initSocialStudio() {
     const shareUrl = buildSocialShareUrl(post.channel || 'x', post.content || '', post.link || '');
     const isLocal = String(post.id || '').startsWith('local_post_');
     const canApiPublish = !isLocal && post.status !== 'published';
+    const createdStr = formatSocialDate(post.createdAt || queueMeta.lastGenerated);
+    const publishedStr = post.publishedAt ? formatSocialDate(post.publishedAt) : '';
     return `
       <div class="pro-card" style="margin-bottom:8px;background:rgba(255,255,255,.03);">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -5512,6 +5625,11 @@ async function initSocialStudio() {
             <button type="button" class="btn btn-sm" onclick="copyQueuedSocialPost(${idx})">Copy</button>
             ${isLocal ? `<button type="button" class="btn btn-sm btn-danger" onclick="deleteLocalSocialPost('${escHtml(post.id)}')">Delete</button>` : ''}
           </div>
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:.69rem;color:var(--muted);padding:2px 0;">
+          ${createdStr ? `<span>&#128197; Created: <strong style="color:var(--text);font-weight:500;">${escHtml(createdStr)}</strong></span>` : ''}
+          ${publishedStr ? `<span>&#9989; Published: <strong style="color:var(--green);font-weight:500;">${escHtml(publishedStr)}</strong></span>` : ''}
+          ${post.slot ? `<span>&#128337; Slot: ${escHtml(post.slot)}</span>` : ''}
         </div>
         <div style="font-size:.78rem;color:var(--text);white-space:pre-wrap;line-height:1.45;">${escHtml(post.content || '')}</div>
       </div>

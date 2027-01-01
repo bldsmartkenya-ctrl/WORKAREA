@@ -54,10 +54,11 @@
       "channel": "facebook",
       "content": "📌 GariSmart — Instant Verified Checks in Kenya\n\nSkip guesswork on KRA CRSP import duty & 8-year KEBS KS 1515:2000 checks. Get your KES 8,000-15,000 Agency Trial Bundle before paying or signing.\n\n👉 Live tool: https://gari-smart.pages.dev\n💬 Custom agency setup / WhatsApp desk: +254 740 692 214\n\n#BuildSmartKenya #KenyaBusiness #Nairobi",
       "link": "https://gari-smart.pages.dev",
-      "status": "queued",
+      "status": "published",
       "generatedBy": "Social Pilot",
       "createdAt": "2027-01-01T18:39:30.003Z",
-      "publishedAt": null
+      "publishedAt": "2027-01-01T20:17:03.698Z",
+      "publishMethod": "webhook"
     },
     {
       "id": "auto_facebook_1798828513554_0",
@@ -325,13 +326,13 @@
       "slot": "2026-12-31_0700"
     }
   ],
-  "totalQueued": 6,
-  "totalPublished": 20,
+  "totalQueued": 5,
+  "totalPublished": 21,
   "lastGenerated": "2027-01-01T18:42:41.528Z",
   "lastPublishedSlots": [
     "2027-01-01_1800",
     "2026-12-31_1200",
     "2026-12-31_0700"
   ],
-  "lastPublishAttempt": "2027-01-01T18:42:41.528Z"
+  "lastPublishAttempt": "2027-01-01T20:17:03.698Z"
 }

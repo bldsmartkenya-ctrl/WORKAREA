@@ -97,6 +97,18 @@ const TOOL_MANIFEST = [
       },
       required: []
     }
+  },
+  {
+    name: 'run_linux_runner',
+    description: 'Triggers the Hermes Cloud Runner GitHub Actions workflow on bldsmartkenya-ctrl/WORKAREA to run full Linux builds across target repos from any phone.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        task: { type: 'string', description: 'Task prompt for the runner (default: Build all 5 repos)' },
+        repos: { type: 'string', description: 'Comma-separated target repos (default: buildsmart-kenya2,Gari_Smart,freight,shambashield,LEASE)' }
+      },
+      required: []
+    }
   }
 ];
 
@@ -537,6 +549,58 @@ async function handleRunDeepResearch(args = {}, env = {}, body = {}) {
   };
 }
 
+async function handleRunLinuxRunner(args = {}, env = {}) {
+  const token = env.GITHUB_TOKEN || '';
+  if (!token) {
+    return {
+      tool: 'run_linux_runner',
+      ok: false,
+      configured: false,
+      error: 'GITHUB_TOKEN is not configured server-side in Cloudflare Pages.'
+    };
+  }
+
+  const task = String(args.task || 'Build all 5 repos').trim();
+  const repos = String(args.repos || 'buildsmart-kenya2,Gari_Smart,freight,shambashield,LEASE').trim();
+  const url = `https://api.github.com/repos/${GITHUB_ORG}/WORKAREA/actions/workflows/hermes-cloud-runner.yml/dispatches`;
+
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Accept': 'application/vnd.github+json',
+        'Authorization': `Bearer ${token}`,
+        'User-Agent': 'BuildSmart-MCP/1.0'
+      },
+      body: JSON.stringify({
+        ref: 'main',
+        inputs: {
+          task_prompt: task,
+          target_repos: repos
+        }
+      })
+    });
+
+    const raw = await res.text();
+    return {
+      tool: 'run_linux_runner',
+      ok: res.ok,
+      status: res.status,
+      workflow: 'hermes-cloud-runner.yml',
+      repo: `${GITHUB_ORG}/WORKAREA`,
+      ref: 'main',
+      inputs: { task_prompt: task, target_repos: repos },
+      response: raw.slice(0, 1000)
+    };
+  } catch (err) {
+    return {
+      tool: 'run_linux_runner',
+      ok: false,
+      error: err?.message || 'GitHub Actions dispatch failed'
+    };
+  }
+}
+
 export async function onRequestGet() {
   return json({
     protocol: 'mcp-http-v1',
@@ -582,6 +646,9 @@ export async function onRequestPost(context) {
         break;
       case 'run_deep_research':
         result = await handleRunDeepResearch(args, env, body);
+        break;
+      case 'run_linux_runner':
+        result = await handleRunLinuxRunner(args, env);
         break;
       default:
         return json({

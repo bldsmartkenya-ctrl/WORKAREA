@@ -42,12 +42,13 @@
       "channel": "tiktok",
       "content": "In Kenya right now, ArdhiSasa title red-flag screening & 4% urban / 2% rural stamp duty checks can save you hundreds of thousands of shillings. Run an instant check on ShambaShield Kenya for only 500 bob via M-Pesa, or WhatsApp zero seven four zero, six nine two, two one four today.",
       "link": "https://shambashield.pages.dev",
-      "status": "queued",
+      "status": "published",
       "generatedBy": "Video Factory (Master Chain)",
       "createdAt": "2027-01-01T16:09:51.136Z",
-      "publishedAt": null,
+      "publishedAt": "2027-01-01T17:12:02.407Z",
       "video_url": "https://raw.githubusercontent.com/bldsmartkenya-ctrl/WORKAREA/main/media/tiktok-latest.mp4?t=1798819801058",
-      "lastRenderedAt": "2027-01-01T16:10:01.058Z"
+      "lastRenderedAt": "2027-01-01T16:10:01.058Z",
+      "publishMethod": "webhook"
     },
     {
       "id": "auto_facebook_1798786626038_0",
@@ -249,12 +250,12 @@
       "slot": "2026-12-31_0700"
     }
   ],
-  "totalQueued": 5,
-  "totalPublished": 15,
+  "totalQueued": 4,
+  "totalPublished": 16,
   "lastGenerated": "2027-01-01T16:10:01.061Z",
   "lastPublishedSlots": [
     "2026-12-31_1200",
     "2026-12-31_0700"
   ],
-  "lastPublishAttempt": "2027-01-01T17:10:40.959Z"
+  "lastPublishAttempt": "2027-01-01T17:12:02.407Z"
 }

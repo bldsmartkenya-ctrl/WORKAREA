@@ -1,16 +1,3 @@
-/**
- * Cloudflare Pages Function: /api/mcp
- * Zero-Dependency Unified HTTP MCP Tool Hub
- *
- * GET  /api/mcp -> returns the MCP tool manifest
- * POST /api/mcp -> executes { tool, args } across 5 live system tools:
- *   1. check_platforms
- *   2. run_platform_audit
- *   3. paystack_revenue
- *   4. github_commits
- *   5. trigger_social_post
- */
-
 const CORS = {
   'Content-Type': 'application/json',
   'Access-Control-Allow-Origin': '*',
@@ -379,8 +366,8 @@ async function handleGithubCommits(args = {}, env = {}, body = {}) {
 
 async function handleTriggerSocialPost(args = {}, env = {}) {
   const webhookUrl = env.SOCIAL_WEBHOOK_URL || '';
-  const content = String(args.content || '').trim();
-  const link = String(args.link || 'https://buildsmart-kenya.pages.dev').trim();
+  const content = (args.content || args.message || args.text || '').trim();
+  const link = (args.link || args.url || 'https://buildsmart-kenya.pages.dev').trim();
   const platform = String(args.platform || 'BuildSmart Kenya').trim();
 
   if (!content) {

@@ -14,12 +14,18 @@
  * Prometheus metrics exposed at /api/metrics
  */
 
-import { adminJson, corsHeaders, requireAdmin } from './_admin.js';
+const CORS = {
+  'Content-Type': 'application/json',
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Admin-Key'
+};
 
 const NIM_URL = 'https://integrate.api.nvidia.com/v1/chat/completions';
 const MODELS = [
-  'nvidia/nemotron-3-super-120b-a12b',
   'meta/llama-3.3-70b-instruct',
+  'meta/llama-3.1-70b-instruct',
+  'deepseek-ai/deepseek-r1',
   'nvidia/nemotron-3.5-lightning-30b-a3b',
   'nvidia/nemotron-3-ultra-550b-a55b'
 ];
@@ -34,9 +40,7 @@ export async function onRequestGet(context) {
 
 async function handleScrape(context) {
   const { request, env = {} } = context;
-  const denied = requireAdmin(request, env);
-  if (denied) return adminJson(request, { error: denied.error }, denied.status, 'GET, POST, OPTIONS');
-  const json = (data, status = 200) => adminJson(request, data, status, 'GET, POST, OPTIONS');
+  const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: CORS });
   try {
     const scrapeStartedAt = Date.now();
     const { searchParams } = new URL(context.request.url);
@@ -523,6 +527,6 @@ Provide JSON with:
 Output ONLY valid JSON.`;
 }
 
-export async function onRequestOptions({ request }) {
-  return new Response(null, { status: 204, headers: corsHeaders(request, 'GET, POST, OPTIONS') });
+export async function onRequestOptions() {
+  return new Response(null, { status: 204, headers: CORS });
 }

@@ -8,7 +8,12 @@
  * Git-connected Cloudflare Pages project and triggers a production deployment,
  * returns { ok, repoUrl, liveUrl, cfStatus, cfError, template, priceKes }
  */
-import { adminJson, corsHeaders, requireAdmin } from './_admin.js';
+const CORS = {
+  'Content-Type': 'application/json',
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization'
+};
 
 const GH_API = 'https://api.github.com';
 const ORG = 'buildsmartkenya-agents';
@@ -134,9 +139,7 @@ function formatCloudflareGitError(cfPayload, fallbackStatus) {
 
 export async function onRequestPost(context) {
   const { request, env = {} } = context;
-  const json = (data, status = 200) => adminJson(request, data, status);
-  const denied = requireAdmin(request, env);
-  if (denied) return json({ ok: false, error: denied.error }, denied.status);
+  const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: CORS });
 
   try {
     const body = await request.json();
@@ -422,10 +425,10 @@ export async function onRequestPost(context) {
   }
 }
 
-export async function onRequestOptions(context) {
+export async function onRequestOptions() {
   return new Response(null, {
     status: 204,
-    headers: corsHeaders(context.request, 'POST, OPTIONS'),
+    headers: CORS,
   });
 }
 

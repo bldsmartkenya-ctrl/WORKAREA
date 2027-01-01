@@ -13,24 +13,25 @@
  *   - scrape_nim_status
  */
 
-import { adminJson, corsHeaders, requireAdmin } from './_admin.js';
+const CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization'
+};
 
 export async function onRequestGet(context) {
-  const { request, env = {} } = context;
-  const denied = requireAdmin(request, env);
-  if (denied) return adminJson(request, { error: denied.error }, denied.status, 'GET, OPTIONS');
   return handleMetrics(context);
 }
 
-export async function onRequestPost(context) {
-  const { request, env = {} } = context;
-  const denied = requireAdmin(request, env);
-  if (denied) return adminJson(request, { error: denied.error }, denied.status, 'GET, POST, OPTIONS');
-  return adminJson(request, { error: 'Metrics only supports GET.' }, 405, 'GET, POST, OPTIONS');
+export async function onRequestPost() {
+  return new Response(JSON.stringify({ error: 'Metrics only supports GET.' }), {
+    status: 405,
+    headers: { 'Content-Type': 'application/json', ...CORS }
+  });
 }
 
-export async function onRequestOptions({ request }) {
-  return new Response(null, { status: 204, headers: corsHeaders(request, 'GET, POST, OPTIONS') });
+export async function onRequestOptions() {
+  return new Response(null, { status: 204, headers: CORS });
 }
 
 async function handleMetrics(context) {
@@ -91,7 +92,7 @@ async function handleMetrics(context) {
   
   return new Response(lines.join('\n'), {
     headers: {
-      ...corsHeaders(context.request, 'GET, OPTIONS'),
+      ...CORS,
       'Content-Type': 'text/plain; version=0.0.4; charset=utf-8'
     }
   });

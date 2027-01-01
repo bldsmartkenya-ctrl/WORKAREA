@@ -1,26 +1,28 @@
-import { adminJson, corsHeaders, requireAdmin } from './_admin.js';
+const CORS = {
+  'Content-Type': 'application/json',
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization'
+};
 
 const NVIDIA_URL = 'https://integrate.api.nvidia.com/v1/chat/completions';
 const MODELS = [
-  'nvidia/nemotron-3-super-120b-a12b',
   'meta/llama-3.3-70b-instruct',
-  'nvidia/nemotron-3.5-lightning-30b-a3b',
-  'nvidia/nemotron-3-ultra-550b-a55b'
+  'meta/llama-3.1-70b-instruct',
+  'deepseek-ai/deepseek-r1'
 ];
 
 export async function onRequestPost({ request, env = {} }) {
-  const denied = requireAdmin(request, env);
-  if (denied) return adminJson(request, { ok: false, error: denied.error }, denied.status, 'POST, OPTIONS');
   try {
     const body = await request.json().catch(() => ({}));
     const query = String(body.query || body.prompt || '').trim().slice(0, 12000);
     if (!query) {
-      return adminJson(request, { ok: false, error: 'Missing research query' }, 400, 'POST, OPTIONS');
+      return new Response(JSON.stringify({ ok: false, error: 'Missing research query' }), { status: 400, headers: CORS });
     }
 
-    const nvidiaKey = String(env.NVIDIA_API_KEY || '').trim();
+    const nvidiaKey = String(body.apiKey || env.NVIDIA_API_KEY || '').trim();
     if (!nvidiaKey) {
-      return adminJson(request, { ok: false, error: 'NVIDIA_API_KEY not configured server-side' }, 503, 'POST, OPTIONS');
+      return new Response(JSON.stringify({ ok: false, error: 'NVIDIA_API_KEY not configured server-side' }), { status: 503, headers: CORS });
     }
 
     let data;
@@ -50,20 +52,20 @@ export async function onRequestPost({ request, env = {} }) {
       if (lastResponse.ok) {
         const report = data.choices?.[0]?.message?.content;
         if (!report) break;
-        return adminJson(request, { ok: true, success: true, report, model }, 200, 'POST, OPTIONS');
+        return new Response(JSON.stringify({ ok: true, success: true, report, model }), { status: 200, headers: CORS });
       }
       if (![400, 404, 410].includes(lastResponse.status)) break;
     }
 
-    return adminJson(request, {
+    return new Response(JSON.stringify({
       ok: false,
       error: data?.error?.message || `NVIDIA API ${lastResponse?.status || 502}`
-    }, lastResponse?.status || 502, 'POST, OPTIONS');
+    }), { status: lastResponse?.status || 502, headers: CORS });
   } catch (err) {
-    return adminJson(request, { ok: false, error: err.message || 'Deep research error' }, 500, 'POST, OPTIONS');
+    return new Response(JSON.stringify({ ok: false, error: err.message || 'Deep research error' }), { status: 500, headers: CORS });
   }
 }
 
-export async function onRequestOptions({ request }) {
-  return new Response(null, { status: 204, headers: corsHeaders(request, 'POST, OPTIONS') });
+export async function onRequestOptions() {
+  return new Response(null, { status: 204, headers: CORS });
 }

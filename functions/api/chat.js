@@ -1,4 +1,9 @@
-import { adminJson, corsHeaders, requireAdmin } from './_admin.js';
+const CORS = {
+  'Content-Type': 'application/json',
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization'
+};
 
 const NVIDIA_URL = 'https://integrate.api.nvidia.com/v1/chat/completions';
 const NVIDIA_MODELS_URL = 'https://integrate.api.nvidia.com/v1/models';
@@ -13,6 +18,13 @@ Whenever the user asks to create a task, log a lead, queue a social post, or cre
 :::ACTION {"type":"github_write","repo":"WORKAREA","path":"data/tasks.json","message":"chore: add task","content":"..."} :::
 Supported "type" values: "github_write", "add_task", "add_lead", "social_post".`.trim();
 
+function jsonResponse(data, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: CORS
+  });
+}
+
 /**
  * Cloudflare Pages Function: /api/chat
  * Proxies POST requests to NVIDIA NIM / OpenRouter LLM endpoints server-side.
@@ -21,10 +33,6 @@ Supported "type" values: "github_write", "add_task", "add_lead", "social_post".`
  */
 export async function onRequestPost(context) {
   const { request, env = {} } = context;
-  const denied = requireAdmin(request, env);
-  if (denied) {
-    return adminJson(request, { error: denied.error }, denied.status, 'GET, POST, OPTIONS');
-  }
 
   try {
     const body = await request.json();
@@ -38,16 +46,16 @@ export async function onRequestPost(context) {
     ]);
     const endpointConfig = allowedEndpoints.get(targetEndpoint);
     if (!endpointConfig) {
-      return adminJson(request, { error: 'This upstream endpoint is not allowed.' }, 400, 'GET, POST, OPTIONS');
+      return jsonResponse({ error: 'This upstream endpoint is not allowed.' }, 400);
     }
     const httpMethod = String(method || endpointConfig.method).toUpperCase();
     if (httpMethod !== endpointConfig.method) {
-      return adminJson(request, { error: 'HTTP method is not allowed for this upstream endpoint.' }, 405, 'GET, POST, OPTIONS');
+      return jsonResponse({ error: 'HTTP method is not allowed for this upstream endpoint.' }, 405);
     }
     const isGet = httpMethod === 'GET' || httpMethod === 'HEAD';
 
     if (!endpointConfig.key && targetEndpoint !== RENDER_HEALTH_URL) {
-      return adminJson(request, { error: 'Required upstream key is not configured server-side.' }, 503, 'GET, POST, OPTIONS');
+      return jsonResponse({ error: 'Required upstream key is not configured server-side.' }, 503);
     }
 
     if (payload && !isGet) {
@@ -116,7 +124,7 @@ export async function onRequestPost(context) {
 
       return new Response(JSON.stringify(formattedJson), {
         status: 200,
-        headers: corsHeaders(request, 'GET, POST, OPTIONS')
+        headers: CORS
       });
     }
 
@@ -137,22 +145,17 @@ export async function onRequestPost(context) {
 
     return new Response(JSON.stringify(data), {
       status: response.status,
-      headers: corsHeaders(request, 'GET, POST, OPTIONS')
+      headers: CORS
     });
   } catch (error) {
     return new Response(JSON.stringify({ error: error.message || 'Proxy internal error' }), {
       status: 500,
-      headers: corsHeaders(request, 'GET, POST, OPTIONS')
+      headers: CORS
     });
   }
 }
 
 export async function onRequestGet(context) {
-  const { request, env = {} } = context;
-  const denied = requireAdmin(request, env);
-  if (denied) {
-    return adminJson(request, { error: denied.error }, denied.status, 'GET, POST, OPTIONS');
-  }
   try {
     const res = await fetch(RENDER_HEALTH_URL, { method: 'GET' });
     const text = await res.text();
@@ -160,19 +163,19 @@ export async function onRequestGet(context) {
     try { data = JSON.parse(text); } catch { data = { raw: text }; }
     return new Response(JSON.stringify(data), {
       status: res.status,
-      headers: corsHeaders(request, 'GET, POST, OPTIONS')
+      headers: CORS
     });
   } catch (error) {
     return new Response(JSON.stringify({ error: error.message }), {
       status: 500,
-      headers: corsHeaders(request, 'GET, POST, OPTIONS')
+      headers: CORS
     });
   }
 }
 
-export async function onRequestOptions(context) {
+export async function onRequestOptions() {
   return new Response(null, {
     status: 204,
-    headers: corsHeaders(context.request, 'GET, POST, OPTIONS')
+    headers: CORS
   });
 }

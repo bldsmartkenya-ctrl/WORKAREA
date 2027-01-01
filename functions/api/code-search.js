@@ -5,7 +5,19 @@
  * Returns matching file paths, line snippets, and repository names.
  */
 
-import { adminJson, corsHeaders, requireAdmin } from './_admin.js';
+const CORS = {
+  'Content-Type': 'application/json',
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Admin-Key'
+};
+
+function json(data, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: CORS
+  });
+}
 
 const GH_API = 'https://api.github.com';
 const ORG = 'bldsmartkenya-ctrl';
@@ -26,8 +38,6 @@ const DEFAULT_REPOS = [
 
 export async function onRequestPost(context) {
   const { request, env = {} } = context;
-  const denied = requireAdmin(request, env);
-  if (denied) return adminJson(request, { error: denied.error }, denied.status, 'GET, POST, OPTIONS');
   try {
     const body = await request.json();
     const {
@@ -37,7 +47,7 @@ export async function onRequestPost(context) {
     } = body;
 
     if (!keyword) {
-      return adminJson(request, { error: 'Missing required: keyword' }, 400, 'GET, POST, OPTIONS');
+      return json({ error: 'Missing required: keyword' }, 400);
     }
 
     const headers = {
@@ -46,7 +56,7 @@ export async function onRequestPost(context) {
       ...(env.GITHUB_TOKEN ? { 'Authorization': `Bearer ${env.GITHUB_TOKEN}` } : {})
     };
     if (!env.GITHUB_TOKEN) {
-      return adminJson(request, { error: 'GITHUB_TOKEN must be configured server-side.' }, 503, 'GET, POST, OPTIONS');
+      return json({ error: 'GITHUB_TOKEN must be configured server-side.' }, 503);
     }
 
     const searchRepos = Array.isArray(repos)
@@ -140,7 +150,7 @@ export async function onRequestPost(context) {
       }
     }
 
-    return adminJson(request, {
+    return json({
       success: true,
       keyword,
       org: ORG,
@@ -149,21 +159,19 @@ export async function onRequestPost(context) {
       results: enrichedResults,
       repo_errors: repoErrors.length > 0 ? repoErrors : undefined,
       searched_at: new Date().toISOString()
-    }, 200, 'GET, POST, OPTIONS');
+    });
 
   } catch (error) {
-    return adminJson(request, { error: error.message || 'Code search internal error' }, 500, 'GET, POST, OPTIONS');
+    return json({ error: error.message || 'Code search internal error' }, 500);
   }
 }
 
 export async function onRequestGet(context) {
   const { request, env = {} } = context;
-  const denied = requireAdmin(request, env);
-  if (denied) return adminJson(request, { error: denied.error }, denied.status, 'GET, POST, OPTIONS');
-  const url = new URL(context.request.url);
+  const url = new URL(request.url);
   const keyword = url.searchParams.get('q') || url.searchParams.get('keyword') || '';
   if (!keyword) {
-    return adminJson(request, { error: 'Missing keyword parameter (q or keyword)' }, 400, 'GET, POST, OPTIONS');
+    return json({ error: 'Missing keyword parameter (q or keyword)' }, 400);
   }
   return onRequestPost({
     request: new Request(request.url, {
@@ -175,6 +183,6 @@ export async function onRequestGet(context) {
   });
 }
 
-export async function onRequestOptions({ request }) {
-  return new Response(null, { status: 204, headers: corsHeaders(request, 'GET, POST, OPTIONS') });
+export async function onRequestOptions() {
+  return new Response(null, { status: 204, headers: CORS });
 }

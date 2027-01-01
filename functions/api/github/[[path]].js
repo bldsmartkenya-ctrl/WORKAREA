@@ -1,28 +1,35 @@
-import { adminJson, corsHeaders, requireAdmin } from '../_admin.js';
-
 const GITHUB_API = 'https://api.github.com';
 const ALLOWED_OWNERS = new Set(['bldsmartkenya-ctrl', 'buildsmartkenya-agents']);
 
+const CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Admin-Key',
+};
+
+function json(data, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { 'Content-Type': 'application/json', ...CORS },
+  });
+}
+
 export async function onRequest(context) {
   const { request, env = {}, params = {} } = context;
-  const denied = requireAdmin(request, env);
-  if (denied) {
-    return adminJson(request, { error: denied.error }, denied.status, 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
-  }
 
   if (!env.GITHUB_TOKEN) {
-    return adminJson(request, { error: 'GITHUB_TOKEN must be configured server-side.' }, 503, 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
+    return json({ error: 'GITHUB_TOKEN must be configured server-side.' }, 503);
   }
 
   const method = request.method.toUpperCase();
   if (!['GET', 'POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
-    return adminJson(request, { error: 'Method not allowed.' }, 405, 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
+    return json({ error: 'Method not allowed.' }, 405);
   }
 
   const pathParts = Array.isArray(params.path) ? params.path : [params.path || ''];
   const path = pathParts.join('/');
   if (path.includes('..') || path.includes('\\')) {
-    return adminJson(request, { error: 'Invalid GitHub API path.' }, 400, 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
+    return json({ error: 'Invalid GitHub API path.' }, 400);
   }
 
   const repoMatch = path.match(/^repos\/([^/]+)\/([^/]+)(?:\/|$)/);
@@ -32,7 +39,7 @@ export async function onRequest(context) {
     (orgMatch && !ALLOWED_OWNERS.has(orgMatch[1])) ||
     (!repoMatch && !orgMatch)
   ) {
-    return adminJson(request, { error: 'Only approved BuildSmart GitHub organizations are allowed.' }, 403, 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
+    return json({ error: 'Only approved BuildSmart GitHub organizations are allowed.' }, 403);
   }
 
   const incomingUrl = new URL(request.url);
@@ -53,21 +60,19 @@ export async function onRequest(context) {
     });
     return new Response(await response.text(), {
       status: response.status,
-      headers: corsHeaders(request, 'GET, POST, PUT, PATCH, DELETE, OPTIONS'),
+      headers: CORS,
     });
   } catch (error) {
-    return adminJson(
-      request,
+    return json(
       { error: error instanceof Error ? error.message : 'GitHub API request failed.' },
-      502,
-      'GET, POST, PUT, PATCH, DELETE, OPTIONS'
+      502
     );
   }
 }
 
-export async function onRequestOptions(context) {
+export async function onRequestOptions() {
   return new Response(null, {
     status: 204,
-    headers: corsHeaders(context.request, 'GET, POST, PUT, PATCH, DELETE, OPTIONS'),
+    headers: CORS,
   });
 }

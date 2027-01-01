@@ -5,14 +5,18 @@
  * Answers customer setup, API key, Paystack KES 500 / KES 10,000, and platform questions via NVIDIA NIM.
  */
 
-import { adminJson, corsHeaders, requireAdmin } from './_admin.js';
+const CORS = {
+  'Content-Type': 'application/json',
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization'
+};
 
 const NVIDIA_URL = 'https://integrate.api.nvidia.com/v1/chat/completions';
 const MODELS = [
-  'nvidia/nemotron-3-super-120b-a12b',
   'meta/llama-3.3-70b-instruct',
-  'nvidia/nemotron-3.5-lightning-30b-a3b',
-  'nvidia/nemotron-3-ultra-550b-a55b'
+  'meta/llama-3.1-70b-instruct',
+  'deepseek-ai/deepseek-r1'
 ];
 
 const FAQ_KB = [
@@ -24,9 +28,7 @@ const FAQ_KB = [
 
 export async function onRequestPost(context) {
   const { request, env = {} } = context;
-  const json = (data, status = 200) => adminJson(request, data, status, 'POST, OPTIONS');
-  const denied = requireAdmin(request, env);
-  if (denied) return json({ error: denied.error }, denied.status);
+  const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: CORS });
   try {
     const body = await request.json().catch(() => ({}));
 
@@ -91,6 +93,6 @@ export async function onRequestPost(context) {
   }
 }
 
-export async function onRequestOptions({ request }) {
-  return new Response(null, { status: 204, headers: corsHeaders(request, 'POST, OPTIONS') });
+export async function onRequestOptions() {
+  return new Response(null, { status: 204, headers: CORS });
 }

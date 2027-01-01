@@ -372,6 +372,13 @@ a{color:var(--accent);text-decoration:none}
         <div class="room-desc">5 platforms &amp; Render health</div>
       </div>
     </div>
+    <div class="sidebar-item" data-room="quick-links" onclick="switchRoom('quick-links')">
+      <span class="sidebar-icon">&#128278;</span>
+      <div>
+        <div class="sidebar-label">Quick Links</div>
+        <div class="room-desc">Command bookmarks &amp; portals</div>
+      </div>
+    </div>
 
     <div class="sidebar-item" data-room="revenue-leads" onclick="switchRoom('revenue-leads')">
       <span class="sidebar-icon">&#128176;</span>
@@ -877,6 +884,51 @@ a{color:var(--accent);text-decoration:none}
     </div>
   </div>
 
+  <!-- ROOM: QUICK LINKS & BOOKMARKS -->
+  <div class="room" id="room-quick-links">
+    <div class="room-header">
+      <h2>&#128278; Quick Links &amp; Command Bookmarks</h2>
+      <p>Direct navigation across live Kenyan platforms, client demo clones, repository codebases, and autopilot tools.</p>
+    </div>
+
+    <div class="pro-panel" id="command-bookmarks-panel">
+      <div class="pro-panel-header">
+        <div class="pro-panel-title">&#128278; Command Folders &amp; Portals</div>
+        <div class="pro-actions">
+          <button type="button" class="btn btn-sm btn-primary" onclick="openAddBookmarkModal()">+ Add Bookmark</button>
+        </div>
+      </div>
+      <div id="add-bookmark-form-container" style="display:none;background:var(--surface);padding:14px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);margin-bottom:16px;">
+        <div style="font-size:.85rem;font-weight:600;margin-bottom:8px;">Add Custom Link / Dashboard Bookmark</div>
+        <div class="pro-form-grid" style="margin-bottom:8px;">
+          <div class="pro-field">
+            <label for="bm-name">Bookmark Name</label>
+            <input type="text" id="bm-name" class="pro-input" placeholder="e.g. Client X Dashboard">
+          </div>
+          <div class="pro-field">
+            <label for="bm-url">URL (https://...)</label>
+            <input type="url" id="bm-url" class="pro-input" placeholder="https://...">
+          </div>
+          <div class="pro-field">
+            <label for="bm-folder">Folder</label>
+            <select id="bm-folder" class="pro-input">
+              <option value="Folder 1 — Live Kenyan Platforms">Folder 1 — Live Kenyan Platforms</option>
+              <option value="Folder 2 — Client Clones & Demo Portals" selected>Folder 2 — Client Clones & Demo Portals</option>
+              <option value="Folder 3 — Code, Hosting & APIs">Folder 3 — Code, Hosting & APIs</option>
+              <option value="Folder 4 — Payments & Social Autopilot">Folder 4 — Payments & Social Autopilot</option>
+              <option value="Custom Bookmarks">Custom Bookmarks</option>
+            </select>
+          </div>
+        </div>
+        <div class="pro-actions">
+          <button type="button" class="btn btn-sm btn-success" onclick="saveCustomBookmark()">Save Bookmark</button>
+          <button type="button" class="btn btn-sm" onclick="document.getElementById('add-bookmark-form-container').style.display='none'">Cancel</button>
+        </div>
+      </div>
+      <div id="bookmark-folders-container"></div>
+    </div>
+  </div>
+
   <!-- ROOM 8: REVENUE & LEADS -->
   <div class="room" id="room-revenue-leads">
     <div class="room-header">
@@ -1302,8 +1354,11 @@ a{color:var(--accent);text-decoration:none}
         <label style="display:block;font-size:.82rem;color:var(--muted);margin-bottom:6px">Model Name</label>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select id="api-model" style="padding:8px 12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:.85rem;min-width:200px;outline:none" onchange="modelChanged(this)">
           <option value="meta/llama-3.3-70b-instruct">meta/llama-3.3-70b-instruct (Recommended)</option>
-          <option value="meta/llama-3.1-70b-instruct">meta/llama-3.1-70b-instruct</option>
-          <option value="deepseek-ai/deepseek-r1">deepseek-ai/deepseek-r1</option>
+          <option value="meta/llama-3.1-405b-instruct">meta/llama-3.1-405b-instruct (Massive Llama)</option>
+          <option value="deepseek-ai/deepseek-r1">deepseek-ai/deepseek-r1 (DeepSeek Reasoning)</option>
+          <option value="deepseek-ai/deepseek-r1-distill-llama-70b">deepseek-ai/deepseek-r1-distill-llama-70b</option>
+          <option value="mistralai/mistral-large-2-instruct">mistralai/mistral-large-2-instruct</option>
+          <option value="qwen/qwen2.5-72b-instruct">qwen/qwen2.5-72b-instruct</option>
         </select>
         <button class="btn btn-sm btn-outline" onclick="refreshModels()">Refresh</button>
         <input type="text" id="model-input" style="padding:8px 12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:.85rem;min-width:200px;outline:none" placeholder="Enter model ID manually" onchange="setManualModel(this)"></div>
@@ -1860,6 +1915,7 @@ function switchRoom(roomId) {
   if (roomId === 'cloud-terminal') fetchGithubRepos();
   if (roomId === 'platforms-hub') initPlatformsHub();
   if (roomId === 'client-projects') { loadClientProjectsFromRegistry(); updateClientProjectsKPIs(); }
+  if (roomId === 'quick-links') renderCommandBookmarks();
   if (roomId === 'revenue-leads') initRevenueRoom();
   if (roomId === 'social-studio') initSocialStudio();
   if (roomId === 'mastermind') initMastermind();
@@ -3667,7 +3723,187 @@ async function initPlatformsHub() {
     }
   } catch (e) { /* use default */ }
   renderPlatformsHubGrid();
+  renderCommandBookmarks();
   checkRenderHealth();
+}
+
+const DEFAULT_BOOKMARK_FOLDERS = [
+  {
+    folder: 'Folder 1 — Live Kenyan Platforms',
+    links: [
+      { name: 'BuildSmart Kenya', url: 'https://buildsmart-kenya2.pages.dev' },
+      { name: 'GariSmart Kenya', url: 'https://gari-smart.pages.dev' },
+      { name: 'FreightCheck Kenya', url: 'https://freight-61x.pages.dev' },
+      { name: 'ShambaShield Kenya', url: 'https://shambashield.pages.dev' },
+      { name: 'LeaseShield Kenya', url: 'https://lease-dxh.pages.dev' }
+    ]
+  },
+  {
+    folder: 'Folder 2 — Client Clones & Demo Portals',
+    links: [
+      { name: 'Sheffield Cargo Logistics (Freight Demo)', url: 'https://sheffield-6ge.pages.dev' },
+      { name: 'Sheffield Cargo Logistics (Lease Scanner)', url: 'https://sheffield-cargo-logistics.pages.dev' },
+      { name: 'Client GitHub Org (buildsmartkenya-agents)', url: 'https://github.com/buildsmartkenya-agents' }
+    ]
+  },
+  {
+    folder: 'Folder 3 — Code, Hosting & APIs',
+    links: [
+      { name: 'WORKAREA Repo', url: 'https://github.com/bldsmartkenya-ctrl/WORKAREA' },
+      { name: 'BuildSmart Repo', url: 'https://github.com/bldsmartkenya-ctrl/buildsmart-kenya2' },
+      { name: 'GariSmart Repo', url: 'https://github.com/bldsmartkenya-ctrl/Gari_Smart' },
+      { name: 'FreightCheck Repo', url: 'https://github.com/bldsmartkenya-ctrl/freight' },
+      { name: 'ShambaShield Repo', url: 'https://github.com/bldsmartkenya-ctrl/shambashield' },
+      { name: 'LeaseShield Repo', url: 'https://github.com/bldsmartkenya-ctrl/LEASE' },
+      { name: 'Cloudflare Workers & Pages', url: 'https://dash.cloudflare.com' },
+      { name: 'Render API Health', url: 'https://global-auditor-api.onrender.com/health' }
+    ]
+  },
+  {
+    folder: 'Folder 4 — Payments & Social Autopilot',
+    links: [
+      { name: 'Paystack Live Dashboard', url: 'https://dashboard.paystack.com' },
+      { name: 'Make Scenario Router', url: 'https://eu1.make.com' },
+      { name: 'Buffer Queue (@Build_Smart_Kenya)', url: 'https://publish.buffer.com' },
+      { name: 'Facebook Page (Build-Smart-Kenya)', url: 'https://www.facebook.com/profile.php?id=61597935615626' },
+      { name: 'TikTok (@Build_Smart_Kenya)', url: 'https://www.tiktok.com/@Build_Smart_Kenya' }
+    ]
+  }
+];
+
+function renderCommandBookmarks() {
+  const container = document.getElementById('bookmark-folders-container');
+  if (!container) return;
+
+  const custom = JSON.parse(localStorage.getItem('agent_os_custom_bookmarks') || '[]');
+  const deletedUrls = JSON.parse(localStorage.getItem('agent_os_deleted_bookmarks') || '[]');
+
+  // Filter default links that have been marked deleted by the user
+  const allFolders = DEFAULT_BOOKMARK_FOLDERS.map(f => ({
+    folder: f.folder,
+    links: f.links.filter(l => !deletedUrls.includes(l.url)).map(l => ({ ...l, isDefault: true }))
+  }));
+
+  custom.forEach(item => {
+    let folderObj = allFolders.find(f => f.folder === item.folder);
+    if (!folderObj) {
+      folderObj = { folder: item.folder || 'Custom Bookmarks', links: [] };
+      allFolders.push(folderObj);
+    }
+    folderObj.links.push({ name: item.name, url: item.url, isCustom: true, id: item.id });
+  });
+
+  const folder2DefaultUrls = (DEFAULT_BOOKMARK_FOLDERS.find(f => f.folder.includes('Folder 2'))?.links || []).map(l => l.url);
+  const hasDeletedFolder2 = folder2DefaultUrls.some(u => deletedUrls.includes(u));
+
+  container.innerHTML = allFolders.map(f => {
+    const isFolder2 = f.folder.includes('Folder 2');
+    return `
+    <div style="margin-bottom:24px;">
+      <div style="font-size:.88rem;font-weight:700;color:var(--accent);margin-bottom:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span>📁</span>
+        <span>${escHtml(f.folder)}</span>
+        <span style="font-size:.7rem;background:var(--glass);padding:2px 8px;border-radius:10px;color:var(--muted);">${f.links.length} links</span>
+        ${isFolder2 && hasDeletedFolder2 ? `
+          <button type="button" class="btn btn-sm" onclick="restoreFolder2Defaults()" style="margin-left:auto;font-size:.68rem;padding:2px 8px;">↺ Restore Defaults</button>
+        ` : ''}
+      </div>
+      <div class="pro-grid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;">
+        ${f.links.length === 0 ? `<div style="font-size:.75rem;color:var(--muted);padding:8px 0;">No bookmarks in this folder.</div>` : ''}
+        ${f.links.map(l => {
+          const canDelete = isFolder2 || l.isCustom;
+          return `
+          <div class="pro-card" style="padding:12px;position:relative;display:flex;flex-direction:column;justify-content:space-between;">
+            <div>
+              <div style="font-size:.82rem;font-weight:600;color:var(--text);margin-bottom:3px;word-break:break-word;">${escHtml(l.name)}</div>
+              <div style="font-size:.7rem;color:var(--cyan);word-break:break-all;margin-bottom:8px;">${escHtml(l.url)}</div>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;justify-content:space-between;padding-top:6px;border-top:1px solid var(--glass-border);">
+              <a href="${escHtml(l.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-primary" style="text-decoration:none;font-size:.72rem;">Open Tab ↗</a>
+              ${canDelete ? `
+                <button type="button" class="btn btn-sm btn-danger" onclick="deleteBookmark('${escHtml(f.folder)}', '${escHtml(l.url)}', '${l.id || ''}')" style="font-size:.65rem;padding:2px 7px;" title="Delete this bookmark">Delete</button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+        }).join('')}
+      </div>
+    </div>
+  `;
+  }).join('');
+}
+
+function openAddBookmarkModal() {
+  const el = document.getElementById('add-bookmark-form-container');
+  if (el) {
+    el.style.display = el.style.display === 'none' ? 'block' : 'none';
+  }
+}
+
+function saveCustomBookmark() {
+  const name = document.getElementById('bm-name').value.trim();
+  const url = document.getElementById('bm-url').value.trim();
+  const folder = document.getElementById('bm-folder').value;
+
+  if (!name || !url) {
+    showToast('Please enter both name and URL', 'error');
+    return;
+  }
+
+  const custom = JSON.parse(localStorage.getItem('agent_os_custom_bookmarks') || '[]');
+  custom.push({ id: 'bm_' + Date.now(), name, url, folder });
+  localStorage.setItem('agent_os_custom_bookmarks', JSON.stringify(custom));
+
+  document.getElementById('bm-name').value = '';
+  document.getElementById('bm-url').value = '';
+  document.getElementById('add-bookmark-form-container').style.display = 'none';
+
+  renderCommandBookmarks();
+  showToast('Bookmark added successfully!', 'success');
+  logActivity(`Added custom bookmark: ${name} (${url})`);
+}
+
+function deleteBookmark(folderName, url, id) {
+  if (id) {
+    let custom = JSON.parse(localStorage.getItem('agent_os_custom_bookmarks') || '[]');
+    custom = custom.filter(b => b.id !== id);
+    localStorage.setItem('agent_os_custom_bookmarks', JSON.stringify(custom));
+  } else if (url) {
+    const deleted = JSON.parse(localStorage.getItem('agent_os_deleted_bookmarks') || '[]');
+    if (!deleted.includes(url)) {
+      deleted.push(url);
+      localStorage.setItem('agent_os_deleted_bookmarks', JSON.stringify(deleted));
+    }
+  }
+  renderCommandBookmarks();
+  showToast('Bookmark deleted', 'info');
+  logActivity(`Deleted bookmark: ${url || id}`);
+}
+
+function deleteCustomBookmark(id) {
+  deleteBookmark('', '', id);
+}
+
+function restoreFolder2Defaults() {
+  let deleted = JSON.parse(localStorage.getItem('agent_os_deleted_bookmarks') || '[]');
+  const folder2Urls = (DEFAULT_BOOKMARK_FOLDERS.find(f => f.folder.includes('Folder 2'))?.links || []).map(l => l.url);
+  deleted = deleted.filter(u => !folder2Urls.includes(u));
+  localStorage.setItem('agent_os_deleted_bookmarks', JSON.stringify(deleted));
+  renderCommandBookmarks();
+  showToast('Restored Folder 2 default bookmarks', 'success');
+  logActivity('Restored default bookmarks for Folder 2');
+}
+
+function highlightBookmarks() {
+  switchRoom('quick-links');
+  const panel = document.getElementById('command-bookmarks-panel');
+  if (panel) {
+    panel.style.boxShadow = '0 0 25px rgba(99,102,241,0.5)';
+    panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(() => {
+      panel.style.boxShadow = 'none';
+    }, 2000);
+  }
 }
 
 function renderPlatformsHubGrid() {

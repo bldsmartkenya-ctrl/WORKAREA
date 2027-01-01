@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BuildSmart OS — Agent Command Center</title>
-<meta name="description" content="Operational command center for BuildSmart Systems (BuildSmart Systems team, Nairobi/Kiambu, Kenya). Managing 5 core KES platforms, Render API, Kanban job board, knowledge graph, and cloud terminal." />
+<meta name="description" content="Operational command center for BuildSmart Systems (Alex Mwangi, Nairobi/Kiambu, Kenya). Managing 5 core KES platforms, Render API, Kanban job board, knowledge graph, and cloud terminal." />
 <meta property="og:title" content="BuildSmart OS — Agent Command Center" />
-<meta property="og:description" content="Operational command center for BuildSmart Systems (BuildSmart Systems team, Nairobi/Kiambu, Kenya). Managing 5 core KES platforms, Render API, Kanban job board, knowledge graph, and cloud terminal." />
+<meta property="og:description" content="Operational command center for BuildSmart Systems (Alex Mwangi, Nairobi/Kiambu, Kenya). Managing 5 core KES platforms, Render API, Kanban job board, knowledge graph, and cloud terminal." />
 <link rel="icon" type="image/svg+xml" href="/logo.svg">
 <link rel="alternate icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none'%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='%230f172a' stroke='%236366f1' stroke-width='4'/%3E%3Cpath d='M18 16h16.5c6.2 0 10.5 3.6 10.5 8.8 0 3.4-1.9 6.1-4.8 7.3 3.8 1.2 6.3 4.2 6.3 8.3 0 5.8-4.7 9.6-11.5 9.6H18V16z' stroke='%23e2e8f0' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M18 32h16' stroke='%236366f1' stroke-width='3.5' stroke-linecap='round'/%3E%3Cpath d='M25 23h7.5M25 41h9' stroke='%2306b6d4' stroke-width='3.2' stroke-linecap='round'/%3E%3Ccircle cx='48' cy='16' r='4.5' fill='%2306b6d4'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="/logo.svg">
@@ -430,7 +430,7 @@ a{color:var(--accent);text-decoration:none}
 
   <div class="sidebar-footer" id="sidebar-footer">
     <span id="sidebar-status-dot" class="pulse" style="color:var(--green)">&#9679;</span>
-    <span id="sidebar-status-text">Caspian Online &middot; BuildSmart Systems team</span>
+    <span id="sidebar-status-text">Caspian Online &middot; Alex Mwangi</span>
   </div>
 </aside>
 
@@ -1260,21 +1260,58 @@ a{color:var(--accent);text-decoration:none}
   <!-- ROOM 7: MANAGE -->
   <div class="room" id="room-manage">
     <div class="room-header">
-      <h2>&#9881; Manage — Admin Access</h2>
-      <p>Enter your WORKAREA admin access key. Provider and deployment secrets belong in Cloudflare Pages environment settings.</p>
+      <h2>&#9881; Manage — API &amp; Tokens</h2>
+      <p>Configure your NVIDIA NIM API key, GitHub Personal Access Token, and Paystack live keys.</p>
     </div>
 
     <div class="manage-container glass" id="api-connection-card">
       <div class="manage-icon">&#128274;</div>
-      <h3>Admin Access Key</h3>
-      <p>The key authorizes protected WORKAREA actions. NVIDIA, GitHub, Cloudflare, social, and webhook credentials are read only from server-side environment variables.</p>
+      <h3>API Connection &amp; Credentials</h3>
+      <p>Securely saved to browser localStorage for API proxy requests, GitHub push operations, and Paystack integration.</p>
+
+      <div style="margin-bottom:16px">
+        <label style="display:block;font-size:.82rem;color:var(--muted);margin-bottom:6px">API Provider</label>
+        <select id="api-provider" style="width:100%;padding:10px 12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:.85rem;outline:none">
+          <option value="nvidia" selected>NVIDIA NIM (https://integrate.api.nvidia.com/v1/chat/completions)</option>
+          <option value="openrouter">OpenRouter (https://openrouter.ai/api/v1)</option>
+        </select>
+      </div>
+
+      <div style="margin-bottom:16px">
+        <label style="display:block;font-size:.82rem;color:var(--muted);margin-bottom:6px">NVIDIA NIM API Key (https://nvidia.com)</label>
+        <input type="password" id="api-key" placeholder="nvapi-..." style="width:100%;padding:10px 12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:.85rem;outline:none" />
+      </div>
+
+      <div style="margin-bottom:16px">
+        <label style="display:block;font-size:.82rem;color:var(--muted);margin-bottom:6px">GitHub Personal Access Token (for bldsmartkenya-ctrl)</label>
+        <input type="password" id="github-token" placeholder="ghp_..." style="width:100%;padding:10px 12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:.85rem;outline:none" />
+      </div>
+
+      <div class="pro-form-grid" style="margin-bottom:16px">
+        <div class="pro-field">
+          <label for="cf-account-id">Cloudflare Account ID</label>
+          <input type="text" id="cf-account-id" placeholder="Cloudflare 32-char account ID" style="width:100%;padding:10px 12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:.85rem;outline:none" />
+        </div>
+        <div class="pro-field">
+          <label for="cf-api-token">Cloudflare Pages API Token</label>
+          <input type="password" id="cf-api-token" placeholder="Cloudflare Pages Edit token" style="width:100%;padding:10px 12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:.85rem;outline:none" />
+        </div>
+      </div>
+
       <div style="margin-bottom:20px">
-        <label for="workarea-admin-key" style="display:block;font-size:.82rem;color:var(--muted);margin-bottom:6px">WORKAREA Admin Access Key</label>
-        <input type="password" id="workarea-admin-key" autocomplete="new-password" placeholder="Enter admin access key" style="width:100%;padding:10px 12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:.85rem;outline:none" />
+        <label style="display:block;font-size:.82rem;color:var(--muted);margin-bottom:6px">Model Name</label>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select id="api-model" style="padding:8px 12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:.85rem;min-width:200px;outline:none" onchange="modelChanged(this)">
+          <option value="meta/llama-3.3-70b-instruct">meta/llama-3.3-70b-instruct (Recommended)</option>
+          <option value="meta/llama-3.1-70b-instruct">meta/llama-3.1-70b-instruct</option>
+          <option value="deepseek-ai/deepseek-r1">deepseek-ai/deepseek-r1</option>
+        </select>
+        <button class="btn btn-sm btn-outline" onclick="refreshModels()">Refresh</button>
+        <input type="text" id="model-input" style="padding:8px 12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:.85rem;min-width:200px;outline:none" placeholder="Enter model ID manually" onchange="setManualModel(this)"></div>
+        <small style="color:var(--dim);font-size:.72rem">Saved: <span id="saved-model-display">meta/llama-3.3-70b-instruct</span></small>
       </div>
 
       <div>
-        <button class="btn btn-primary" id="save-test-btn" onclick="saveAndTestConfig()" style="width:100%;padding:12px;font-size:.9rem">Save Admin Access Key</button>
+        <button class="btn btn-primary" id="save-test-btn" onclick="saveAndTestConfig()" style="width:100%;padding:12px;font-size:.9rem">Save Credentials &amp; Test Connection</button>
       </div>
 
       <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--glass-border)">
@@ -1347,33 +1384,11 @@ const STORAGE_KEYS = {
   goals: 'buildsmart_agentos_goals',
   selectedAgent: 'buildsmart_agentos_selected_agent',
   sidebarCollapsed: 'buildsmart_agentos_sidebar_collapsed',
-  apiConfig: 'buildsmart_agentos_api_config',
-  adminKey: 'workarea_admin_key'
+  apiConfig: 'buildsmart_agentos_api_config'
 };
 
-async function adminFetch(input, init = {}) {
-  let target = typeof input === 'string' ? input : input.url;
-  const headers = new Headers(init.headers || (input instanceof Request ? input.headers : undefined));
-  try {
-    const url = new URL(target, window.location.origin);
-    if (url.origin === 'https://api.github.com') {
-      target = `/api/github${url.pathname}${url.search}`;
-      headers.delete('Authorization');
-    }
-    const targetUrl = new URL(target, window.location.origin);
-    if (targetUrl.origin === window.location.origin && targetUrl.pathname.startsWith('/api/')) {
-      const adminKey = document.getElementById('workarea-admin-key')?.value?.trim() ||
-        localStorage.getItem(STORAGE_KEYS.adminKey) || '';
-      if (adminKey) headers.set('X-Admin-Key', adminKey);
-    }
-  } catch {
-    throw new Error('Invalid API request URL.');
-  }
-  return fetch(target, { ...init, headers });
-}
-
 const DEFAULT_BOTS = [
-  { id:'caspian', name:'Caspian', role:'Master Orchestrator (#1)', desc:'Lead executive orchestrator for BuildSmart Systems (BuildSmart Systems team, Nairobi/Kiambu). Routes tasks across specialists and enforces KES pricing across all 5 platforms.', color:'#6366f1', icon:'C1', permissions:{ files:'allow', external:'allow' }},
+  { id:'caspian', name:'Caspian', role:'Master Orchestrator (#1)', desc:'Lead executive orchestrator for BuildSmart Systems (Alex Mwangi, Nairobi/Kiambu). Routes tasks across specialists and enforces KES pricing across all 5 platforms.', color:'#6366f1', icon:'C1', permissions:{ files:'allow', external:'allow' }},
   { id:'scout', name:'Scout', role:'Research & SEO Shovels', desc:'Grounded in BuildSmart Systems: researches Kenyan construction costs, land survey data, and 75 town SEO pages across BuildSmart Kenya, GariSmart, Freight & Clearing, ShambaShield, and LEASE. Tracks KES 500 audit pricing, KES 8k-15k trial bundles, and KES 10k funnel activation.', color:'#06b6d4', icon:'&#128269;', permissions:{ files:'allow', external:'ask' }},
   { id:'writer', name:'Writer', role:'Drafts & KES Proposals', desc:'Grounded in BuildSmart Systems: writes KES-priced project briefs, client WhatsApp follow-ups (wa.me/254740692214), and agency outreach proposals. Specializes in KES 500 single audits, KES 2,000/mo care plan nurtures, and KES 10,000 funnel activation collateral.', color:'#f59e0b', icon:'&#9997;', permissions:{ files:'allow', external:'ask' }},
   { id:'designer', name:'Designer', role:'Visual & Calculator UX', desc:'Grounded in BuildSmart Systems: conceptualizes quote calculator layouts, floor plan scanner UI, and responsive Cloudflare Pages aesthetics across all 5 platforms. Designs KES pricing tiers and care plan interfaces.', color:'#ec4899', icon:'&#127912;', permissions:{ files:'allow', external:'ask' }},
@@ -1406,15 +1421,23 @@ function loadState() {
   selectedAgent = localStorage.getItem(STORAGE_KEYS.selectedAgent) || 'caspian';
 
   // Load API config
-  localStorage.removeItem(STORAGE_KEYS.apiConfig);
-  localStorage.removeItem('nvidia_api_key');
-  localStorage.removeItem('github-token');
-  localStorage.removeItem('cf_account_id');
-  localStorage.removeItem('cf_api_token');
-  localStorage.removeItem('nvidia_model');
-  getSocialConnections();
-  const adminKeyInput = document.getElementById('workarea-admin-key');
-  if (adminKeyInput) adminKeyInput.value = localStorage.getItem(STORAGE_KEYS.adminKey) || '';
+  const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
+  if (document.getElementById('api-provider')) document.getElementById('api-provider').value = apiConfig.provider || 'nvidia';
+  if (document.getElementById('api-key')) document.getElementById('api-key').value = apiConfig.apiKey || '';
+  if (document.getElementById('github-token')) document.getElementById('github-token').value = apiConfig.githubToken || '';
+  if (document.getElementById('cf-account-id')) document.getElementById('cf-account-id').value = apiConfig.cfAccountId || localStorage.getItem('cf_account_id') || '';
+  if (document.getElementById('cf-api-token')) document.getElementById('cf-api-token').value = apiConfig.cfApiToken || localStorage.getItem('cf_api_token') || '';
+  if (document.getElementById('api-model')) {
+    const targetModel = localStorage.getItem('nvidia_model') || apiConfig.modelName || 'meta/llama-3.3-70b-instruct';
+    const sel = document.getElementById('api-model');
+    if (targetModel && ![...sel.options].some(o => o.value === targetModel)) {
+      const opt = document.createElement('option');
+      opt.value = targetModel;
+      opt.textContent = targetModel;
+      sel.appendChild(opt);
+    }
+    sel.value = targetModel;
+  }
 
   if (bots.length === 0) {
     bots = DEFAULT_BOTS.map(b => ({...b, permissions:{...b.permissions}}));
@@ -1473,23 +1496,36 @@ function saveState() {
   localStorage.setItem(STORAGE_KEYS.goals, JSON.stringify(goals));
   localStorage.setItem(STORAGE_KEYS.selectedAgent, selectedAgent);
   
-  const adminKey = document.getElementById('workarea-admin-key')?.value?.trim() || '';
-  if (adminKey) localStorage.setItem(STORAGE_KEYS.adminKey, adminKey);
-  else localStorage.removeItem(STORAGE_KEYS.adminKey);
+  const apiConfig = {
+    provider: document.getElementById('api-provider') ? document.getElementById('api-provider').value : 'nvidia',
+    apiKey: document.getElementById('api-key') ? document.getElementById('api-key').value : '',
+    githubToken: document.getElementById('github-token') ? document.getElementById('github-token').value : '',
+    cfAccountId: document.getElementById('cf-account-id') ? document.getElementById('cf-account-id').value.trim() : '',
+    cfApiToken: document.getElementById('cf-api-token') ? document.getElementById('cf-api-token').value.trim() : '',
+    modelName: document.getElementById('api-model') ? document.getElementById('api-model').value : 'meta/llama-3.3-70b-instruct'
+  };
+  localStorage.setItem(STORAGE_KEYS.apiConfig, JSON.stringify(apiConfig));
+  if (apiConfig.apiKey) localStorage.setItem('nvidia_api_key', apiConfig.apiKey);
+  if (apiConfig.githubToken) localStorage.setItem('github-token', apiConfig.githubToken);
+  if (apiConfig.cfAccountId) localStorage.setItem('cf_account_id', apiConfig.cfAccountId);
+  if (apiConfig.cfApiToken) localStorage.setItem('cf_api_token', apiConfig.cfApiToken);
 }
 
 function saveAndTestConfig() {
-  const adminKey = document.getElementById('workarea-admin-key')?.value?.trim() || '';
-  if (!adminKey) {
-    showToast('Enter the WORKAREA admin access key', 'error');
-    return;
-  }
-  localStorage.setItem(STORAGE_KEYS.adminKey, adminKey);
+  saveState();
+  const apiKey = document.getElementById('api-key').value.trim();
+  const ghToken = document.getElementById('github-token').value.trim();
+  const cfAcc = document.getElementById('cf-account-id')?.value?.trim() || '';
+  const cfTok = document.getElementById('cf-api-token')?.value?.trim() || '';
+  const modelSelect = document.getElementById('api-model');
+  const nvidiaModel = modelSelect ? modelSelect.value : '';
+  localStorage.setItem('nvidia_model', nvidiaModel);
   const statusEl = document.getElementById('connection-status');
+  
   statusEl.className = 'manage-status online';
-  statusEl.innerHTML = '<span class="pulse" style="color:var(--green)">&#9679;</span> Admin key saved in this browser. Provider and deployment secrets must be configured server-side.';
-  showToast('Admin access key saved locally', 'success');
-  logActivity('Saved WORKAREA admin access key.');
+  statusEl.innerHTML = `<span class="pulse" style="color:var(--green)">&#9679;</span> Saved! NVIDIA: ${apiKey ? 'Ready' : 'Empty'} &middot; GitHub: ${ghToken ? 'Ready' : 'Empty'} &middot; Cloudflare: ${(cfAcc && cfTok) ? 'Ready' : 'Empty'}`;
+  showToast('Credentials saved to browser storage', 'success');
+  logActivity('Updated API, GitHub, and Cloudflare credentials in Manage tab.');
   fetchGithubRepos();
   updateClientProjectsKPIs();
 }
@@ -1497,9 +1533,11 @@ function saveAndTestConfig() {
 async function syncWorkareaFixToGitHub() {
   const statusEl = document.getElementById('sync-workarea-status');
   const btn = document.getElementById('sync-workarea-github-btn');
-  if (!localStorage.getItem(STORAGE_KEYS.adminKey)) {
-    showToast('Save the WORKAREA admin access key first', 'error');
-    if (statusEl) statusEl.innerHTML = '<span style="color:var(--amber)">Enter and save the WORKAREA admin access key first.</span>';
+  const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
+  const token = apiConfig.githubToken || localStorage.getItem('github-token') || '';
+  if (!token) {
+    showToast('Add your GitHub Token above first', 'error');
+    if (statusEl) statusEl.innerHTML = '<span style="color:var(--amber)">Enter and save your GitHub Token first.</span>';
     return;
   }
 
@@ -1509,8 +1547,8 @@ async function syncWorkareaFixToGitHub() {
 
   try {
     async function commitFile(filePath, contentText, message) {
-      const getRes = await adminFetch(`https://api.github.com/repos/bldsmartkenya-ctrl/WORKAREA/contents/${filePath}`, {
-        headers: { 'Accept': 'application/vnd.github.v3+json' }
+      const getRes = await fetch(`https://api.github.com/repos/bldsmartkenya-ctrl/WORKAREA/contents/${filePath}`, {
+        headers: { 'Accept': 'application/vnd.github.v3+json', 'Authorization': `Bearer ${token}` }
       });
       let sha = null;
       if (getRes.ok) {
@@ -1518,10 +1556,11 @@ async function syncWorkareaFixToGitHub() {
         sha = fileInfo.sha;
       }
       const encoded = btoa(unescape(encodeURIComponent(contentText)));
-      const putRes = await adminFetch(`https://api.github.com/repos/bldsmartkenya-ctrl/WORKAREA/contents/${filePath}`, {
+      const putRes = await fetch(`https://api.github.com/repos/bldsmartkenya-ctrl/WORKAREA/contents/${filePath}`, {
         method: 'PUT',
         headers: {
           'Accept': 'application/vnd.github.v3+json',
+          'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
@@ -1585,9 +1624,15 @@ function modelChanged(selectElement) {
 }
 
 async function refreshModels() {
+  const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
+  const apiKey = document.getElementById('api-key')?.value?.trim() || apiConfig.apiKey || localStorage.getItem('nvidia_api_key') || '';
   const selectElement = document.getElementById('api-model');
   const modelInput = document.getElementById('model-input');
-  if (!selectElement) return;
+  
+  if (!apiKey) {
+    showToast('Please enter & save your NVIDIA API key first', 'error');
+    return;
+  }
   
   // Show loading state
   selectElement.innerHTML = '<option value="" disabled>Loading models...</option>';
@@ -1595,14 +1640,15 @@ async function refreshModels() {
   
   try {
     // Fetch models from NVIDIA API, routed through our server-side proxy
-    const res = await adminFetch('/api/chat', {
+    const res = await fetch('/api/chat', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
         endpoint: 'https://integrate.api.nvidia.com/v1/models',
-        method: 'GET'
+        apiKey: apiKey,
+        payload: {}
       })
     });
     
@@ -1664,10 +1710,9 @@ async function refreshModels() {
     
     // Fallback: add some known active models
     const fallbackModels = [
-      'nvidia/nemotron-3-super-120b-a12b',
-      'meta/llama-3.3-70b-instruct',
-      'nvidia/nemotron-3.5-lightning-30b-a3b',
-      'nvidia/nemotron-3-ultra-550b-a55b'
+      'meta/llama-3.1-70b-instruct',
+      'nvidia/llama-3.3-nemotron-super-49b-v1.5',
+      'meta/llama-3.3-70b-instruct'
     ];
     selectElement.innerHTML = '';
     fallbackModels.forEach(id => {
@@ -1738,6 +1783,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
 // ===== REAL GITHUB API INTEGRATION =====
 async function fetchGithubRepos() {
+  const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
+  const token = apiConfig.githubToken || '';
   const selectEl = document.getElementById('terminal-repo-select');
   if (!selectEl) return;
 
@@ -1753,8 +1800,9 @@ async function fetchGithubRepos() {
   let agentRepos = [];
   try {
     const headers = { 'Accept': 'application/vnd.github.v3+json' };
+    if (token) headers['Authorization'] = `token ${token}`;
 
-    const res = await adminFetch('https://api.github.com/orgs/buildsmartkenya-agents/repos?per_page=50', { headers });
+    const res = await fetch('https://api.github.com/orgs/buildsmartkenya-agents/repos?per_page=50', { headers });
     if (res.ok) {
       const repos = await res.json();
       if (Array.isArray(repos)) {
@@ -1877,14 +1925,21 @@ async function sendChat() {
   showToast(`Sending to ${agentName} via proxy...`, 'info');
   input.value = '';
 
-  const endpoint = 'https://integrate.api.nvidia.com/v1/chat/completions';
-  const model = 'nvidia/nemotron-3-super-120b-a12b';
+  const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
+  const apiKey = apiConfig.apiKey || localStorage.getItem('nvidia_api_key') || '';
+  const provider = apiConfig.provider || 'nvidia';
+  const model = localStorage.getItem('nvidia_model') || apiConfig.modelName || 'meta/llama-3.3-70b-instruct';
+  
+  const endpoint = provider === 'openrouter' ? 'https://openrouter.ai/api/v1/chat/completions' : 'https://integrate.api.nvidia.com/v1/chat/completions';
+
+  // Auto-inject GitHub live context if token is saved
+  const githubToken = apiConfig.githubToken || localStorage.getItem('github-token') || '';
   let githubContext = '';
-  if (localStorage.getItem(STORAGE_KEYS.adminKey)) {
+  if (githubToken) {
     try {
       const [whubRes, wareaRes] = await Promise.all([
-        adminFetch('https://api.github.com/repos/bldsmartkenya-ctrl/workspace-hub/commits?per_page=3', { headers: { 'Accept': 'application/vnd.github.v3+json' } }),
-        adminFetch('https://api.github.com/repos/bldsmartkenya-ctrl/WORKAREA/commits?per_page=3', { headers: { 'Accept': 'application/vnd.github.v3+json' } })
+        fetch('https://api.github.com/repos/bldsmartkenya-ctrl/workspace-hub/commits?per_page=3', { headers: { 'Accept': 'application/vnd.github.v3+json', 'Authorization': `token ${githubToken}` } }),
+        fetch('https://api.github.com/repos/bldsmartkenya-ctrl/WORKAREA/commits?per_page=3', { headers: { 'Accept': 'application/vnd.github.v3+json', 'Authorization': `token ${githubToken}` } })
       ]);
       const whubData = await whubRes.json();
       const wareaData = await wareaRes.json();
@@ -1892,20 +1947,29 @@ async function sendChat() {
       const wareaSummary = Array.isArray(wareaData) ? wareaData.map(c => c.sha.substring(0,7) + ': ' + c.commit.message.split('\n')[0]).join('\n') : '';
       githubContext = '\n\n--- Live GitHub Context ---\nworkspace-hub recent commits: ' + (whubSummary || 'none') + '\nWORKAREA recent commits: ' + (wareaSummary || 'none') + '---\nEnd GitHub Context ---';
     } catch (e) {
-      githubContext = '\n\n--- Live GitHub Context (unavailable) ---\nCould not fetch GitHub repositories.\n--- End GitHub Context ---';
+      githubContext = '\n\n--- Live GitHub Context (unavailable) ---\nCould not fetch GitHub repos. Token may be invalid.\n--- End GitHub Context ---';
     }
   }
 
-  adminFetch('/api/chat', {
+  if (!apiKey) {
+    const fallback = `[${agentName}]: BuildSmart Systems query received: "${msg}". (Tip: Add your NVIDIA NIM API key in the Manage tab for live LLM completions via /api/chat).`;
+    logActivity(fallback);
+    showToast(fallback, 'success');
+    displayAiResponse(fallback, agentName);
+    return;
+  }
+
+  fetch('/api/chat', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       endpoint,
+      apiKey,
       payload: {
         model,
         stream: false,
         messages: [
-          { role: 'system', content: 'You are an autonomous AI agent for BuildSmart Systems, owned by BuildSmart Systems operator in Nairobi/Kiambu, Kenya. You manage 5 platforms (BuildSmart Kenya, GariSmart, Freight & Clearing, ShambaShield, LeaseShield), KES pricing tiers, and Render API.' + githubContext },
+          { role: 'system', content: 'You are an autonomous AI agent for BuildSmart Systems, owned by Alex Kiigu in Nairobi/Kiambu, Kenya. You manage 5 platforms (BuildSmart Kenya, GariSmart, Freight & Clearing, ShambaShield, LeaseShield), KES pricing tiers, and Render API.' + githubContext },
           { role: 'user', content: msg }
         ]
       }
@@ -2018,11 +2082,17 @@ function updateClientProjectsKPIs() {
   if (mrrEl) mrrEl.textContent = `KES ${(careCount * 2000).toLocaleString()}`;
   if (valEl) valEl.textContent = `KES ${setupTotal.toLocaleString()}`;
 
-  const hasAdminKey = Boolean(localStorage.getItem(STORAGE_KEYS.adminKey));
+  const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
+  const hasGh = Boolean(apiConfig.githubToken || localStorage.getItem('github-token'));
+  const hasCf = Boolean((apiConfig.cfAccountId || localStorage.getItem('cf_account_id')) && (apiConfig.cfApiToken || localStorage.getItem('cf_api_token')));
   if (credsEl) {
-    credsEl.innerHTML = hasAdminKey
-      ? '<span style="color:var(--green)">Admin key saved; provider credentials are server-side</span>'
-      : '<span style="color:var(--red)">Admin access key required</span>';
+    if (hasGh && hasCf) {
+      credsEl.innerHTML = '<span style="color:var(--green)">GitHub + Cloudflare Ready</span>';
+    } else if (hasGh) {
+      credsEl.innerHTML = '<span style="color:var(--amber)">GitHub Only (Add CF)</span>';
+    } else {
+      credsEl.innerHTML = '<span style="color:var(--red)">Local Mode (Add Tokens)</span>';
+    }
   }
 }
 
@@ -2065,13 +2135,15 @@ async function addNewClientProject() {
   }
 
   const slug = clientName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'client';
-  const targetRepo = slug;
+    const targetRepo = slug;
+    const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
+    const githubToken = apiConfig.githubToken || localStorage.getItem('github-token') || '';
 
   showToast(`Cloning ${templateSource} -> ${targetRepo} (${templateId})...`, 'info');
   logActivity(`Starting client project clone: ${templateSource} -> ${targetRepo} (${clientName}) [${templateId}]`);
 
   try {
-    const res = await adminFetch('/api/clone-repo', {
+    const res = await fetch('/api/clone-repo', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -2079,7 +2151,10 @@ async function addNewClientProject() {
         targetRepo,
         clientName,
         template: templateId,
-        whatsappNumber
+        whatsappNumber,
+        githubToken,
+        cloudflareAccountId: apiConfig.cfAccountId || localStorage.getItem('cf_account_id') || '',
+        cloudflareApiToken: apiConfig.cfApiToken || localStorage.getItem('cf_api_token') || ''
       })
     });
 
@@ -2472,34 +2547,41 @@ async function runBotForCard(cardId) {
   showToast(`Running ${bot.name} on task...`, 'info');
   logActivity(`Triggering bot ${bot.name} for task: "${card.title}"`);
 
-  const model = 'nvidia/nemotron-3-super-120b-a12b';
+  const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
+  const apiKey = apiConfig.apiKey || localStorage.getItem('nvidia_api_key') || '';
+  const model = localStorage.getItem('nvidia_model') || apiConfig.modelName || 'meta/llama-3.3-70b-instruct';
   const endpoint = 'https://integrate.api.nvidia.com/v1/chat/completions';
 
-  const systemPrompt = `You are ${bot.name}, ${bot.role}. ${bot.desc}. You work for BuildSmart Systems, owned by BuildSmart Systems team in Nairobi/Kiambu, Kenya (KES pricing: KES 500 Single Audit, KES 8k-15k Trial Bundle, KES 10k Funnel Activation, KES 2k/mo Care Plan; WhatsApp +254 740 692 214). Generate a practical, ready-to-use draft for platform "${card.platform || 'All Systems'}".`;
+  const systemPrompt = `You are ${bot.name}, ${bot.role}. ${bot.desc}. You work for BuildSmart Systems, owned by Alex Mwangi in Nairobi/Kiambu, Kenya (KES pricing: KES 500 Single Audit, KES 8k-15k Trial Bundle, KES 10k Funnel Activation, KES 2k/mo Care Plan; WhatsApp +254 740 692 214). Generate a practical, ready-to-use draft for platform "${card.platform || 'All Systems'}".`;
   const userPrompt = `Task: ${card.title}`;
 
   let draftText = '';
 
-  try {
-    const res = await adminFetch('/api/chat', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        endpoint,
-        payload: {
-          model,
-          stream: false,
-          messages: [
-            { role: 'system', content: systemPrompt },
-            { role: 'user', content: userPrompt }
-          ]
-        }
-      })
-    });
-    const data = await res.json();
-    draftText = data.choices?.[0]?.message?.content || data.error || JSON.stringify(data);
-  } catch (err) {
-    draftText = `[Draft by ${bot.name}]: Proxy unavailable (${err.message}). Local checklist prepared for "${card.title}".`;
+  if (!apiKey) {
+    draftText = `[${bot.name} Action Plan for ${card.platform || 'BuildSmart Systems'}]\nTask: ${card.title}\n1. Verify live Cloudflare page & KES 500 Paystack unlock\n2. Route qualified inquiries to WhatsApp (+254 740 692 214)\n3. Follow up with KES 10,000 Funnel Activation / KES 2,000/mo Care Plan\n(Add NVIDIA NIM key in Manage tab for full AI-written copy.)`;
+  } else {
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          endpoint,
+
+          payload: {
+            model,
+            stream: false,
+            messages: [
+              { role: 'system', content: systemPrompt },
+              { role: 'user', content: userPrompt }
+            ]
+          }
+        })
+      });
+      const data = await res.json();
+      draftText = data.choices?.[0]?.message?.content || data.error || JSON.stringify(data);
+    } catch (err) {
+      draftText = `[Draft by ${bot.name}]: Proxy unavailable (${err.message}). Local checklist prepared for "${card.title}".`;
+    }
   }
 
   card.aiDraft = draftText;
@@ -2811,7 +2893,7 @@ function loadNotesFromDisk() {
       },
       {
         id: 'n_8', filename: 'agent-ops-summary.md',
-        content: '# Agent OS v2.0 — Operational Summary\\n\\n- Principal: BuildSmart Systems operator, Nairobi/Kiambu, Kenya (business support email configured out of band)\\n- WhatsApp: +254740692214\\n- 5 Core Platforms: BuildSmart Kenya, GariSmart, Freight & Clearing, ShambaShield, LEASE\\n- KES Pricing: KES 500 audit, KES 8k-15k trial, KES 10k funnel, KES 2k/mo care\\n- Render API: global-auditor-api.onrender.com (FastAPI backend)\\n- Paystack: Live key configured, fails-closed if missing\\n- 4 Growth Shovels: SEO (complete), B2B outreach (pending key), WhatsApp capture (pending deployment), Care plan (in progress)\\n- 10 bldsmartkenya-ctrl repos: WORKAREA, global-auditor-api, LEASE, shambashield, freight, Gari_Smart, buildsmart-kenya2, auditor-automations, workspace-hubb, apify-actors-backup\\n- Bot Team: Scout, Writer, Designer, Mentor, Keeper — all grounded in real business data\\n- Status: All 5 platforms deployed as Cloudflare Pages static sites. Zero ongoing cost. Single terminal for all operations.',
+        content: '# Agent OS v2.0 — Operational Summary\\n\\n- Principal: Alex Kiigu, Nairobi/Kiambu, Kenya (alexkiigu@gmail.com)\\n- WhatsApp: +254740692214\\n- 5 Core Platforms: BuildSmart Kenya, GariSmart, Freight & Clearing, ShambaShield, LEASE\\n- KES Pricing: KES 500 audit, KES 8k-15k trial, KES 10k funnel, KES 2k/mo care\\n- Render API: global-auditor-api.onrender.com (FastAPI backend)\\n- Paystack: Live key configured, fails-closed if missing\\n- 4 Growth Shovels: SEO (complete), B2B outreach (pending key), WhatsApp capture (pending deployment), Care plan (in progress)\\n- 10 bldsmartkenya-ctrl repos: WORKAREA, global-auditor-api, LEASE, shambashield, freight, Gari_Smart, buildsmart-kenya2, auditor-automations, workspace-hubb, apify-actors-backup\\n- Bot Team: Scout, Writer, Designer, Mentor, Keeper — all grounded in real business data\\n- Status: All 5 platforms deployed as Cloudflare Pages static sites. Zero ongoing cost. Single terminal for all operations.',
         keywords: ['alex','kiigu','nairobi','kiambu','whatsapp','5-platforms','render','paystack','shovels','bots']
       },
       {
@@ -3098,16 +3180,19 @@ async function saveGoal(withAiPlan = false) {
       ];
 
   if (withAiPlan) {
-    showToast(`Asking ${bot} for BuildSmart milestones...`, 'info');
-    try {
-      const res = await adminFetch('/api/chat', {
+    const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
+    const apiKey = apiConfig.apiKey || localStorage.getItem('nvidia_api_key') || '';
+    if (apiKey) {
+      showToast(`Asking ${bot} for BuildSmart milestones...`, 'info');
+      try {
+        const res = await fetch('/api/chat', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             endpoint: 'https://integrate.api.nvidia.com/v1/chat/completions',
   
             payload: {
-              model: 'nvidia/nemotron-3-super-120b-a12b',
+              model: localStorage.getItem('nvidia_model') || 'meta/llama-3.3-70b-instruct',
               stream: false,
               messages: [
                 { role: 'system', content: 'Return 4 short concrete action steps separated cleanly on new lines (no numbering prefixes needed) for BuildSmart Systems Kenya (KES pricing, Cloudflare Pages, Paystack, WhatsApp +254740692214).' },
@@ -3120,7 +3205,8 @@ async function saveGoal(withAiPlan = false) {
         const text = data.choices?.[0]?.message?.content || '';
         const aiSteps = text.split(/\r?\n/).map(s => s.replace(/^[-*\d.)\s]+/, '').trim()).filter(Boolean).slice(0, 5);
         if (aiSteps.length > 0) parsedMilestones = aiSteps;
-    } catch (e) { /* keep default steps */ }
+      } catch (e) { /* keep default steps */ }
+    }
   }
 
   const goal = {
@@ -3349,7 +3435,10 @@ async function executeTerminalCmd() {
   const fullRepo = rawRepo.includes('/') ? rawRepo : `bldsmartkenya-ctrl/${rawRepo}`;
   const repo = rawRepo.includes('/') ? rawRepo.split('/')[1] : rawRepo;
   const filePath = document.getElementById('terminal-filepath').value.trim() || 'index.html';
-  const model = 'nvidia/nemotron-3-super-120b-a12b';
+  const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
+  const token = apiConfig.githubToken || '';
+  const apiKey = apiConfig.apiKey || '';
+  const model = localStorage.getItem('nvidia_model') || apiConfig.modelName || 'meta/llama-3.3-70b-instruct';
 
   const time = new Date().toLocaleTimeString();
   consoleEl.innerHTML += `<div style="margin-top:6px;color:#38bdf8"><span style="color:var(--muted)">[${time}]</span> $ ${escHtml(cmd)}</div>`;
@@ -3357,6 +3446,7 @@ async function executeTerminalCmd() {
   consoleEl.scrollTop = consoleEl.scrollHeight;
 
   const headers = { 'Accept': 'application/vnd.github.v3+json' };
+  if (token) headers['Authorization'] = `token ${token}`;
 
   try {
     if (cmd === 'clear') {
@@ -3368,8 +3458,8 @@ async function executeTerminalCmd() {
       logActivity(`[${time}] Calling GitHub API for ${fullRepo} commits...`);
       consoleEl.innerHTML += `<div style="color:var(--muted)">[${time}] Fetching recent commits for ${fullRepo}...</div>`;
       
-      const res = await adminFetch(`https://api.github.com/repos/${fullRepo}/commits?per_page=3`, { headers });
-      if (!res.ok) throw new Error(`GitHub API HTTP ${res.status}`);
+      const res = await fetch(`https://api.github.com/repos/${fullRepo}/commits?per_page=3`, { headers });
+      if (!res.ok) throw new Error(`GitHub API HTTP ${res.status} (Check GitHub Token in Manage tab)`);
       const commits = await res.json();
 
       let output = `Repository: ${fullRepo}\nBranch: main\nRecent Commits:\n`;
@@ -3398,8 +3488,11 @@ async function executeTerminalCmd() {
     } 
     
     else if (cmd.startsWith('build:') || cmd.startsWith('update:') || cmd.startsWith('fix:')) {
-      if (!localStorage.getItem(STORAGE_KEYS.adminKey)) {
-        throw new Error('WORKAREA admin access key is required for repository changes.');
+      if (!token) {
+        throw new Error('GitHub Personal Access Token is required in Manage tab for live repository pushes.');
+      }
+      if (!apiKey) {
+        throw new Error('NVIDIA NIM API Key is required in Manage tab for AI code generation.');
       }
 
       const instructions = cmd.replace(/^(build:|update:|fix:)/i, '').trim();
@@ -3407,7 +3500,7 @@ async function executeTerminalCmd() {
       consoleEl.innerHTML += `<div style="color:var(--muted)">[${time}] Downloading ${filePath} from GitHub repository...</div>`;
 
       // 1. Fetch file content from GitHub
-      const fileRes = await adminFetch(`https://api.github.com/repos/${fullRepo}/contents/${filePath}`, { headers });
+      const fileRes = await fetch(`https://api.github.com/repos/${fullRepo}/contents/${filePath}`, { headers });
       if (!fileRes.ok) throw new Error(`Failed to fetch file ${filePath} from GitHub (HTTP ${fileRes.status})`);
       const fileData = await fileRes.json();
       const originalContent = atob(fileData.content.replace(/\n/g, ''));
@@ -3419,7 +3512,7 @@ async function executeTerminalCmd() {
       // 2. Call NVIDIA NIM via /api/chat proxy
       const prompt = `You are an expert software engineer. Given the following source code for "${filePath}", update it according to these instructions: "${instructions}". Return ONLY the complete, updated raw source code without markdown code fences or conversational text.`;
 
-      const aiRes = await adminFetch('/api/chat', {
+      const aiRes = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -3453,10 +3546,11 @@ async function executeTerminalCmd() {
 
       // 3. Commit & push back to GitHub via Contents API
       const encodedContent = btoa(unescape(encodeURIComponent(cleanCode)));
-      const commitRes = await adminFetch(`https://api.github.com/repos/${fullRepo}/contents/${filePath}`, {
+      const commitRes = await fetch(`https://api.github.com/repos/${fullRepo}/contents/${filePath}`, {
         method: 'PUT',
         headers: {
           'Accept': 'application/vnd.github.v3+json',
+          'Authorization': `token ${token}`,
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
@@ -3625,7 +3719,7 @@ async function checkRenderHealth() {
   if (statusEl) statusEl.innerHTML = '<span class="pulse" style="color:var(--amber)">&#9679;</span> Pinging global-auditor-api.onrender.com/health...';
   const startTime = performance.now();
   try {
-    const res = await adminFetch('/api/chat', {
+    const res = await fetch('/api/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ endpoint: 'https://global-auditor-api.onrender.com/health', method: 'GET' })
@@ -3648,13 +3742,22 @@ async function checkRenderHealth() {
 async function probeCloudflareFleet() {
   const fleetEl = document.getElementById('ph-fleet-status');
   if (!fleetEl) return;
+  const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
+  const cfApiToken = apiConfig.cfApiToken || localStorage.getItem('cf_api_token') || '';
+  const cfAccountId = apiConfig.cfAccountId || localStorage.getItem('cf_account_id') || '';
+
+  if (!cfApiToken || !cfAccountId) {
+    fleetEl.innerHTML = `<span style="color:var(--amber);">Cloudflare tokens not configured in Manage tab &mdash; showing registered fleet URLs:</span> ` +
+      cachedPlatforms.map(p => `<a href="https://${escHtml(p.domain)}" target="_blank" rel="noopener noreferrer" style="color:var(--cyan);margin-right:10px;">${escHtml(p.domain)}</a>`).join('');
+    return;
+  }
 
   fleetEl.textContent = 'Checking Cloudflare Pages domain statuses via /api/cf-deploy...';
   try {
-    const res = await adminFetch('/api/cf-deploy', {
+    const res = await fetch('/api/cf-deploy', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'domains' })
+      body: JSON.stringify({ action: 'domains', cfApiToken, cfAccountId })
     });
     const data = await res.json();
     fleetEl.innerHTML = `<pre style="white-space:pre-wrap;color:var(--text);font-size:.74rem;">${escHtml(JSON.stringify(data, null, 2))}</pre>`;
@@ -3668,7 +3771,7 @@ async function loadSystemMetrics() {
   if (!fleetEl) return;
   fleetEl.textContent = 'Fetching /api/metrics...';
   try {
-    const res = await adminFetch('/api/metrics');
+    const res = await fetch('/api/metrics');
     const txt = await res.text();
     fleetEl.innerHTML = `<pre style="white-space:pre-wrap;background:rgba(0,0,0,.25);padding:10px;border-radius:6px;color:var(--cyan);font-size:.72rem;max-height:150px;overflow:auto;">${escHtml(txt)}</pre>`;
   } catch (e) {
@@ -3678,15 +3781,53 @@ async function loadSystemMetrics() {
 
 async function triggerHubWorkflow(workflowName) {
   const outEl = document.getElementById('ph-workflow-result');
+  const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
+  const githubToken = apiConfig.githubToken || localStorage.getItem('github-token') || '';
+  if (!githubToken) {
+    if (outEl) outEl.innerHTML = '<span style="color:var(--amber)">Add your GitHub Personal Access Token in Manage tab to dispatch GitHub Actions workflows.</span>';
+    showToast('GitHub token required in Manage tab', 'error');
+    return;
+  }
   if (outEl) outEl.textContent = `Triggering ${workflowName} workflow...`;
   try {
-    const res = await adminFetch('/api/run-workflow', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ workflow: `${workflowName}.yml`, task: workflowName })
-    });
-    const resData = await res.json().catch(() => ({}));
-    if (!res.ok || !resData.success) throw new Error(resData.error || `HTTP ${res.status}`);
+    let dispatched = false;
+    let resData = null;
+
+    try {
+      const res = await fetch('/api/run-workflow', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ workflow: `${workflowName}.yml`, task: workflowName, githubToken })
+      });
+      resData = await res.json().catch(() => ({}));
+      if (res.ok && resData.success) {
+        dispatched = true;
+      }
+    } catch (e) {
+      console.warn('API error in triggerHubWorkflow, trying direct dispatch:', e.message);
+    }
+
+    if (!dispatched) {
+      const targetRepo = (workflowName === 'report-gen' || workflowName === 'autonomous-bots' || workflowName === 'social-pilot-3x' || workflowName === 'lead-qa-pipeline') ? 'WORKAREA' : 'auditor-automations';
+      const directRes = await fetch(
+        `https://api.github.com/repos/bldsmartkenya-ctrl/${targetRepo}/actions/workflows/${workflowName}.yml/dispatches`,
+        {
+          method: 'POST',
+          headers: {
+            'Accept': 'application/vnd.github.v3+json',
+            'Authorization': `Bearer ${githubToken}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ ref: 'main' })
+        }
+      );
+      if (!directRes.ok && directRes.status !== 204) {
+        const errText = await directRes.text();
+        throw new Error(`GitHub ${directRes.status}: ${errText.substring(0, 200)}`);
+      }
+      resData = { success: true, message: `Dispatched ${workflowName}.yml directly to GitHub Actions (${targetRepo})` };
+      dispatched = true;
+    }
 
     if (outEl) outEl.innerHTML = `<span style="color:var(--green)">${escHtml(JSON.stringify(resData))}</span>`;
     showToast(`Dispatched ${workflowName}`, 'success');
@@ -3904,9 +4045,16 @@ function deleteLead(leadId) {
 }
 
 async function syncLeadsFromGitHub() {
+  const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
+  const token = apiConfig.githubToken || localStorage.getItem('github-token') || '';
+  if (!token) {
+    showToast('Add GitHub Token in Manage tab to sync WORKAREA state', 'info');
+    renderLeadLog();
+    return;
+  }
   try {
-    const res = await adminFetch('https://api.github.com/repos/bldsmartkenya-ctrl/WORKAREA/contents/agent-os-state.json', {
-      headers: { 'Accept': 'application/vnd.github.v3+json' }
+    const res = await fetch('https://api.github.com/repos/bldsmartkenya-ctrl/WORKAREA/contents/agent-os-state.json', {
+      headers: { 'Accept': 'application/vnd.github.v3+json', 'Authorization': 'token ' + token }
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
@@ -3963,17 +4111,12 @@ function getSocialConnections() {
   const defaults = {
     x: { name: 'X / Twitter', handle: '@buildsmartke', profileUrl: 'https://x.com/buildsmartke', connectUrl: 'https://x.com/i/flow/login', connected: false },
     linkedin: { name: 'LinkedIn', handle: 'BuildSmart Systems Kenya', profileUrl: 'https://www.linkedin.com', connectUrl: 'https://www.linkedin.com/login', connected: false },
-    facebook: { name: 'Facebook Page', handle: 'BuildSmart Systems Kenya', profileUrl: 'https://www.facebook.com', connectUrl: 'https://business.facebook.com', connected: false },
+    facebook: { name: 'Facebook Page', handle: 'BuildSmart Systems Kenya', pageId: '', pageToken: '', profileUrl: 'https://www.facebook.com', connectUrl: 'https://business.facebook.com', connected: false },
     whatsapp: { name: 'WhatsApp Business', handle: '+254740692214', profileUrl: 'https://wa.me/254740692214', connectUrl: 'https://web.whatsapp.com', connected: true },
     tiktok: { name: 'TikTok / Reels', handle: '@buildsmartke', profileUrl: 'https://www.tiktok.com', connectUrl: 'https://www.tiktok.com/upload', connected: false }
   };
   try {
     const saved = JSON.parse(localStorage.getItem(SOCIAL_CONN_STORAGE_KEY) || '{}');
-    if (saved.facebook) {
-      delete saved.facebook.pageToken;
-      delete saved.facebook.pageAccessToken;
-    }
-    localStorage.setItem(SOCIAL_CONN_STORAGE_KEY, JSON.stringify(saved));
     return {
       x: { ...defaults.x, ...(saved.x || {}) },
       linkedin: { ...defaults.linkedin, ...(saved.linkedin || {}) },
@@ -4013,6 +4156,13 @@ function saveSocialConnection(key) {
     conns[key].profileUrl = val.includes('linkedin.com') ? `https://${val.replace(/^https?:\/\//, '')}` : 'https://www.linkedin.com/feed/';
   }
 
+  if (key === 'facebook') {
+    const pageIdEl = document.getElementById('social-fb-page-id');
+    const pageTokEl = document.getElementById('social-fb-page-token');
+    if (pageIdEl) conns.facebook.pageId = pageIdEl.value.trim();
+    if (pageTokEl) conns.facebook.pageToken = pageTokEl.value.trim();
+  }
+
   localStorage.setItem(SOCIAL_CONN_STORAGE_KEY, JSON.stringify(conns));
   renderSocialConnections();
   showToast(`${conns[key].name} connected (${val})`, 'success');
@@ -4028,11 +4178,26 @@ function renderSocialConnections() {
   if (sumEl) sumEl.textContent = `${connectedCount} / ${entries.length} Connected`;
 
   grid.innerHTML = entries.map(([key, c]) => {
+    const isFbApiReady = key === 'facebook' && Boolean(c.pageId && c.pageToken);
+    const fbExtras = key === 'facebook' ? `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px;">
+        <div class="pro-field" style="margin:0;">
+          <label for="social-fb-page-id">Page ID (API Auto-Post)</label>
+          <input type="text" id="social-fb-page-id" class="pro-input" value="${escHtml(c.pageId || '')}" placeholder="e.g. 123456789012345">
+        </div>
+        <div class="pro-field" style="margin:0;">
+          <label for="social-fb-page-token">Page Access Token</label>
+          <input type="password" id="social-fb-page-token" class="pro-input" value="${escHtml(c.pageToken || '')}" placeholder="EAA... (Optional)">
+        </div>
+      </div>
+    ` : '';
+
     return `
       <div class="pro-card">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
           <strong style="font-size:.9rem;color:var(--text);">${escHtml(c.name)}</strong>
           <div style="display:flex;gap:4px;align-items:center;">
+            ${isFbApiReady ? '<span class="pro-badge cyan">API Ready</span>' : ''}
             <span class="pro-badge ${c.connected ? 'green' : 'amber'}">${c.connected ? 'Connected' : 'Ready to Link'}</span>
           </div>
         </div>
@@ -4040,7 +4205,7 @@ function renderSocialConnections() {
           <label for="social-handle-${key}">${key === 'facebook' ? 'Page Name, Handle, or Facebook URL' : 'Handle / Profile URL / Number'}</label>
           <input type="text" id="social-handle-${key}" class="pro-input" value="${escHtml(c.handle || '')}" placeholder="${key === 'facebook' ? 'Enter Page URL or @pagehandle' : 'Enter @handle or profile URL'}">
         </div>
-        ${key === 'facebook' ? '<div style="font-size:.72rem;color:var(--muted);">API publishing credentials are configured server-side.</div>' : ''}
+        ${fbExtras}
         <div class="pro-actions">
           <button type="button" class="btn btn-sm btn-primary" onclick="saveSocialConnection('${key}')">Save &amp; Connect</button>
           <a href="${escHtml(c.profileUrl || c.connectUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm" style="text-decoration:none;">Open ${key === 'facebook' ? 'Page' : 'Profile'}</a>
@@ -4120,13 +4285,19 @@ async function publishSocialDraftViaApi() {
   const link = PLATFORM_URLS[selectedSocialPlatform] || 'https://buildsmart-kenya.pages.dev';
   if (!content) { showToast('Generate or enter post copy first', 'error'); return; }
 
+  const conns = getSocialConnections();
+  const fbPageId = conns.facebook?.pageId || '';
+  const fbPageToken = conns.facebook?.pageToken || '';
+
   showToast('Publishing to Facebook Page via Graph API...', 'info');
   try {
-    const res = await adminFetch('/api/publish-social', {
+    const res = await fetch('/api/publish-social', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        post: { platform: selectedSocialPlatform, channel: ch, content, link }
+        post: { platform: selectedSocialPlatform, channel: ch, content, link },
+        facebookPageId: fbPageId,
+        facebookPageAccessToken: fbPageToken
       })
     });
     const data = await res.json().catch(() => ({}));
@@ -4170,17 +4341,20 @@ async function generateCampaign() {
   };
 
   let copy = fallbackTemplates[channel] || fallbackTemplates.x;
-  if (draftEl) {
+  const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
+  const apiKey = apiConfig.apiKey || localStorage.getItem('nvidia_api_key') || '';
+
+  if (apiKey && draftEl) {
     draftEl.value = 'Generating tailored copy with NVIDIA NIM...';
     try {
-      const res = await adminFetch('/api/chat', {
+      const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           endpoint: 'https://integrate.api.nvidia.com/v1/chat/completions',
 
           payload: {
-            model: 'nvidia/nemotron-3-super-120b-a12b',
+            model: localStorage.getItem('nvidia_model') || 'meta/llama-3.3-70b-instruct',
             stream: false,
             messages: [
               { role: 'system', content: 'Write a crisp, high-converting Kenyan market social post. Include the exact URL, KES price mentioned, and WhatsApp +254740692214. Output only the post text.' },
@@ -4247,18 +4421,61 @@ function copyQueuedSocialPost(idx) {
 }
 
 async function triggerWorkareaWorkflow(workflowKey) {
+  const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
+  const githubToken = apiConfig.githubToken || localStorage.getItem('github-token') || '';
+  if (!githubToken) {
+    showToast('Add your GitHub Token in Manage tab to trigger cloud workflows', 'error');
+    return;
+  }
   showToast(`Dispatching ${workflowKey} workflow on GitHub Actions...`, 'info');
   try {
+    let dispatched = false;
     let runUrl = `https://github.com/bldsmartkenya-ctrl/WORKAREA/actions/workflows/${workflowKey}.yml`;
 
-    const res = await adminFetch('/api/run-workflow', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ workflow: `${workflowKey}.yml`, repo: 'WORKAREA' })
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok || !data.success) throw new Error(data.error || `HTTP ${res.status}`);
-    if (data.run_url) runUrl = data.run_url;
+    // 1. Try server-side /api/run-workflow first
+    try {
+      const res = await fetch('/api/run-workflow', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          workflow: `${workflowKey}.yml`,
+          repo: 'WORKAREA',
+          githubToken
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success) {
+        dispatched = true;
+        if (data.run_url) runUrl = data.run_url;
+      } else if (!res.ok) {
+        console.warn('Backend returned non-OK, attempting direct GitHub dispatch fallback:', data.error || res.status);
+      }
+    } catch (apiErr) {
+      console.warn('Backend fetch failed, attempting direct GitHub dispatch fallback:', apiErr.message);
+    }
+
+    // 2. Direct GitHub Actions dispatch fallback:
+    // If workarea.pages.dev has not rebuilt yet or returned 422, dispatch directly with clean { ref: 'main' }
+    if (!dispatched) {
+      const directRes = await fetch(
+        `https://api.github.com/repos/bldsmartkenya-ctrl/WORKAREA/actions/workflows/${workflowKey}.yml/dispatches`,
+        {
+          method: 'POST',
+          headers: {
+            'Accept': 'application/vnd.github.v3+json',
+            'Authorization': `Bearer ${githubToken}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ ref: 'main' })
+        }
+      );
+
+      if (!directRes.ok && directRes.status !== 204) {
+        const errText = await directRes.text();
+        throw new Error(`GitHub ${directRes.status}: ${errText.substring(0, 200)}`);
+      }
+      dispatched = true;
+    }
 
     showToast(`${workflowKey} started on GitHub Actions!`, 'success');
     logActivity(`Triggered ${workflowKey} workflow (${runUrl})`);
@@ -4268,13 +4485,19 @@ async function triggerWorkareaWorkflow(workflowKey) {
 }
 
 async function publishQueuedSocialPost(postId) {
+  const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
+  const githubToken = apiConfig.githubToken || localStorage.getItem('github-token') || '';
+  const conns = getSocialConnections();
   showToast(`Publishing ${postId} via API...`, 'info');
   try {
-    const res = await adminFetch('/api/publish-social', {
+    const res = await fetch('/api/publish-social', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        postId
+        postId,
+        githubToken,
+        facebookPageId: conns.facebook?.pageId || '',
+        facebookPageAccessToken: conns.facebook?.pageToken || ''
       })
     });
     const data = await res.json().catch(() => ({}));
@@ -4382,15 +4605,18 @@ async function runMastermindRound() {
   const prompt = promptEl ? promptEl.value.trim() : '';
   if (!prompt) { showToast('Enter a strategic prompt first', 'error'); return; }
 
-  const model = 'nvidia/nemotron-3-super-120b-a12b';
+  const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
+  const apiKey = apiConfig.apiKey || localStorage.getItem('nvidia_api_key') || '';
+  const model = localStorage.getItem('nvidia_model') || apiConfig.modelName || 'meta/llama-3.3-70b-instruct';
 
   if (resultsEl) {
     resultsEl.innerHTML = '<div style="color:var(--cyan);font-size:.85rem;">Running sequential bot chain: Scout &rarr; Writer &rarr; Social Pilot / Keeper...</div>';
   }
 
   async function askBotStep(botName, sysPrompt, userMsg, fallbackText) {
+    if (!apiKey) return fallbackText;
     try {
-      const res = await adminFetch('/api/chat', {
+      const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -4523,7 +4749,7 @@ async function startDeepResearch() {
 
   try {
     const selectedAgent = engineEl?.value || 'deep-research-preview-04-2026';
-    const res = await adminFetch('/api/deep-research', {
+    const res = await fetch('/api/deep-research', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

@@ -44,7 +44,7 @@ async function askNim(systemPrompt, userPrompt) {
         'Authorization': `Bearer ${apiKey}`
       },
       body: JSON.stringify({
-        model: 'nvidia/nemotron-3.5-lightning-30b-a3b',
+        model: 'meta/llama-3.3-70b-instruct',
         stream: false,
         messages: [
           { role: 'system', content: systemPrompt },

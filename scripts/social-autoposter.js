@@ -86,7 +86,7 @@ async function generatePostCopyWithAi({ platform, channel, offer }) {
         'Authorization': `Bearer ${apiKey}`
       },
       body: JSON.stringify({
-        model: process.env.NVIDIA_MODEL || 'nvidia/nemotron-3.5-lightning-30b-a3b',
+        model: process.env.NVIDIA_MODEL || 'meta/llama-3.3-70b-instruct',
         stream: false,
         messages: [
           {

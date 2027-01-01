@@ -18,11 +18,12 @@
       "channel": "facebook",
       "content": "ArdhiSasa title red-flag screening & stamp duty checks? ShambaShield’s Agency Trial Bundle has you covered. For KES 8,000-15,000, get fast title verification, red-flag detection, and stamp duty validation. Protect your land today!  \n👉 https://shambashield.pages.dev  \n📲 WhatsApp: +254 740 692 214  \nInvest smart, secure your title.",
       "link": "https://shambashield.pages.dev",
-      "status": "queued",
+      "status": "published",
       "generatedBy": "Social Pilot",
       "createdAt": "2026-12-31T11:15:10.214Z",
-      "publishedAt": null,
-      "lastAttemptError": "latestVideoUrl is not defined"
+      "publishedAt": "2027-01-01T05:17:47.451Z",
+      "lastAttemptError": "latestVideoUrl is not defined",
+      "publishMethod": "webhook"
     },
     {
       "id": "auto_linkedin_1798710386619_1",
@@ -186,12 +187,12 @@
       "slot": "2026-12-31_0700"
     }
   ],
-  "totalQueued": 3,
-  "totalPublished": 12,
+  "totalQueued": 2,
+  "totalPublished": 13,
   "lastGenerated": "2027-01-01T04:53:25.227Z",
   "lastPublishedSlots": [
     "2026-12-31_1200",
     "2026-12-31_0700"
   ],
-  "lastPublishAttempt": "2027-01-01T04:53:25.480Z"
+  "lastPublishAttempt": "2027-01-01T05:17:47.451Z"
 }

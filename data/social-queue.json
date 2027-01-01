@@ -1,6 +1,54 @@
 {
   "posts": [
     {
+      "id": "chain_fb_1798828961528",
+      "platform": "LeaseShield Kenya",
+      "channel": "facebook",
+      "content": "📌 LeaseShield Kenya — Kenya Market Alert (2027-01-01)\n\nKenyan commercial leases in Westlands, Upper Hill & Kilimani carry 10-15% annual escalation and KES 180-320/sqft CAM charges requiring audit.\n\nGet your instant KES 500 verification audit (Paystack M-Pesa/Card) or launch a KES 10,000 branded client funnel.\n\n👉 Live tool: https://lease-dxh.pages.dev\n💬 WhatsApp Desk: +254 740 692 214\n\n#BuildSmartKenya #NairobiBusiness #Kenya",
+      "link": "https://lease-dxh.pages.dev",
+      "video_url": "https://raw.githubusercontent.com/bldsmartkenya-ctrl/WORKAREA/main/media/tiktok-latest.mp4?t=1798828935255",
+      "status": "published",
+      "generatedBy": "Caspian Master Chain (Writer + Social Pilot)",
+      "createdAt": "2027-01-01T18:42:41.528Z",
+      "publishedAt": "2027-01-01T18:42:41.528Z",
+      "publishMethod": "webhook"
+    },
+    {
+      "id": "chain_li_1798828961529",
+      "platform": "LeaseShield Kenya",
+      "channel": "linkedin",
+      "content": "Kenyan operators in Commercial Lease & CAM: Kenyan commercial leases in Westlands, Upper Hill & Kilimani carry 10-15% annual escalation and KES 180-320/sqft CAM charges requiring audit.\n\nLeaseShield Kenya delivers instant KES 500 verification audits and KES 8,000-15,000 B2B trial bundles with a KES 2,000/mo care plan.\n\nRun a live check: https://lease-dxh.pages.dev\nWhatsApp: +254 740 692 214",
+      "link": "https://lease-dxh.pages.dev",
+      "video_url": "https://raw.githubusercontent.com/bldsmartkenya-ctrl/WORKAREA/main/media/tiktok-latest.mp4?t=1798828935255",
+      "status": "published",
+      "generatedBy": "Caspian Master Chain (Writer + Social Pilot)",
+      "createdAt": "2027-01-01T18:42:41.528Z",
+      "publishedAt": "2027-01-01T18:42:41.528Z",
+      "publishMethod": "webhook"
+    },
+    {
+      "id": "chain_x_1798828961530",
+      "platform": "LeaseShield Kenya",
+      "channel": "x",
+      "content": "LeaseShield Kenya: Instant Commercial Lease & CAM audit for KES 500 via M-Pesa/Paystack. Live at https://lease-dxh.pages.dev | WhatsApp +254 740 692 214 #BuildSmartKenya",
+      "link": "https://lease-dxh.pages.dev",
+      "status": "queued",
+      "generatedBy": "Caspian Master Chain (Writer + Social Pilot)",
+      "createdAt": "2027-01-01T18:42:41.528Z",
+      "publishedAt": null
+    },
+    {
+      "id": "chain_tiktok_1798828955992",
+      "platform": "LeaseShield Kenya",
+      "channel": "tiktok",
+      "content": "In Kenya right now, commercial tenancy review, CAM service charge & escalation cap audits can save you hundreds of thousands of shillings. Run an instant check on LeaseShield Kenya for only 500 bob via M-Pesa, or WhatsApp zero seven four zero, six nine two, two one four today.",
+      "link": "https://lease-dxh.pages.dev",
+      "status": "queued",
+      "generatedBy": "Video Factory (Master Chain)",
+      "createdAt": "2027-01-01T18:42:35.992Z",
+      "publishedAt": null
+    },
+    {
       "id": "auto_facebook_1798828770003_0",
       "platform": "GariSmart",
       "channel": "facebook",
@@ -277,13 +325,13 @@
       "slot": "2026-12-31_0700"
     }
   ],
-  "totalQueued": 4,
-  "totalPublished": 18,
-  "lastGenerated": "2027-01-01T18:39:30.003Z",
+  "totalQueued": 6,
+  "totalPublished": 20,
+  "lastGenerated": "2027-01-01T18:42:41.528Z",
   "lastPublishedSlots": [
     "2027-01-01_1800",
     "2026-12-31_1200",
     "2026-12-31_0700"
   ],
-  "lastPublishAttempt": "2027-01-01T18:35:14.214Z"
+  "lastPublishAttempt": "2027-01-01T18:42:41.528Z"
 }

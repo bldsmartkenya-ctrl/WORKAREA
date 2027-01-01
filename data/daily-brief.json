@@ -40,8 +40,8 @@
         "status": "timeout"
       }
     ],
-    "lastSocialRun": "2027-01-01T12:42:40.592Z",
-    "lastSocialSlot": "12:00 EAT (Midday)",
+    "lastSocialRun": "2027-01-01T15:42:00.292Z",
+    "lastSocialSlot": "18:00 EAT (Evening)",
     "publishedInLastWave": 0,
     "queuedRemaining": 3,
     "totalPublishedAllTime": 13,

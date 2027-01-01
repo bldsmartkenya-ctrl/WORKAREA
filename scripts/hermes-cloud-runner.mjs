@@ -11,7 +11,7 @@ for (const repo of repos) {
   const dir = '/tmp/runner/' + repo;
   try {
     execSync(`git clone https://x-access-token:${process.env.GH_TOKEN}@github.com/bldsmartkenya-ctrl/{repo}.git ${dir}`, { stdio: 'inherit' });
-    execSync('npm install --no-audit --no-fund && npm run build', { cwd: dir, stdio: 'inherit' });
+    execSync('npm install --legacy-peer-deps --no-audit --no-fund && npm run build', { cwd: dir, stdio: 'inherit' });
     results.push({ repo, status: 'BUILD_OK' });
   } catch (err) {
     results.push({ repo, status: 'FAILED', error: err.message.slice(0, 140) });

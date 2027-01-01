@@ -8,11 +8,12 @@ const CORS = {
 const NVIDIA_URL = 'https://integrate.api.nvidia.com/v1/chat/completions';
 const NVIDIA_MODELS_URL = 'https://integrate.api.nvidia.com/v1/models';
 const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
+const GEMINI_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta';
 const RENDER_HEALTH_URL = 'https://global-auditor-api.onrender.com/health';
 
 const ACTION_SYSTEM_DIRECTIVE = `
 LIVE EXECUTION CAPABILITY (workarea.pages.dev):
-You ARE directly connected to our live GitHub REST API executor via workarea.pages.dev with live read/write access to all bldsmartkenya-ctrl repositories (including WORKAREA, workspace-hub, global-auditor-api, Gari_Smart, LEASE, shambashield, freight, buildsmart-kenya2, auditor-automations).
+You ARE directly connected to our live GitHub REST API executor and /api/mcp tool hub via workarea.pages.dev with live read/write access to all bldsmartkenya-ctrl repositories (including WORKAREA, workspace-hub, global-auditor-api, Gari_Smart, LEASE, shambashield, freight, buildsmart-kenya2, auditor-automations) and all 5 live .pages.dev platforms.
 NEVER say "I cannot perform live reads/writes to GitHub", "I do not have direct access to your repository", or "I cannot modify files".
 Whenever the user asks to create a task, log a lead, queue a social post, or create/update any file in a bldsmartkenya-ctrl repository, ALWAYS output a valid single-line JSON action block wrapped exactly as:
 :::ACTION {"type":"github_write","repo":"WORKAREA","path":"data/tasks.json","message":"chore: add task","content":"..."} :::
@@ -27,21 +28,21 @@ function jsonResponse(data, status = 200) {
 
 /**
  * Cloudflare Pages Function: /api/chat
- * Proxies POST requests to NVIDIA NIM / OpenRouter LLM endpoints server-side.
+ * Proxies POST requests to NVIDIA NIM / Google Gemini / OpenRouter LLM endpoints server-side.
  * Explicitly forces stream=false and robustly parses SSE data chunks if returned.
- * Falls back to env.NVIDIA_API_KEY when browser doesn't provide one.
  */
 export async function onRequestPost(context) {
   const { request, env = {} } = context;
 
   try {
     const body = await request.json();
-    const { endpoint, payload, method, enableActions } = body;
+    const { endpoint, payload, method, enableActions, apiKey: clientApiKey } = body;
     const targetEndpoint = endpoint || NVIDIA_URL;
     const allowedEndpoints = new Map([
-      [NVIDIA_URL, { method: 'POST', key: env.NVIDIA_API_KEY }],
-      [NVIDIA_MODELS_URL, { method: 'GET', key: env.NVIDIA_API_KEY }],
-      [OPENROUTER_URL, { method: 'POST', key: env.OPENROUTER_API_KEY }],
+      [NVIDIA_URL, { method: 'POST', key: env.NVIDIA_API_KEY || clientApiKey }],
+      [NVIDIA_MODELS_URL, { method: 'GET', key: env.NVIDIA_API_KEY || clientApiKey }],
+      [OPENROUTER_URL, { method: 'POST', key: env.OPENROUTER_API_KEY || clientApiKey }],
+      [GEMINI_BASE_URL, { method: 'POST', key: env.GEMINI_API_KEY || clientApiKey }],
       [RENDER_HEALTH_URL, { method: 'GET', key: '' }],
     ]);
     const endpointConfig = allowedEndpoints.get(targetEndpoint);
@@ -55,7 +56,7 @@ export async function onRequestPost(context) {
     const isGet = httpMethod === 'GET' || httpMethod === 'HEAD';
 
     if (!endpointConfig.key && targetEndpoint !== RENDER_HEALTH_URL) {
-      return jsonResponse({ error: 'Required upstream key is not configured server-side.' }, 503);
+      return jsonResponse({ error: 'Required upstream API key is not configured.' }, 503);
     }
 
     if (payload && !isGet) {
@@ -71,6 +72,35 @@ export async function onRequestPost(context) {
           payload.messages.unshift({ role: 'system', content: ACTION_SYSTEM_DIRECTIVE });
         }
       }
+    }
+
+    if (targetEndpoint === GEMINI_BASE_URL) {
+      const modelId = String((payload && payload.model) || 'gemini-2.5-flash').replace(/^models\//, '');
+      const messages = Array.isArray(payload?.messages) ? payload.messages : [];
+      const systemMsgs = messages.filter(m => m.role === 'system').map(m => m.content).join('\n\n');
+      const contents = messages
+        .filter(m => m.role !== 'system')
+        .map(m => ({
+          role: m.role === 'assistant' ? 'model' : 'user',
+          parts: [{ text: String(m.content || '') }]
+        }));
+
+      const geminiUrl = `${GEMINI_BASE_URL}/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(endpointConfig.key)}`;
+      const geminiBody = {
+        contents: contents.length > 0 ? contents : [{ role: 'user', parts: [{ text: 'Hello' }] }],
+        ...(systemMsgs ? { systemInstruction: { parts: [{ text: systemMsgs }] } } : {})
+      };
+      const gemRes = await fetch(geminiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(geminiBody)
+      });
+      const gemData = await gemRes.json().catch(() => ({}));
+      if (!gemRes.ok) {
+        return jsonResponse({ error: gemData.error?.message || `Gemini HTTP ${gemRes.status}`, raw: gemData }, gemRes.status);
+      }
+      const text = gemData.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+      return jsonResponse({ choices: [{ message: { content: text } }] }, 200);
     }
 
     const fetchHeaders = {

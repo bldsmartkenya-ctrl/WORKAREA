@@ -492,8 +492,8 @@ a{color:var(--accent);text-decoration:none}
     <div class="stat-cards" id="stat-cards">
       <div class="stat-card glass agents">
         <div class="stat-icon">&#129302;</div>
-        <div class="stat-value" id="stat-agents">5/5</div>
-        <div class="stat-label">Bots Active</div>
+        <div class="stat-value" id="stat-agents">20/20</div>
+        <div class="stat-label">BOTS ACTIVE</div>
       </div>
       <div class="stat-card glass tasks">
         <div class="stat-icon">&#9881;</div>
@@ -750,9 +750,12 @@ a{color:var(--accent);text-decoration:none}
 
   <!-- ROOM 3: BOT TEAM -->
   <div class="room" id="room-bot-team">
-    <div class="room-header">
-      <h2>&#9881; Grounded Bot Team</h2>
-      <p>Specialized AI bots grounded in BuildSmart Systems operations, KES pricing, and Nairobi municipal rules.</p>
+    <div class="room-header" style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
+      <div>
+        <h2>&#9881; Grounded Bot Team</h2>
+        <p>Specialized AI bots grounded in BuildSmart Systems operations, KES pricing, and Nairobi municipal rules.</p>
+      </div>
+      <span class="pro-badge green" id="bot-team-active-badge" style="font-size:.82rem;padding:6px 14px">20/20 BOTS ACTIVE</span>
     </div>
 
     <div class="bot-grid" id="bot-grid">
@@ -1400,15 +1403,16 @@ a{color:var(--accent);text-decoration:none}
 
       <div style="margin-bottom:16px">
         <label style="display:block;font-size:.82rem;color:var(--muted);margin-bottom:6px">API Provider</label>
-        <select id="api-provider" style="width:100%;padding:10px 12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:.85rem;outline:none">
+        <select id="api-provider" style="width:100%;padding:10px 12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:.85rem;outline:none" onchange="onApiProviderChange(this)">
           <option value="nvidia" selected>NVIDIA NIM (https://integrate.api.nvidia.com/v1/chat/completions)</option>
+          <option value="gemini">Google Gemini (https://generativelanguage.googleapis.com/v1beta)</option>
           <option value="openrouter">OpenRouter (https://openrouter.ai/api/v1)</option>
         </select>
       </div>
 
       <div style="margin-bottom:16px">
-        <label style="display:block;font-size:.82rem;color:var(--muted);margin-bottom:6px">NVIDIA NIM API Key (https://nvidia.com)</label>
-        <input type="password" id="api-key" placeholder="nvapi-..." style="width:100%;padding:10px 12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:.85rem;outline:none" />
+        <label id="api-key-label" style="display:block;font-size:.82rem;color:var(--muted);margin-bottom:6px">API Key (NVIDIA NIM / Google Gemini / OpenRouter)</label>
+        <input type="password" id="api-key" placeholder="nvapi-... or AIza..." style="width:100%;padding:10px 12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:.85rem;outline:none" />
       </div>
 
       <div style="margin-bottom:16px">
@@ -1430,16 +1434,20 @@ a{color:var(--accent);text-decoration:none}
       <div style="margin-bottom:20px">
         <label style="display:block;font-size:.82rem;color:var(--muted);margin-bottom:6px">Model Name</label>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select id="api-model" style="padding:8px 12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:.85rem;min-width:200px;outline:none" onchange="modelChanged(this)">
-          <option value="meta/llama-3.3-70b-instruct">meta/llama-3.3-70b-instruct (Recommended)</option>
+          <option value="nvidia/nemotron-3.5-super-vl-120b-a12b">nvidia/nemotron-3.5-super-vl-120b-a12b (Recommended)</option>
+          <option value="nvidia/nemotron-3.5-lightning-30b-a3b">nvidia/nemotron-3.5-lightning-30b-a3b</option>
+          <option value="deepseek-ai/deepseek-v4.1-flash">deepseek-ai/deepseek-v4.1-flash</option>
+          <option value="minimaxai/minimax-m3.1-flash">minimaxai/minimax-m3.1-flash</option>
+          <option value="gemini-2.5-flash">gemini-2.5-flash (Google Gemini)</option>
+          <option value="meta/llama-3.3-70b-instruct">meta/llama-3.3-70b-instruct</option>
           <option value="meta/llama-3.1-405b-instruct">meta/llama-3.1-405b-instruct (Massive Llama)</option>
           <option value="deepseek-ai/deepseek-r1">deepseek-ai/deepseek-r1 (DeepSeek Reasoning)</option>
-          <option value="deepseek-ai/deepseek-r1-distill-llama-70b">deepseek-ai/deepseek-r1-distill-llama-70b</option>
           <option value="mistralai/mistral-large-2-instruct">mistralai/mistral-large-2-instruct</option>
           <option value="qwen/qwen2.5-72b-instruct">qwen/qwen2.5-72b-instruct</option>
         </select>
         <button class="btn btn-sm btn-outline" onclick="refreshModels()">Refresh</button>
         <input type="text" id="model-input" style="padding:8px 12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:.85rem;min-width:200px;outline:none" placeholder="Enter model ID manually" onchange="setManualModel(this)"></div>
-        <small style="color:var(--dim);font-size:.72rem">Saved: <span id="saved-model-display">meta/llama-3.3-70b-instruct</span></small>
+        <small style="color:var(--dim);font-size:.72rem">Saved: <span id="saved-model-display">nvidia/nemotron-3.5-super-vl-120b-a12b</span></small>
       </div>
 
       <div>
@@ -1520,12 +1528,26 @@ const STORAGE_KEYS = {
 };
 
 const DEFAULT_BOTS = [
-  { id:'caspian', name:'Caspian', role:'Master Orchestrator (#1)', desc:'Lead executive orchestrator for BuildSmart Systems (Alex Mwangi, Nairobi/Kiambu). Routes tasks across specialists and enforces KES pricing across all 5 platforms.', color:'#6366f1', icon:'C1', permissions:{ files:'allow', external:'allow' }},
-  { id:'scout', name:'Scout', role:'Research & SEO Shovels', desc:'Grounded in BuildSmart Systems: researches Kenyan construction costs, land survey data, and 75 town SEO pages across BuildSmart Kenya, GariSmart, Freight & Clearing, ShambaShield, and LEASE. Tracks KES 500 audit pricing, KES 8k-15k trial bundles, and KES 10k funnel activation.', color:'#06b6d4', icon:'&#128269;', permissions:{ files:'allow', external:'ask' }},
-  { id:'writer', name:'Writer', role:'Drafts & KES Proposals', desc:'Grounded in BuildSmart Systems: writes KES-priced project briefs, client WhatsApp follow-ups (wa.me/254740692214), and agency outreach proposals. Specializes in KES 500 single audits, KES 2,000/mo care plan nurtures, and KES 10,000 funnel activation collateral.', color:'#f59e0b', icon:'&#9997;', permissions:{ files:'allow', external:'ask' }},
-  { id:'designer', name:'Designer', role:'Visual & Calculator UX', desc:'Grounded in BuildSmart Systems: conceptualizes quote calculator layouts, floor plan scanner UI, and responsive Cloudflare Pages aesthetics across all 5 platforms. Designs KES pricing tiers and care plan interfaces.', color:'#ec4899', icon:'&#127912;', permissions:{ files:'allow', external:'ask' }},
-  { id:'mentor', name:'Mentor', role:'Platform Q&A & Pricing', desc:'Grounded in BuildSmart Systems: expert on KES 500 audits, KES 8k-15k bundles, KES 10k funnels, and KES 2k/mo care plans across all 5 platforms. Knowledge base: Render API (global-auditor-api.onrender.com), Paystack KES checkout, KRA customs duty rules.', color:'#22c55e', icon:'&#127891;', permissions:{ files:'allow', external:'ask' }},
-  { id:'keeper', name:'Keeper', role:'Fact-Checker & API Guard', desc:'Grounded in BuildSmart Systems: verifies Render API health (global-auditor-api.onrender.com), Paystack fails-closed webhook verification, and KRA customs duty rules. Validates 8-year KEBS rule and NCA construction benchmarks.', color:'#6366f1', icon:'&#128737;', permissions:{ files:'allow', external:'deny' }}
+  { id:'caspian', name:'Caspian', role:'Master Orchestrator (#1)', desc:'Lead executive orchestrator for BuildSmart Systems (Alex Mwangi, Nairobi/Kiambu). Connects directly to /api/mcp and routes tasks across all 20 specialist bots.', color:'#6366f1', icon:'C1', permissions:{ files:'allow', external:'allow' }},
+  { id:'scout', name:'Scout', role:'Research & Job Crawler', desc:'Researches Kenyan construction costs, 75 town SEO opportunities, and crawls remote developer & AI job boards matching BuildSmart Systems.', color:'#06b6d4', icon:'&#128269;', permissions:{ files:'allow', external:'ask' }},
+  { id:'writer', name:'Writer', role:'Drafts & KES Proposals', desc:'Drafts KES-priced project briefs, WhatsApp follow-ups (wa.me/254740692214), and B2B agency outreach proposals.', color:'#f59e0b', icon:'&#9997;', permissions:{ files:'allow', external:'ask' }},
+  { id:'designer', name:'Designer', role:'Calculator & Funnel UX', desc:'Conceptualizes quote calculator layouts, floor plan scanner UI, and responsive Cloudflare Pages interfaces across all 5 platforms.', color:'#ec4899', icon:'&#127912;', permissions:{ files:'allow', external:'ask' }},
+  { id:'mentor', name:'Mentor', role:'Platform Q&A & Pricing', desc:'Expert on KES 500 audits, KES 8k-15k bundles, KES 10k funnels, and KES 2k/mo care plans across all 5 BuildSmart platforms.', color:'#22c55e', icon:'&#127891;', permissions:{ files:'allow', external:'ask' }},
+  { id:'keeper', name:'Keeper', role:'Fact-Checker & Guard', desc:'Verifies Render API health (global-auditor-api.onrender.com), Paystack webhook verification, and KRA/KEBS compliance rules.', color:'#8b5cf6', icon:'&#128737;', permissions:{ files:'allow', external:'deny' }},
+  { id:'social-pilot', name:'Social Pilot', role:'Social Queue Autopilot', desc:'Publishes scheduled 07:00, 12:00, and 18:00 EAT social campaigns across Make, Facebook, LinkedIn, X, and Buffer.', color:'#a855f7', icon:'&#128227;', permissions:{ files:'allow', external:'allow' }},
+  { id:'lead-auditor', name:'Lead Auditor', role:'Auto-Lead Qualifier', desc:'Scores inbound Nairobi & East Africa leads and runs automated pre-audit checks against the Render Auditor API.', color:'#0ea5e9', icon:'&#127919;', permissions:{ files:'allow', external:'ask' }},
+  { id:'video-factory', name:'Video Factory', role:'TikTok & Reels Producer', desc:'Produces short-form vertical video hooks, captions, and MP4 promos for @Build_Smart_Kenya TikTok and Facebook Reels.', color:'#f43f5e', icon:'&#127909;', permissions:{ files:'allow', external:'ask' }},
+  { id:'b2b-outreach', name:'B2B Outreach', role:'Agency & SACCO Desk', desc:'Manages personalized outreach to Kenyan real estate, logistics, and motor agencies pitching KES 8k-15k Trial Bundles.', color:'#eab308', icon:'&#129309;', permissions:{ files:'allow', external:'ask' }},
+  { id:'qa-monitor', name:'QA Monitor', role:'24/7 Uptime & Synthetic QA', desc:'Monitors HTTP latency and SSL status across all 5 .pages.dev properties and triggers /api/mcp health diagnostics.', color:'#10b981', icon:'&#128225;', permissions:{ files:'allow', external:'allow' }},
+  { id:'paystack-guard', name:'Paystack Guard', role:'Checkout & M-Pesa Verify', desc:'Audits live KES 500 single audit transactions via Paystack API and reconciles settlement references.', color:'#14b8a6', icon:'&#128179;', permissions:{ files:'allow', external:'allow' }},
+  { id:'kra-duty-analyst', name:'KRA Duty Analyst', role:'GariSmart CRSP & KEBS', desc:'Maintains KRA CRSP depreciation tables, 8-year KEBS KS 1515:2000 import rules, IDF, RDL, and PVL calculations.', color:'#38bdf8', icon:'&#128663;', permissions:{ files:'allow', external:'ask' }},
+  { id:'ardhisasa-checker', name:'Ardhisasa Checker', role:'ShambaShield Title Audit', desc:'Screens Kenyan land titles, caveats, county rate clearances, and stamp duty estimates (2% rural / 4% urban).', color:'#22c55e', icon:'&#127795;', permissions:{ files:'allow', external:'ask' }},
+  { id:'lease-auditor', name:'Lease Auditor', role:'LeaseShield CAM & Clauses', desc:'Inspects commercial and residential tenancy agreements, CAM service charge clauses, and escalation caps.', color:'#f97316', icon:'&#128220;', permissions:{ files:'allow', external:'ask' }},
+  { id:'freight-estimator', name:'Freight Estimator', role:'FreightCheck Mombasa Port', desc:'Computes China/Dubai sea LCL, air freight, KPA port storage, CFS charges, and East Africa corridor haulage.', color:'#0284c7', icon:'&#128674;', permissions:{ files:'allow', external:'ask' }},
+  { id:'solar-engineer', name:'Solar Engineer', role:'BuildSmart BOQ & Solar', desc:'Sizes off-grid/hybrid solar inverters, batteries, and validates Kenyan construction BOQs across 50 towns.', color:'#facc15', icon:'&#9728;', permissions:{ files:'allow', external:'ask' }},
+  { id:'client-cloner', name:'Client Cloner', role:'White-Label Deployer', desc:'Clones BuildSmart calculators and scanners into buildsmartkenya-agents GitHub repos and Cloudflare Pages.', color:'#ef4444', icon:'&#128640;', permissions:{ files:'allow', external:'allow' }},
+  { id:'seo-builder', name:'SEO Builder', role:'50/75-Town SEO Pages', desc:'Generates localized landing pages, OpenGraph tags, and structured metadata targeting Kenyan county search terms.', color:'#6366f1', icon:'&#127760;', permissions:{ files:'allow', external:'ask' }},
+  { id:'revenue-tracker', name:'Revenue Tracker', role:'KES MRR & Care Plans', desc:'Tracks Care Plan MRR (KES 2,000/mo), Funnel Activations (KES 10,000), and single audit conversion velocity.', color:'#16a34a', icon:'&#128176;', permissions:{ files:'allow', external:'ask' }}
 ];
 
 const COLUMNS = [
@@ -1560,7 +1582,7 @@ function loadState() {
   if (document.getElementById('cf-account-id')) document.getElementById('cf-account-id').value = apiConfig.cfAccountId || localStorage.getItem('cf_account_id') || '';
   if (document.getElementById('cf-api-token')) document.getElementById('cf-api-token').value = apiConfig.cfApiToken || localStorage.getItem('cf_api_token') || '';
   if (document.getElementById('api-model')) {
-    const targetModel = localStorage.getItem('nvidia_model') || apiConfig.modelName || 'meta/llama-3.3-70b-instruct';
+    const targetModel = localStorage.getItem('nvidia_model') || apiConfig.modelName || 'nvidia/nemotron-3.5-super-vl-120b-a12b';
     const sel = document.getElementById('api-model');
     if (targetModel && ![...sel.options].some(o => o.value === targetModel)) {
       const opt = document.createElement('option');
@@ -1571,12 +1593,20 @@ function loadState() {
     sel.value = targetModel;
   }
 
-  if (bots.length === 0) {
+  if (!Array.isArray(bots) || bots.length === 0) {
     bots = DEFAULT_BOTS.map(b => ({...b, permissions:{...b.permissions}}));
     saveState();
-  } else if (!bots.some(b => b.id === 'caspian')) {
-    bots.unshift({ ...DEFAULT_BOTS[0], permissions: { ...DEFAULT_BOTS[0].permissions } });
-    saveState();
+  } else {
+    // Ensure all 20 DEFAULT_BOTS exist while preserving custom bots & saved permissions
+    let botsUpdated = false;
+    const existingIds = new Set(bots.map(b => b.id));
+    DEFAULT_BOTS.forEach(defBot => {
+      if (!existingIds.has(defBot.id)) {
+        bots.push({ ...defBot, permissions: { ...defBot.permissions } });
+        botsUpdated = true;
+      }
+    });
+    if (botsUpdated) saveState();
   }
 
   if (cards.length === 0) {
@@ -2037,12 +2067,34 @@ function logActivity(text) {
   logEl.innerHTML = `<div><span style="color:var(--muted)">[${time}]</span> ${escHtml(text)}</div>` + logEl.innerHTML;
 }
 
-function displayAiResponse(text, agentName) {
+function onApiProviderChange(selectEl) {
+  const val = selectEl ? selectEl.value : 'nvidia';
+  const modelSel = document.getElementById('api-model');
+  if (val === 'gemini' && modelSel) {
+    const gemOption = [...modelSel.options].find(o => o.value === 'gemini-2.5-flash');
+    if (gemOption) {
+      modelSel.value = 'gemini-2.5-flash';
+      localStorage.setItem('nvidia_model', 'gemini-2.5-flash');
+      updateSavedModelDisplay();
+    }
+  }
+}
+
+async function callMcpTool(tool, args = {}) {
+  const res = await fetch('/api/mcp', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ tool, args })
+  });
+  return res.json();
+}
+
+function displayAiResponse(text, agentName, providerLabel) {
   const card = document.getElementById('ai-response-card');
   const title = document.getElementById('ai-response-title');
   const content = document.getElementById('ai-response-content');
   if (card && title && content) {
-    title.textContent = `${agentName} Response (NVIDIA NIM via /api/chat Proxy)`;
+    title.textContent = `${agentName} Response (${providerLabel || 'MCP + /api/chat Live'})`;
     content.textContent = text;
     card.style.display = 'block';
   }
@@ -2055,93 +2107,186 @@ async function sendChat() {
 
   const agentName = selectedAgent.charAt(0).toUpperCase() + selectedAgent.slice(1);
   logActivity(`Prompt to ${agentName}: "${msg}"`);
-  showToast(`Sending to ${agentName} via proxy...`, 'info');
+  showToast(`Fetching live /api/mcp context & asking ${agentName}...`, 'info');
   input.value = '';
 
   const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
   const apiKey = apiConfig.apiKey || localStorage.getItem('nvidia_api_key') || '';
   const provider = apiConfig.provider || 'nvidia';
-  const model = localStorage.getItem('nvidia_model') || apiConfig.modelName || 'meta/llama-3.3-70b-instruct';
-  
-  const endpoint = provider === 'openrouter' ? 'https://openrouter.ai/api/v1/chat/completions' : 'https://integrate.api.nvidia.com/v1/chat/completions';
+  const model = localStorage.getItem('nvidia_model') || apiConfig.modelName || 'nvidia/nemotron-3.5-super-vl-120b-a12b';
 
-  // Auto-inject GitHub live context if token is saved
+  const endpoint = provider === 'gemini'
+    ? 'https://generativelanguage.googleapis.com/v1beta'
+    : provider === 'openrouter'
+      ? 'https://openrouter.ai/api/v1/chat/completions'
+      : 'https://integrate.api.nvidia.com/v1/chat/completions';
+  const providerLabel = provider === 'gemini' ? 'Google Gemini + MCP' : provider === 'openrouter' ? 'OpenRouter + MCP' : 'NVIDIA NIM + MCP';
+
+  // Auto-fetch live platform telemetry via /api/mcp (check_platforms) on every Caspian/Mission Control prompt
   const githubToken = apiConfig.githubToken || localStorage.getItem('github-token') || '';
-  let githubContext = '';
-  if (githubToken) {
-    try {
-      const [whubRes, wareaRes] = await Promise.all([
-        fetch('https://api.github.com/repos/bldsmartkenya-ctrl/workspace-hub/commits?per_page=3', { headers: { 'Accept': 'application/vnd.github.v3+json', 'Authorization': `token ${githubToken}` } }),
-        fetch('https://api.github.com/repos/bldsmartkenya-ctrl/WORKAREA/commits?per_page=3', { headers: { 'Accept': 'application/vnd.github.v3+json', 'Authorization': `token ${githubToken}` } })
-      ]);
-      const whubData = await whubRes.json();
-      const wareaData = await wareaRes.json();
-      const whubSummary = Array.isArray(whubData) ? whubData.map(c => c.sha.substring(0,7) + ': ' + c.commit.message.split('\n')[0]).join('\n') : '';
-      const wareaSummary = Array.isArray(wareaData) ? wareaData.map(c => c.sha.substring(0,7) + ': ' + c.commit.message.split('\n')[0]).join('\n') : '';
-      githubContext = '\n\n--- Live GitHub Context ---\nworkspace-hub recent commits: ' + (whubSummary || 'none') + '\nWORKAREA recent commits: ' + (wareaSummary || 'none') + '---\nEnd GitHub Context ---';
-    } catch (e) {
-      githubContext = '\n\n--- Live GitHub Context (unavailable) ---\nCould not fetch GitHub repos. Token may be invalid.\n--- End GitHub Context ---';
+  let mcpContext = '';
+  let mcpSummary = null;
+  try {
+    const mcpTasks = [callMcpTool('check_platforms')];
+    const lowerMsg = msg.toLowerCase();
+    if (/paystack|revenue|kes|m-pesa|mpesa|transaction|sales/.test(lowerMsg)) {
+      mcpTasks.push(callMcpTool('paystack_revenue'));
     }
+    if (/git|commit|repo|push|deploy/.test(lowerMsg)) {
+      mcpTasks.push(callMcpTool('github_commits', { githubToken }));
+    }
+    const mcpResults = await Promise.all(mcpTasks);
+    mcpSummary = mcpResults[0];
+    mcpContext = '\n\n--- Live /api/mcp Context ---\n' + JSON.stringify(mcpResults, null, 2) + '\n--- End /api/mcp Context ---';
+  } catch (e) {
+    mcpContext = '\n\n--- Live /api/mcp Context (unavailable) ---\n' + (e?.message || 'error') + '\n--- End /api/mcp Context ---';
   }
 
-  if (!apiKey) {
-    const fallback = `[${agentName}]: BuildSmart Systems query received: "${msg}". (Tip: Add your NVIDIA NIM API key in the Manage tab for live LLM completions via /api/chat).`;
-    logActivity(fallback);
-    showToast(fallback, 'success');
-    displayAiResponse(fallback, agentName);
-    return;
-  }
+  try {
+    const r = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        endpoint,
+        apiKey,
+        enableActions: true,
+        payload: {
+          model: provider === 'gemini' && !model.startsWith('gemini') ? 'gemini-2.5-flash' : model,
+          stream: false,
+          messages: [
+            {
+              role: 'system',
+              content: 'You are an autonomous AI agent (' + agentName + ') for BuildSmart Systems in Nairobi/Kiambu, Kenya. You manage 5 live platforms (buildsmart-kenya2.pages.dev, gari-smart.pages.dev, freight-61x.pages.dev, shambashield.pages.dev, lease-dxh.pages.dev), KES pricing tiers, Render API, Paystack, and GitHub via /api/mcp. To execute a live MCP tool, output a single-line block: :::MCP {"tool":"run_platform_audit","args":{"platform":"buildsmart"}} ::: (Supported tools: check_platforms, run_platform_audit, paystack_revenue, github_commits, trigger_social_post). Use the live /api/mcp telemetry below to answer accurately with real HTTP status codes, latencies, commits, and KES totals.' + mcpContext
+            },
+            { role: 'user', content: msg }
+          ]
+        }
+      })
+    });
+    const data = await r.json();
+    if (!r.ok || data.error) {
+      const liveLines = Array.isArray(mcpSummary?.platforms)
+        ? mcpSummary.platforms.map(p => `${p.name}: HTTP ${p.status} (${p.latencyMs}ms)`).join('\n')
+        : 'MCP live check completed.';
+      const errNote = data.error || `HTTP ${r.status}`;
+      const fallback = `[${agentName} · Live /api/mcp Snapshot]\n${liveLines}\n\nNote: LLM completion returned "${errNote}". Configure your API key in Manage or Cloudflare env vars for full conversational synthesis.`;
+      logActivity(`${agentName} (MCP fallback): ${errNote}`);
+      showToast(`${agentName} returned live MCP data`, 'warning');
+      displayAiResponse(fallback, agentName, 'Unified /api/mcp');
+      return;
+    }
 
-  fetch('/api/chat', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      endpoint,
-      apiKey,
-      payload: {
-        model,
-        stream: false,
-        messages: [
-          { role: 'system', content: 'You are an autonomous AI agent for BuildSmart Systems, owned by Alex Kiigu in Nairobi/Kiambu, Kenya. You manage 5 platforms (BuildSmart Kenya, GariSmart, Freight & Clearing, ShambaShield, LeaseShield), KES pricing tiers, and Render API.' + githubContext },
-          { role: 'user', content: msg }
-        ]
+    let reply = data.choices?.[0]?.message?.content || JSON.stringify(data);
+    const mcpMatches = [...reply.matchAll(/:::MCP\s*(\{[\s\S]*?\})\s*:::/g)];
+    if (mcpMatches.length > 0) {
+      const execLogs = [];
+      for (const m of mcpMatches) {
+        try {
+          const parsedCmd = JSON.parse(m[1]);
+          if (parsedCmd && parsedCmd.tool) {
+            const toolOut = await callMcpTool(parsedCmd.tool, parsedCmd.args || {});
+            execLogs.push(`[MCP Executed: ${parsedCmd.tool}]\n${JSON.stringify(toolOut, null, 2)}`);
+          }
+        } catch (mcpErr) {
+          execLogs.push(`[MCP Execution Error]: ${mcpErr?.message || 'Invalid JSON'}`);
+        }
       }
-    })
-  })
-  .then(r => r.json())
-  .then(data => {
-    const reply = data.choices?.[0]?.message?.content || data.error || JSON.stringify(data);
+      if (execLogs.length > 0) {
+        reply += '\n\n' + execLogs.join('\n\n');
+      }
+    }
     logActivity(`${agentName}: ${reply}`);
-    showToast(`${agentName} responded successfully`, 'success');
-    displayAiResponse(reply, agentName);
-  })
-  .catch(err => {
-    const fallback = `API Proxy Error: ${err.message}. Processed BuildSmart query locally.`;
+    showToast(`${agentName} responded with live /api/mcp telemetry`, 'success');
+    displayAiResponse(reply, agentName, providerLabel);
+  } catch (err) {
+    const liveLines = Array.isArray(mcpSummary?.platforms)
+      ? mcpSummary.platforms.map(p => `${p.name}: HTTP ${p.status} (${p.latencyMs}ms)`).join('\n')
+      : '';
+    const fallback = `API Proxy Error: ${err.message}\n\nLive /api/mcp Platforms:\n${liveLines || 'Unavailable'}`;
     logActivity(fallback);
-    showToast(fallback, 'error');
-    displayAiResponse(fallback, agentName);
-  });
+    showToast(err.message, 'error');
+    displayAiResponse(fallback, agentName, 'Unified /api/mcp');
+  }
 }
 
-function quickAction(type) {
+async function quickAction(type) {
   const actions = {
-    'what-needs-me': 'Scanning active tasks, blocked items, and Render API status...',
-    'daily-brief': 'Generating BuildSmart Daily Brief: 5 platforms, KES revenue, & 4 shovels...',
-    'check-approvals': 'Checking Paystack webhook status and GitHub repo push readiness...'
+    'what-needs-me': 'Scanning active tasks, blocked items, and live 5-platform status via /api/mcp...',
+    'daily-brief': 'Pinging all 5 .pages.dev platforms & Render health via /api/mcp...',
+    'check-approvals': 'Querying Paystack KES revenue & GitHub commits via /api/mcp...'
   };
   logActivity(`Quick action: ${type}`);
-  showToast(actions[type] || 'Processing...', 'info');
+  showToast(actions[type] || 'Processing via /api/mcp...', 'info');
 
   const inProgress = cards.filter(c => c.column === 'progress').length;
   const blocked = cards.filter(c => c.column === 'blocked').length;
   const pendingNotes = notes.length;
 
-  setTimeout(() => {
-    const res = `BuildSmart Status: ${inProgress} task(s) in motion, ${blocked} blocked, ${pendingNotes} brain notes active. Render API: global-auditor-api.onrender.com online.`;
+  try {
+    if (type === 'daily-brief') {
+      const mcp = await callMcpTool('check_platforms');
+      const lines = (mcp.platforms || []).map(p =>
+        `${p.ok ? '🟢' : '🔴'} ${p.name} (${p.url}) -> HTTP ${p.status} in ${p.latencyMs}ms`
+      );
+      const summary = `BuildSmart Daily Brief (${mcp.online || 0}/${mcp.total || 0} endpoints online)\n\n${lines.join('\n')}\n\nWorkspace Tasks: ${inProgress} in motion, ${blocked} blocked, ${pendingNotes} brain notes active.`;
+      logActivity(`MCP Daily Brief: ${mcp.online}/${mcp.total} online`);
+      showToast(`Daily Brief: ${mcp.online}/${mcp.total} endpoints online`, mcp.allHealthy ? 'success' : 'warning');
+      displayAiResponse(summary, 'Daily Brief', 'Unified /api/mcp · check_platforms');
+      return;
+    }
+
+    if (type === 'check-approvals') {
+      const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
+      const githubToken = apiConfig.githubToken || localStorage.getItem('github-token') || '';
+      const [paystack, git] = await Promise.all([
+        callMcpTool('paystack_revenue'),
+        callMcpTool('github_commits', { githubToken })
+      ]);
+
+      let paystackText = '';
+      if (paystack.configured === false) {
+        paystackText = `Paystack Revenue: Not configured (set PAYSTACK_SECRET_KEY in Cloudflare Pages env vars).`;
+      } else if (!paystack.ok) {
+        paystackText = `Paystack Revenue Error: ${paystack.error || 'Failed to fetch transactions'}`;
+      } else {
+        const txLines = (paystack.transactions || []).slice(0, 5).map(t =>
+          `  • ${t.currency} ${t.amountKes.toLocaleString()} [${t.status}] via ${t.channel} (${t.email || 'no email'})`
+        );
+        paystackText = `Paystack KES Revenue (${paystack.successfulCount || 0}/${paystack.count || 0} successful · Total: KES ${(paystack.totalKes || 0).toLocaleString()}):\n${txLines.join('\n') || '  No recent transactions.'}`;
+      }
+
+      const gitLines = (git.repos || []).map(r => {
+        if (!r.ok) return `  • ${r.repo}: ${r.error || 'Unavailable'}`;
+        const top = r.commits?.[0];
+        return top
+          ? `  • ${r.repo} [${top.sha}]: ${top.message} (${top.author})`
+          : `  • ${r.repo}: No commits found`;
+      });
+
+      const summary = `${paystackText}\n\nLatest GitHub Commits (${git.org || 'bldsmartkenya-ctrl'}):\n${gitLines.join('\n')}`;
+      logActivity('Checked Paystack revenue & GitHub commits via /api/mcp');
+      showToast('Paystack & GitHub telemetry refreshed', 'success');
+      displayAiResponse(summary, 'Paystack & Git Check', 'Unified /api/mcp');
+      return;
+    }
+
+    // 'what-needs-me'
+    const mcp = await callMcpTool('check_platforms');
+    const down = (mcp.platforms || []).filter(p => !p.ok);
+    const healthNote = down.length === 0
+      ? `All ${mcp.total} live platforms + Render API are HTTP 200 healthy.`
+      : `Attention needed on: ${down.map(d => `${d.name} (HTTP ${d.status})`).join(', ')}`;
+    const blockedTitles = cards.filter(c => c.column === 'blocked').slice(0, 5).map(c => `  • ${c.title}`).join('\n');
+    const res = `Action Queue Summary:\n• Tasks in Motion: ${inProgress}\n• Blocked / Needs Your OK: ${blocked}\n• Platform Health: ${healthNote}${blockedTitles ? '\n\nBlocked Items:\n' + blockedTitles : ''}`;
     logActivity(res);
-    showToast(res, 'success');
-    displayAiResponse(res, 'Brief Assistant');
-  }, 700);
+    showToast('Action queue scanned via /api/mcp', 'success');
+    displayAiResponse(res, 'Brief Assistant', 'Unified /api/mcp');
+  } catch (err) {
+    const res = `BuildSmart Status: ${inProgress} task(s) in motion, ${blocked} blocked, ${pendingNotes} brain notes active. (MCP fetch error: ${err.message})`;
+    logActivity(res);
+    showToast(err.message, 'error');
+    displayAiResponse(res, 'Brief Assistant', 'Local Fallback');
+  }
 }
 
 // ===== STATS =====
@@ -2149,8 +2294,10 @@ function updateStats() {
   const agEl = document.getElementById('stat-agents');
   const tsEl = document.getElementById('stat-tasks');
   const blEl = document.getElementById('stat-blocked');
+  const badgeEl = document.getElementById('bot-team-active-badge');
 
   if (agEl) agEl.textContent = `${bots.length}/${bots.length}`;
+  if (badgeEl) badgeEl.textContent = `${bots.length}/${bots.length} BOTS ACTIVE`;
   if (tsEl) tsEl.textContent = cards.filter(c => c.column === 'progress').length;
   if (blEl) blEl.textContent = cards.filter(c => c.column === 'blocked').length;
 }
@@ -2877,6 +3024,8 @@ function deleteCard(cardId) {
 // ===== BOT TEAM =====
 function renderBotTeam() {
   const grid = document.getElementById('bot-grid');
+  const badgeEl = document.getElementById('bot-team-active-badge');
+  if (badgeEl) badgeEl.textContent = `${bots.length}/${bots.length} BOTS ACTIVE`;
   if (!grid) return;
   grid.innerHTML = bots.map(bot => `
     <div class="bot-card glass" data-bot-id="${bot.id}">

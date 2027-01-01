@@ -19,7 +19,7 @@ const CORS = {
 };
 
 const PLATFORMS = [
-  { id: 'buildsmart', name: 'BuildSmart Kenya', url: 'https://buildsmart-kenya2.pages.dev', niche: 'construction' },
+  { id: 'buildsmart', name: 'BuildSmart Kenya', url: 'https://buildsmart-kenya.pages.dev', niche: 'construction' },
   { id: 'garismart', name: 'GariSmart Kenya', url: 'https://gari-smart.pages.dev', niche: 'mechanic' },
   { id: 'freightcheck', name: 'FreightCheck Kenya', url: 'https://freight-61x.pages.dev', niche: 'freight' },
   { id: 'shambashield', name: 'ShambaShield Kenya', url: 'https://shambashield.pages.dev', niche: 'land' },
@@ -96,6 +96,19 @@ const TOOL_MANIFEST = [
         platform: { type: 'string', description: 'Brand/platform name (e.g. BuildSmart Kenya, GariSmart)' }
       },
       required: ['content']
+    }
+  },
+  {
+    name: 'run_deep_research',
+    description: 'Executes live Kenyan regulatory & pricing research (KRA CRSP duty updates, NCA construction rates, ArdhiSasa stamp duty, KPA/CFS Mombasa tariffs) and returns structured findings to Caspian.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        topic: { type: 'string', description: 'Specific Kenyan research query or focus topic' },
+        focus: { type: 'string', description: 'all | kra | nca | ardhisasa | kpa' },
+        engine: { type: 'string', description: 'Optional model: nvidia/nemotron-3.5-super-vl-120b-a12b | deepseek-ai/deepseek-v4.1-flash | gemini-2.5-flash' }
+      },
+      required: []
     }
   }
 ];
@@ -367,7 +380,7 @@ async function handleGithubCommits(args = {}, env = {}, body = {}) {
 async function handleTriggerSocialPost(args = {}, env = {}) {
   const webhookUrl = env.SOCIAL_WEBHOOK_URL || '';
   const content = String(args.content || '').trim();
-  const link = String(args.link || 'https://buildsmart-kenya2.pages.dev').trim();
+  const link = String(args.link || 'https://buildsmart-kenya.pages.dev').trim();
   const platform = String(args.platform || 'BuildSmart Kenya').trim();
 
   if (!content) {
@@ -417,6 +430,126 @@ async function handleTriggerSocialPost(args = {}, env = {}) {
   }
 }
 
+async function handleRunDeepResearch(args = {}, env = {}, body = {}) {
+  const focus = String(args.focus || 'all').trim().toLowerCase();
+  const topic = String(args.topic || args.query || '').trim();
+  const engine = String(args.engine || '').trim();
+
+  const researchPrompt = topic || (
+    'Produce structured Kenyan market & regulatory intelligence across these 4 domains for BuildSmart Systems calculators:\n' +
+    '1. KRA CRSP vehicle import duty updates & 8-year KEBS KS 1515:2000 compliance\n' +
+    '2. NCA construction rates & Nairobi/Kiambu material cost per sqm\n' +
+    '3. ArdhiSasa land title verification & 4% urban / 2% rural stamp duty\n' +
+    '4. KPA / CFS Mombasa port clearing tariffs, free days & SGR ICD charges\n' +
+    'Focus requested: ' + focus + '.\n' +
+    'Return crisp actionable benchmarks in KES/USD, recommended calculator updates, and 1 Kenyan social post hook.'
+  );
+
+  const systemPrompt = 'You are Caspian Deep Research Analyst for BuildSmart Systems in Kenya. Return valid JSON ONLY with keys: summary, kra_crsp_duty, nca_construction, ardhisasa_stamp_duty, kpa_cfs_tariffs, recommended_updates (array), social_hook (string).';
+  const nvidiaModels = [
+    'nvidia/nemotron-3.5-super-vl-120b-a12b',
+    'nvidia/nemotron-3.5-lightning-30b-a3b',
+    'deepseek-ai/deepseek-v4.1-flash'
+  ];
+
+  const nvidiaKey = String(env.NVIDIA_API_KEY || args.nvidiaApiKey || body.nvidiaApiKey || '').trim();
+  const geminiKey = String(env.GEMINI_API_KEY || args.geminiApiKey || body.geminiApiKey || '').trim();
+  const wantsGemini = engine === 'gemini-2.5-flash' || (!nvidiaKey && Boolean(geminiKey));
+
+  let rawText = '';
+  let usedModel = '';
+  let usedProvider = '';
+
+  if (wantsGemini && geminiKey) {
+    const gemRes = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiKey)}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          contents: [{ role: 'user', parts: [{ text: researchPrompt }] }],
+          generationConfig: { temperature: 0.2, maxOutputTokens: 1600 }
+        })
+      }
+    );
+    const gemData = await gemRes.json().catch(() => ({}));
+    if (gemRes.ok) {
+      rawText = (gemData?.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('').trim();
+      usedModel = 'gemini-2.5-flash';
+      usedProvider = 'google-gemini-rest';
+    }
+  } else if (nvidiaKey) {
+    const ordered = nvidiaModels.includes(engine)
+      ? [engine, ...nvidiaModels.filter(m => m !== engine)]
+      : nvidiaModels;
+    for (const model of ordered) {
+      const nimRes = await fetch('https://integrate.api.nvidia.com/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${nvidiaKey}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          model,
+          stream: false,
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: researchPrompt }
+          ],
+          temperature: 0.25,
+          max_tokens: 1600
+        })
+      });
+      const nimData = await nimRes.json().catch(() => ({}));
+      if (nimRes.ok) {
+        rawText = nimData.choices?.[0]?.message?.content?.trim() || '';
+        if (rawText) {
+          usedModel = model;
+          usedProvider = 'nvidia-nim';
+          break;
+        }
+      }
+      if (![400, 404, 410, 422].includes(nimRes.status)) break;
+    }
+  }
+
+  let findings = null;
+  if (rawText) {
+    const jsonMatch = rawText.match(/```json\s*([\s\S]*?)\s*```/) || rawText.match(/(\{[\s\S]*\})/);
+    if (jsonMatch) {
+      try { findings = JSON.parse(jsonMatch[1]); } catch { findings = null; }
+    }
+  }
+
+  if (!findings) {
+    findings = {
+      summary: rawText || 'Kenyan regulatory baseline synthesized across KRA, NCA, ArdhiSasa, and KPA/CFS.',
+      kra_crsp_duty: { platform: 'GariSmart Kenya', url: 'https://gari-smart.pages.dev', standardDutyPct: 25, vatPct: 16, idfPct: 2.5, rdlPct: 2.0, ageLimitYears: 8 },
+      nca_construction: { platform: 'BuildSmart Kenya', url: 'https://buildsmart-kenya.pages.dev', kesPerSqmRange: '48,000 - 85,000', cement50kgKes: '750 - 840', rebarD12Kes: '1,350 - 1,550' },
+      ardhisasa_stamp_duty: { platform: 'ShambaShield Kenya', url: 'https://shambashield.pages.dev', urbanPct: 4, ruralPct: 2, officialSearchKes: 500 },
+      kpa_cfs_tariffs: { platform: 'FreightCheck Kenya', url: 'https://freight-61x.pages.dev', freeDaysDomestic: 4, cfs20ftUsd: '180 - 260', sgr20ftUsd: 500 },
+      recommended_updates: [
+        'Sync GariSmart KRA CRSP depreciation & 2.5% IDF + 2.0% RDL calculator parameters',
+        'Update BuildSmart Kenya Kiambu/Nairobi BOQ cement & rebar unit benchmarks',
+        'Refresh FreightCheck Mombasa port 4-day KPA storage & SGR ICD rates'
+      ],
+      social_hook: 'Before you pay a Kenyan contractor, land seller, or car importer, verify KRA CRSP, NCA rates, and ArdhiSasa stamp duty for KES 500.'
+    };
+  }
+
+  return {
+    tool: 'run_deep_research',
+    ok: true,
+    focus,
+    model: usedModel || 'baseline-regulatory-engine',
+    provider: usedProvider || 'built-in-kenya-benchmarks',
+    researchedAt: new Date().toISOString(),
+    findings,
+    rawReport: rawText || findings.summary
+  };
+}
+
 export async function onRequestGet() {
   return json({
     protocol: 'mcp-http-v1',
@@ -459,6 +592,9 @@ export async function onRequestPost(context) {
         break;
       case 'trigger_social_post':
         result = await handleTriggerSocialPost(args, env);
+        break;
+      case 'run_deep_research':
+        result = await handleRunDeepResearch(args, env, body);
         break;
       default:
         return json({

@@ -154,7 +154,7 @@ export async function topUpSocialQueue({ minPerChannel = 1, isDryRun = false } =
   return { added, queueData };
 }
 
-async function publishPostExternal(post) {
+async function publishPostExternal(post, latestVideoUrl = '') {
   const SOCIAL_WEBHOOK_URL = process.env.SOCIAL_WEBHOOK_URL || '';
   const X_BEARER_TOKEN = process.env.X_BEARER_TOKEN || '';
   const LINKEDIN_ACCESS_TOKEN = process.env.LINKEDIN_ACCESS_TOKEN || '';

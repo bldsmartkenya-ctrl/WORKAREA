@@ -1,0 +1,52 @@
+name: Caspian Master Sequential Chain (20/20 Bots)
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  caspian-master-chain:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install FFmpeg & edge-tts for Video Factory
+        run: |
+          pip install edge-tts || true
+          sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core || true
+
+      - name: Run 4-Stage Sequential 20-Bot Pipeline
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          SOCIAL_WEBHOOK_URL: ${{ secrets.SOCIAL_WEBHOOK_URL }}
+          PAYSTACK_SECRET_KEY: ${{ secrets.PAYSTACK_SECRET_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node scripts/caspian-master-chain.mjs --trigger=github_actions
+
+      - name: Commit updated chain logs, market intel, social queue & B2B outreach
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/bot-chain-log.json data/market-intel.json data/social-queue.json data/outreach-ready.json data/tasks.json data/daily-brief.json
+          if [ -f media/tiktok-latest.mp4 ]; then
+            git add media/tiktok-latest.mp4
+          fi
+          if ! git diff --staged --quiet; then
+            git commit -m "chore(caspian): 4-stage sequential 20-bot chain run"
+            git pull --rebase origin main || true
+            git push origin main
+          fi

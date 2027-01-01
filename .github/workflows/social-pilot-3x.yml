@@ -32,23 +32,29 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ffmpeg fonts-dejavu-core
 
-      - name: Generate & Publish 3x/Day Social Wave
+      - name: Generate & Publish 3x/Day Social Wave + Caspian Health Watch
         env:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           FACEBOOK_PAGE_ID: ${{ secrets.FACEBOOK_PAGE_ID }}
           FACEBOOK_PAGE_ACCESS_TOKEN: ${{ secrets.FACEBOOK_PAGE_ACCESS_TOKEN }}
           LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
           LINKEDIN_AUTHOR_URN: ${{ secrets.LINKEDIN_AUTHOR_URN }}
           X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
           SOCIAL_WEBHOOK_URL: ${{ secrets.SOCIAL_WEBHOOK_URL }}
-        run: node scripts/social-autoposter.js
+          PAYSTACK_SECRET_KEY: ${{ secrets.PAYSTACK_SECRET_KEY }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/caspian-autonomous-watch.mjs
 
-      - name: Commit social queue, TikTok video & daily brief
+      - name: Commit social queue, tasks, market intel, TikTok video & daily brief
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/social-queue.json data/daily-brief.json media/tiktok-latest.mp4
+          git add data/tasks.json data/market-intel.json data/social-queue.json data/daily-brief.json media/tiktok-latest.mp4
           if ! git diff --staged --quiet; then
-            git commit -m "chore: social pilot 3x/day wave update and tiktok video"
+            git commit -m "chore: social pilot 3x/day wave update and caspian watch"
+            git pull --rebase origin main || true
             git push origin main
           fi

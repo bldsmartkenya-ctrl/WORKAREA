@@ -1,5 +1,6 @@
 {
   "name": "BuildSmart OS — Agent Command Center",
   "description": "Operational command center for BuildSmart Systems (BuildSmart Systems team, Nairobi/Kiambu, Kenya). Managing 5 core KES platforms, Render API, Kanban job board, knowledge graph, and cloud terminal.",
-  "requestFramePermissions": []
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

@@ -101,11 +101,31 @@ a{color:var(--accent);text-decoration:none}
 .clock-display{font-size:2.2rem;font-weight:800;letter-spacing:2px;font-variant-numeric:tabular-nums;background:linear-gradient(135deg,#e2e8f0,#94a3b8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
 .greeting-text{font-size:1.1rem;color:var(--muted)}
 
-.chat-bar{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.chat-bar{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
 .chat-input-wrap{flex:1;min-width:200px;position:relative}
 .chat-input-wrap input{width:100%;padding:12px 16px;border-radius:var(--radius);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:.9rem;outline:none;transition:border .2s}
 .chat-input-wrap input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
 .chat-input-wrap input::placeholder{color:var(--muted)}
+
+.live-voice-panel{margin-bottom:14px;padding:16px;border-radius:var(--radius-sm);background:var(--surface);border:1px solid var(--glass-border)}
+.live-voice-header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.live-voice-title{display:flex;align-items:center;gap:8px;font-size:.86rem;font-weight:700;color:var(--text)}
+.live-voice-status{display:inline-flex;align-items:center;gap:6px;font-size:.74rem;padding:3px 10px;border-radius:12px;border:1px solid var(--glass-border);background:var(--glass);color:var(--muted)}
+.live-voice-status.listening{color:var(--green);border-color:rgba(16,185,129,.45)}
+.live-voice-status.speaking{color:var(--cyan);border-color:rgba(6,182,212,.45)}
+.live-voice-status.thinking{color:var(--amber);border-color:rgba(245,158,11,.45)}
+.live-voice-status.error{color:var(--red);border-color:rgba(239,68,68,.45)}
+.live-voice-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.live-voice-controls select{padding:6px 10px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:.78rem;outline:none}
+.live-voice-bars{display:flex;align-items:flex-end;gap:3px;height:24px;padding:0 6px}
+.live-voice-bar{width:4px;height:6px;border-radius:2px;background:var(--accent);transition:height .08s ease,opacity .15s ease;opacity:.45}
+.live-transcript-log{max-height:180px;overflow-y:auto;padding:10px 12px;border-radius:var(--radius-sm);background:rgba(0,0,0,.22);border:1px solid var(--glass-border);font-size:.8rem;line-height:1.5;display:flex;flex-direction:column;gap:6px}
+.live-msg{padding:6px 9px;border-radius:6px;background:rgba(255,255,255,.03)}
+.live-msg.user{border-left:3px solid var(--accent)}
+.live-msg.model{border-left:3px solid var(--cyan)}
+.live-msg.tool{border-left:3px solid var(--green);font-size:.74rem;color:var(--muted)}
+.live-msg.sys{border-left:3px solid var(--muted);font-size:.74rem;color:var(--muted)}
+#voice-live-btn.active{background:var(--green);border-color:var(--green);color:#fff}
 
 .agent-pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
 .agent-pill{padding:6px 14px;border-radius:20px;border:1px solid var(--glass-border);background:var(--glass);cursor:pointer;font-size:.78rem;transition:all .15s;display:flex;align-items:center;gap:5px}
@@ -466,6 +486,8 @@ a{color:var(--accent);text-decoration:none}
       <button class="btn" onclick="quickAction('what-needs-me')">&#10067; What needs me today?</button>
       <button class="btn" onclick="quickAction('daily-brief')">&#128202; Daily Brief (5 Platforms)</button>
       <button class="btn" onclick="quickAction('check-approvals')">&#128274; Check Paystack &amp; Git</button>
+      <button class="btn btn-primary" id="caspian-live-btn" onclick="activateCaspianLive()">&#127897; Talk to Caspian</button>
+      <button class="btn" id="caspian-auto-speak-btn" onclick="toggleCaspianAutoSpeak()" title="Automatically speak Caspian responses aloud">&#128266; Caspian Voice: ON</button>
     </div>
 
     <div class="agent-pills" id="agent-pills">
@@ -507,20 +529,104 @@ a{color:var(--accent);text-decoration:none}
       </div>
     </div>
 
+    <!-- Autonomous 4-Stage Sequential Chain & Ready B2B Leads -->
+    <div id="caspian-chain-panel" class="glass" style="margin-top:16px;padding:16px;border-radius:var(--radius-sm);background:var(--glass);border:1px solid var(--glass-border);">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span style="font-weight:700;font-size:.9rem;color:var(--text);">&#9889; Autonomous 4-Stage Bot Chain (6h Schedule)</span>
+          <span class="pro-badge green" id="chain-status-badge">Loading latest run...</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span id="chain-last-run-time" style="font-size:.72rem;color:var(--muted);">Syncing logs...</span>
+          <button type="button" class="btn btn-sm" onclick="loadAutonomousChainState()" style="padding:3px 8px;font-size:.68rem;">&#8635; Refresh</button>
+        </div>
+      </div>
+
+      <div id="chain-stages-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-bottom:12px;"></div>
+
+      <div id="chain-market-intel-strip" style="padding:10px 12px;border-radius:8px;background:rgba(255,255,255,.03);border:1px solid var(--glass-border);margin-bottom:12px;font-size:.76rem;color:var(--text);"></div>
+
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+          <span style="font-size:.78rem;font-weight:700;color:var(--cyan);">&#128172; Ready-to-Send B2B WhatsApp Leads (Automated Outreach)</span>
+          <span id="outreach-ready-count" style="font-size:.7rem;color:var(--muted);">0 prospects</span>
+        </div>
+        <div id="chain-outreach-list" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;"></div>
+      </div>
+    </div>
+
     <!-- AI Studio Chat & Response Area (Bottom) -->
     <div style="margin-top:20px;border-top:1px solid var(--glass-border);padding-top:16px;">
       <div id="ai-response-card" class="glass" style="margin-bottom:14px;padding:16px;border-radius:var(--radius-sm);display:none;background:var(--surface);border:1px solid var(--glass-border);">
-        <div style="font-size:.78rem;color:var(--cyan);margin-bottom:6px;font-weight:600;display:flex;align-items:center;justify-content:space-between;">
+        <div style="font-size:.78rem;color:var(--cyan);margin-bottom:6px;font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <span id="ai-response-title">AI Assistant Response</span>
-          <button class="btn btn-sm" onclick="document.getElementById('ai-response-card').style.display='none'" style="padding:2px 6px;font-size:.65rem;">Dismiss</button>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <button type="button" class="btn btn-sm" id="ai-speak-btn" onclick="toggleSpeakAiResponse()" style="padding:2px 8px;font-size:.65rem;">&#128266; Speak</button>
+            <button type="button" class="btn btn-sm" onclick="stopCaspianSpeech();document.getElementById('ai-response-card').style.display='none'" style="padding:2px 6px;font-size:.65rem;">Dismiss</button>
+          </div>
         </div>
         <div id="ai-response-content" style="font-size:.85rem;line-height:1.6;color:var(--text);white-space:pre-wrap;"></div>
+      </div>
+
+      <div id="live-voice-panel" class="live-voice-panel glass" style="display:none;">
+        <div class="live-voice-header">
+          <div class="live-voice-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+              <line x1="12" y1="19" x2="12" y2="22"/>
+            </svg>
+            <span>Real-Time Voice Conversation</span>
+            <span class="pro-badge cyan">gemini-4-live</span>
+          </div>
+          <span id="live-voice-status" class="live-voice-status">Ready</span>
+        </div>
+
+        <div class="live-voice-controls">
+          <select id="live-voice-select" aria-label="Voice preset">
+            <option value="Charon" selected>Voice: Charon (Caspian)</option>
+            <option value="Zephyr">Voice: Zephyr</option>
+            <option value="Puck">Voice: Puck</option>
+            <option value="Kore">Voice: Kore</option>
+            <option value="Fenrir">Voice: Fenrir</option>
+            <option value="Fola">Voice: Fola</option>
+          </select>
+          <select id="live-thinking-select" aria-label="Live reasoning mode">
+            <option value="minimal" selected>Fast Dialogue (Minimal)</option>
+            <option value="low">Live + Tools (Low Reasoning)</option>
+          </select>
+          <button type="button" class="btn btn-primary btn-sm" id="live-start-btn" onclick="startLiveVoiceSession()">&#9654; Start Voice Call</button>
+          <button type="button" class="btn btn-sm" id="live-mute-btn" onclick="toggleLiveMute()" disabled>Mute Mic</button>
+          <button type="button" class="btn btn-danger btn-sm" id="live-stop-btn" onclick="stopLiveVoiceSession()" disabled>End Call</button>
+          <button type="button" class="btn btn-sm" id="live-ping-btn" onclick="sendLiveTextTurn('Check all 5 Kenyan platforms right now and summarize status briefly.')" disabled>Ask 5-Platform Brief</button>
+          <div class="live-voice-bars" id="live-voice-bars" aria-hidden="true">
+            <div class="live-voice-bar"></div>
+            <div class="live-voice-bar"></div>
+            <div class="live-voice-bar"></div>
+            <div class="live-voice-bar"></div>
+            <div class="live-voice-bar"></div>
+            <div class="live-voice-bar"></div>
+            <div class="live-voice-bar"></div>
+          </div>
+        </div>
+
+        <div id="live-transcript-log" class="live-transcript-log">
+          <div class="live-msg sys">Click <strong>Start Voice Call</strong> to speak live with Caspian via <code>gemini-4-live</code> (16kHz mic input &rarr; 24kHz real-time voice playback).</div>
+        </div>
       </div>
 
       <div class="chat-bar" style="margin-bottom:0;">
         <div class="chat-input-wrap">
           <input type="text" id="chat-input" placeholder="Message Caspian or select a specialist..." onkeydown="if(event.key==='Enter')sendChat()">
         </div>
+        <button type="button" class="btn" id="voice-live-btn" onclick="toggleLiveVoicePanel()" title="Start real-time voice conversation using gemini-4-live">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+            <line x1="12" y1="19" x2="12" y2="22"/>
+          </svg>
+          <span>Voice Live</span>
+        </button>
         <button class="btn btn-primary" onclick="sendChat()">&#9654; Send</button>
       </div>
     </div>
@@ -756,6 +862,10 @@ a{color:var(--accent);text-decoration:none}
         <p>Specialized AI bots grounded in BuildSmart Systems operations, KES pricing, and Nairobi municipal rules.</p>
       </div>
       <span class="pro-badge green" id="bot-team-active-badge" style="font-size:.82rem;padding:6px 14px">20/20 BOTS ACTIVE</span>
+    </div>
+
+    <div id="bot-team-chain-banner" class="glass" style="padding:12px 14px;border-radius:var(--radius-sm);margin-bottom:14px;border:1px solid var(--glass-border);font-size:.78rem;color:var(--muted);">
+      Loading latest 4-stage sequential run across all 20 bots...
     </div>
 
     <div class="bot-grid" id="bot-grid">
@@ -1308,8 +1418,9 @@ a{color:var(--accent);text-decoration:none}
         <div style="display:flex;gap:10px;align-items:center">
           <label style="font-size:.8rem;color:var(--muted)">Agent / Engine:</label>
           <select id="deep-research-engine" style="padding:6px 10px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--surface);color:var(--text);font-size:.82rem">
-            <option value="deep-research-preview-04-2026">Deep Research Agent (deep-research-preview-04-2026)</option>
-            <option value="gemini-helium">Gemini Helium (Google Search Grounded)</option>
+            <option value="nvidia/nemotron-3.5-super-vl-120b-a12b">Nemotron 3.5 Super VL (NVIDIA NIM)</option>
+            <option value="deepseek-ai/deepseek-v4.1-flash">DeepSeek V4.1 Flash (NVIDIA NIM)</option>
+            <option value="gemini-2.5-flash">Gemini 2.5 Flash (Google REST)</option>
           </select>
         </div>
         <div style="display:flex;gap:10px">
@@ -1341,11 +1452,13 @@ a{color:var(--accent);text-decoration:none}
     <div class="pro-panel" id="deep-research-report-card" style="display:none">
       <div class="pro-panel-header">
         <div class="pro-panel-title">&#128221; Synthesized Research Findings</div>
-        <div style="display:flex;gap:8px">
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn btn-sm btn-primary" id="send-research-caspian-btn" onclick="sendFindingsToCaspian()">&#9889; Send Findings to Caspian &amp; Update System</button>
           <button type="button" class="btn btn-sm btn-outline" onclick="copyResearchFindings()">&#128203; Copy Report</button>
           <button type="button" class="btn btn-sm btn-success" onclick="exportResearchToJobBoard()">&#10133; Export to Job Board</button>
         </div>
       </div>
+      <div id="deep-research-caspian-result" style="display:none;margin-top:12px;padding:12px;border-radius:var(--radius-sm);background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.35);font-size:.8rem;line-height:1.5;color:var(--text);"></div>
       <div id="deep-research-report-content" style="margin-top:14px;line-height:1.7;font-size:.88rem;color:var(--text);white-space:pre-wrap;background:rgba(0,0,0,0.2);padding:16px;border-radius:var(--radius-sm);border:1px solid var(--glass-border)"></div>
     </div>
   </div>
@@ -1439,6 +1552,7 @@ a{color:var(--accent);text-decoration:none}
           <option value="deepseek-ai/deepseek-v4.1-flash">deepseek-ai/deepseek-v4.1-flash</option>
           <option value="minimaxai/minimax-m3.1-flash">minimaxai/minimax-m3.1-flash</option>
           <option value="gemini-2.5-flash">gemini-2.5-flash (Google Gemini)</option>
+          <option value="gemini-4-live">gemini-4-live (Google Gemini Live Voice)</option>
           <option value="meta/llama-3.3-70b-instruct">meta/llama-3.3-70b-instruct</option>
           <option value="meta/llama-3.1-405b-instruct">meta/llama-3.1-405b-instruct (Massive Llama)</option>
           <option value="deepseek-ai/deepseek-r1">deepseek-ai/deepseek-r1 (DeepSeek Reasoning)</option>
@@ -1941,6 +2055,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
   }
   updateSavedModelDisplay();
+  updateCaspianUiButtons();
 });
 
 // ===== REAL GITHUB API INTEGRATION =====
@@ -2089,7 +2204,200 @@ async function callMcpTool(tool, args = {}) {
   return res.json();
 }
 
+let caspianAutoSpeak = localStorage.getItem('caspian_auto_speak') !== 'false';
+let currentCaspianAudio = null;
+let currentCaspianSpeaking = false;
+let currentCaspianSpeechText = '';
+let caspianSpeakAbort = null;
+
+function updateCaspianUiButtons() {
+  const autoBtn = document.getElementById('caspian-auto-speak-btn');
+  if (autoBtn) {
+    autoBtn.innerHTML = caspianAutoSpeak ? '&#128266; Caspian Voice: ON' : '&#128263; Caspian Voice: OFF';
+    autoBtn.classList.toggle('active', caspianAutoSpeak);
+  }
+  const speakBtn = document.getElementById('ai-speak-btn');
+  if (speakBtn) {
+    speakBtn.innerHTML = currentCaspianSpeaking ? '&#9209; Stop Speaking' : '&#128266; Speak';
+  }
+}
+
+function formatTextForCaspianSpeech(rawText) {
+  let clean = String(rawText || '')
+    .replace(/:::MCP[\s\S]*?:::/g, '')
+    .replace(/:::ACTION[\s\S]*?:::/g, '')
+    .replace(/\[MCP Executed:[^\]]*\][\s\S]*/g, '')
+    .replace(/Note:\s*LLM completion returned[\s\S]*/i, '')
+    .replace(/Configure your API key in Manage[\s\S]*/i, '')
+    .replace(/```[\s\S]*?```/g, '')
+    .replace(/\|?[\s:-]*\|[\s:|-]*/g, ' ')
+    .replace(/^\s*#{1,6}\s*/gm, '')
+    .replace(/^\s*[-*•]\s+/gm, '')
+    .replace(/^\s*\d+\.\s+/gm, '')
+    .replace(/https?:\/\/buildsmart-kenya\.pages\.dev\S*/gi, 'BuildSmart Kenya')
+    .replace(/https?:\/\/gari-smart\.pages\.dev\S*/gi, 'GariSmart')
+    .replace(/https?:\/\/freight-61x\.pages\.dev\S*/gi, 'FreightCheck')
+    .replace(/https?:\/\/shambashield\.pages\.dev\S*/gi, 'ShambaShield')
+    .replace(/https?:\/\/lease-dxh\.pages\.dev\S*/gi, 'LeaseShield')
+    .replace(/https?:\/\/([^\s/)]+)[^\s)]*/g, '$1')
+    .replace(/\s*->\s*/g, ', ')
+    .replace(/[*_`#>|~]/g, ' ')
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, ' ')
+    .replace(/\n+/g, '. ')
+    .replace(/\.\s*\./g, '.')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  if (clean.length > 560) {
+    const cut = clean.slice(0, 560);
+    const lastStop = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? '));
+    clean = (lastStop > 180 ? cut.slice(0, lastStop + 1) : cut).trim();
+  }
+  return clean;
+}
+
+function stopCaspianSpeech() {
+  if (caspianSpeakAbort) {
+    try { caspianSpeakAbort.abort(); } catch {}
+    caspianSpeakAbort = null;
+  }
+  if (currentCaspianAudio) {
+    try {
+      currentCaspianAudio.pause();
+      currentCaspianAudio.currentTime = 0;
+    } catch {}
+    currentCaspianAudio = null;
+  }
+  if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+    try { window.speechSynthesis.cancel(); } catch {}
+  }
+  currentCaspianSpeaking = false;
+  updateCaspianUiButtons();
+}
+
+function fallbackBrowserSpeech(spokenText) {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window) || !spokenText) {
+    currentCaspianSpeaking = false;
+    updateCaspianUiButtons();
+    return;
+  }
+  try {
+    const utter = new SpeechSynthesisUtterance(spokenText);
+    utter.rate = 1.0;
+    utter.pitch = 0.96;
+    utter.onend = () => {
+      currentCaspianSpeaking = false;
+      updateCaspianUiButtons();
+    };
+    utter.onerror = () => {
+      currentCaspianSpeaking = false;
+      updateCaspianUiButtons();
+    };
+    currentCaspianSpeaking = true;
+    updateCaspianUiButtons();
+    window.speechSynthesis.speak(utter);
+  } catch {
+    currentCaspianSpeaking = false;
+    updateCaspianUiButtons();
+  }
+}
+
+async function caspianSpeak(rawText, agentName = 'Caspian', manualTrigger = false) {
+  const spokenText = formatTextForCaspianSpeech(rawText);
+  if (!spokenText) return;
+  if (!manualTrigger && typeof liveSessionReady !== 'undefined' && liveSessionReady) {
+    return;
+  }
+
+  stopCaspianSpeech();
+  const voice = document.getElementById('live-voice-select')?.value || 'Charon';
+  const controller = new AbortController();
+  caspianSpeakAbort = controller;
+  currentCaspianSpeaking = true;
+  updateCaspianUiButtons();
+
+  try {
+    const res = await fetch('/api/tts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: controller.signal,
+      body: JSON.stringify({
+        text: spokenText,
+        voice,
+        style: `Calm, sharp, conversational Kenyan executive operations partner (${agentName}) speaking naturally and concisely to Alex Kiigu.`
+      })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (controller.signal.aborted) return;
+
+    if (!res.ok || !data.ok || !data.audioBase64) {
+      fallbackBrowserSpeech(spokenText);
+      return;
+    }
+
+    const mimeType = data.mimeType || 'audio/wav';
+    const audio = new Audio(`data:${mimeType};base64,${data.audioBase64}`);
+    currentCaspianAudio = audio;
+    audio.onended = () => {
+      if (currentCaspianAudio === audio) {
+        currentCaspianAudio = null;
+        currentCaspianSpeaking = false;
+        updateCaspianUiButtons();
+      }
+    };
+    audio.onerror = () => {
+      if (currentCaspianAudio === audio) {
+        currentCaspianAudio = null;
+        fallbackBrowserSpeech(spokenText);
+      }
+    };
+    try {
+      await audio.play();
+    } catch {
+      currentCaspianAudio = null;
+      currentCaspianSpeaking = false;
+      updateCaspianUiButtons();
+      if (manualTrigger) {
+        showToast('Audio playback was blocked by browser — click Speak again.', 'warning');
+      }
+    }
+  } catch (err) {
+    if (err?.name !== 'AbortError') {
+      fallbackBrowserSpeech(spokenText);
+    }
+  } finally {
+    if (caspianSpeakAbort === controller) {
+      caspianSpeakAbort = null;
+    }
+  }
+}
+
+function toggleSpeakAiResponse() {
+  if (currentCaspianSpeaking) {
+    stopCaspianSpeech();
+    return;
+  }
+  const text = currentCaspianSpeechText || document.getElementById('ai-response-content')?.textContent || '';
+  if (text) {
+    caspianSpeak(text, 'Caspian', true);
+  }
+}
+
+function toggleCaspianAutoSpeak() {
+  caspianAutoSpeak = !caspianAutoSpeak;
+  localStorage.setItem('caspian_auto_speak', caspianAutoSpeak ? 'true' : 'false');
+  updateCaspianUiButtons();
+  if (!caspianAutoSpeak) {
+    stopCaspianSpeech();
+    showToast('Caspian voice muted', 'info');
+  } else {
+    showToast('Caspian voice enabled', 'success');
+    caspianSpeak('Caspian voice is online, Alex. Ready whenever you are.', 'Caspian', true);
+  }
+}
+
 function displayAiResponse(text, agentName, providerLabel) {
+  currentCaspianSpeechText = text;
   const card = document.getElementById('ai-response-card');
   const title = document.getElementById('ai-response-title');
   const content = document.getElementById('ai-response-content');
@@ -2097,6 +2405,9 @@ function displayAiResponse(text, agentName, providerLabel) {
     title.textContent = `${agentName} Response (${providerLabel || 'MCP + /api/chat Live'})`;
     content.textContent = text;
     card.style.display = 'block';
+  }
+  if (caspianAutoSpeak) {
+    caspianSpeak(text, agentName || 'Caspian', false);
   }
 }
 
@@ -2135,6 +2446,9 @@ async function sendChat() {
     if (/git|commit|repo|push|deploy/.test(lowerMsg)) {
       mcpTasks.push(callMcpTool('github_commits', { githubToken }));
     }
+    if (/kra|crsp|nca|ardhisasa|kpa|cfs|tariff|duty|stamp|research|benchmark|price|cost/.test(lowerMsg)) {
+      mcpTasks.push(callMcpTool('run_deep_research', { topic: msg }));
+    }
     const mcpResults = await Promise.all(mcpTasks);
     mcpSummary = mcpResults[0];
     mcpContext = '\n\n--- Live /api/mcp Context ---\n' + JSON.stringify(mcpResults, null, 2) + '\n--- End /api/mcp Context ---';
@@ -2156,7 +2470,7 @@ async function sendChat() {
           messages: [
             {
               role: 'system',
-              content: 'You are an autonomous AI agent (' + agentName + ') for BuildSmart Systems in Nairobi/Kiambu, Kenya. You manage 5 live platforms (buildsmart-kenya2.pages.dev, gari-smart.pages.dev, freight-61x.pages.dev, shambashield.pages.dev, lease-dxh.pages.dev), KES pricing tiers, Render API, Paystack, and GitHub via /api/mcp. To execute a live MCP tool, output a single-line block: :::MCP {"tool":"run_platform_audit","args":{"platform":"buildsmart"}} ::: (Supported tools: check_platforms, run_platform_audit, paystack_revenue, github_commits, trigger_social_post). Use the live /api/mcp telemetry below to answer accurately with real HTTP status codes, latencies, commits, and KES totals.' + mcpContext
+              content: 'You are ' + agentName + ', speaking directly with Alex Kiigu as a calm, sharp, conversational Kenyan executive operations partner for BuildSmart Systems in Nairobi and Kiambu, Kenya. Keep replies concise, spoken-friendly, and natural — avoid robotic bullet-point walls, markdown symbols (no **, ###, or |---| tables), and repetitive disclaimers. Report concrete numbers from the live telemetry below (HTTP status codes, latencies, GitHub commits, Kenyan regulatory benchmarks, KES Paystack totals) and end with a clear, practical next step. You manage 5 live platforms (buildsmart-kenya.pages.dev, gari-smart.pages.dev, freight-61x.pages.dev, shambashield.pages.dev, lease-dxh.pages.dev), Render API, Paystack, and GitHub via /api/mcp. When executing a live MCP tool, output a single-line block: :::MCP {"tool":"run_platform_audit","args":{"platform":"buildsmart"}} ::: (Supported tools: check_platforms, run_platform_audit, paystack_revenue, github_commits, trigger_social_post, run_deep_research).' + mcpContext
             },
             { role: 'user', content: msg }
           ]
@@ -3022,12 +3336,163 @@ function deleteCard(cardId) {
 }
 
 // ===== BOT TEAM =====
+let latestChainLog = null;
+let latestMarketIntel = null;
+let latestOutreachReady = null;
+
+function copyOutreachWhatsapp(idx) {
+  const list = latestOutreachReady?.prospects || [];
+  const item = list[idx];
+  if (!item || !item.whatsappMessage) {
+    showToast('No WhatsApp message found for this prospect', 'error');
+    return;
+  }
+  navigator.clipboard?.writeText(item.whatsappMessage);
+  showToast(`Copied WhatsApp outreach for ${item.company}!`, 'success');
+}
+
+function renderMissionControlChainPanel() {
+  const badgeEl = document.getElementById('chain-status-badge');
+  const timeEl = document.getElementById('chain-last-run-time');
+  const stagesEl = document.getElementById('chain-stages-grid');
+  const intelEl = document.getElementById('chain-market-intel-strip');
+  const outreachEl = document.getElementById('chain-outreach-list');
+  const outreachCountEl = document.getElementById('outreach-ready-count');
+
+  const run = latestChainLog?.latestRun || null;
+  if (badgeEl) {
+    if (run) {
+      badgeEl.className = `pro-badge ${run.botsCompleted === run.botsTotal ? 'green' : 'amber'}`;
+      badgeEl.textContent = `${run.botsCompleted || 0}/${run.botsTotal || 20} BOTS COMPLETED`;
+    } else {
+      badgeEl.className = 'pro-badge amber';
+      badgeEl.textContent = 'AWAITING RUN';
+    }
+  }
+  if (timeEl) {
+    timeEl.textContent = run?.completedAt
+      ? `Last run: ${new Date(run.completedAt).toLocaleString()} (${Math.round((run.durationMs || 0) / 1000)}s)`
+      : 'Schedule: every 6h (00:00, 06:00, 12:00, 18:00 UTC)';
+  }
+
+  if (stagesEl) {
+    const stages = Array.isArray(run?.stages) ? run.stages : [];
+    if (stages.length === 0) {
+      stagesEl.innerHTML = '<div style="font-size:.76rem;color:var(--muted);">Run data/bot-chain-log.json not populated yet.</div>';
+    } else {
+      stagesEl.innerHTML = stages.map(s => {
+        let detail = '';
+        if (s.stage === 1) {
+          detail = `${s.online ?? 0}/${s.total ?? 6} platforms online &middot; MRR KES ${Number(s.mrrKes || 0).toLocaleString()} &middot; Paystack KES ${Number(s.paystackKes || 0).toLocaleString()}`;
+        } else if (s.stage === 2) {
+          detail = `${escHtml(s.model || 'NIM')} &middot; ${escHtml(s.summary || 'Kenyan market benchmarks synced')}`;
+        } else if (s.stage === 3) {
+          detail = `Spotlight: ${escHtml(s.spotlightPlatform || 'BuildSmart')} &middot; ${s.outreachReadyCount ?? 0} B2B leads &amp; 15s TikTok ready`;
+        } else {
+          detail = s.dispatched
+            ? `Published via ${escHtml(s.method || 'webhook')} (FB / LinkedIn / TikTok)`
+            : `Queued cleanly (${escHtml((s.errors && s.errors[0]) || 'awaiting webhook')})`;
+        }
+        return `
+          <div style="padding:10px;border-radius:8px;background:rgba(255,255,255,.03);border:1px solid var(--glass-border);">
+            <div style="font-size:.7rem;font-weight:700;color:var(--cyan);margin-bottom:4px;">STAGE ${s.stage} &middot; ${escHtml(s.name || '')}</div>
+            <div style="font-size:.74rem;color:var(--text);line-height:1.4;">${detail}</div>
+          </div>
+        `;
+      }).join('');
+    }
+  }
+
+  if (intelEl) {
+    const domains = latestMarketIntel?.domains || {};
+    const keys = ['kra_crsp', 'nca_construction', 'kpa_cfs_tariffs', 'ardhisasa_stamp_duty'];
+    const items = keys
+      .filter(k => domains[k])
+      .map(k => `<div style="margin-top:4px;"><strong style="color:var(--accent)">${escHtml(domains[k].platform || domains[k].label)}:</strong> ${escHtml(domains[k].summary || '')}</div>`);
+    const refreshedLabel = latestMarketIntel?.lastRefreshedAt
+      ? `Synced ${new Date(latestMarketIntel.lastRefreshedAt).toLocaleString()}`
+      : 'Kenyan Baseline';
+    intelEl.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+        <strong style="color:var(--green);">&#128200; Live Kenyan Market Intel (KRA / NCA / KPA / ArdhiSasa)</strong>
+        <span style="font-size:.7rem;color:var(--muted);">${escHtml(refreshedLabel)}</span>
+      </div>
+      ${items.join('') || '<div style="color:var(--muted);">No market intel cached yet.</div>'}
+    `;
+  }
+
+  if (outreachEl) {
+    const prospects = Array.isArray(latestOutreachReady?.prospects) ? latestOutreachReady.prospects : [];
+    if (outreachCountEl) outreachCountEl.textContent = `${prospects.length} ready (${latestOutreachReady?.whatsappDesk || '+254 740 692 214'})`;
+    if (prospects.length === 0) {
+      outreachEl.innerHTML = '<div style="font-size:.76rem;color:var(--muted);">No B2B outreach drafts queued yet.</div>';
+    } else {
+      outreachEl.innerHTML = prospects.slice(0, 5).map((p, idx) => `
+        <div style="padding:10px;border-radius:8px;background:rgba(255,255,255,.03);border:1px solid var(--glass-border);display:flex;flex-direction:column;justify-content:space-between;gap:6px;">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <strong style="font-size:.78rem;color:var(--text);">${escHtml(p.company || '')}</strong>
+              <span class="pro-badge green">${escHtml(String(p.score || 90))}/100</span>
+            </div>
+            <div style="font-size:.7rem;color:var(--cyan);margin-top:2px;">${escHtml(p.platform || '')} &middot; ${escHtml(p.city || 'Kenya')}</div>
+            <div style="font-size:.71rem;color:var(--muted);margin-top:3px;">${escHtml(p.offer || '')}</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;">
+            <button type="button" class="btn btn-sm" onclick="copyOutreachWhatsapp(${idx})" style="padding:3px 8px;font-size:.68rem;">&#128203; Copy Msg</button>
+            <a href="${escHtml(p.waUrl || '#')}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-primary" style="padding:3px 8px;font-size:.68rem;text-decoration:none;">&#128172; Send WhatsApp</a>
+          </div>
+        </div>
+      `).join('');
+    }
+  }
+}
+
+async function loadAutonomousChainState() {
+  try {
+    const [chainRes, intelRes, outreachRes] = await Promise.all([
+      fetch('/data/bot-chain-log.json?t=' + Date.now()).catch(() => null),
+      fetch('/data/market-intel.json?t=' + Date.now()).catch(() => null),
+      fetch('/data/outreach-ready.json?t=' + Date.now()).catch(() => null)
+    ]);
+    if (chainRes && chainRes.ok) latestChainLog = await chainRes.json().catch(() => null);
+    if (intelRes && intelRes.ok) latestMarketIntel = await intelRes.json().catch(() => null);
+    if (outreachRes && outreachRes.ok) latestOutreachReady = await outreachRes.json().catch(() => null);
+  } catch {
+    // Keep any already loaded state
+  }
+  renderMissionControlChainPanel();
+  renderBotTeam();
+}
+
 function renderBotTeam() {
   const grid = document.getElementById('bot-grid');
   const badgeEl = document.getElementById('bot-team-active-badge');
+  const bannerEl = document.getElementById('bot-team-chain-banner');
   if (badgeEl) badgeEl.textContent = `${bots.length}/${bots.length} BOTS ACTIVE`;
+
+  const run = latestChainLog?.latestRun || null;
+  const traceById = new Map((run?.bots || []).map(b => [b.id, b]));
+  if (bannerEl) {
+    if (run) {
+      bannerEl.innerHTML = `<strong style="color:var(--green);">&#9889; Latest Sequential Pipeline (${escHtml(run.runId || '')}):</strong> ${run.botsCompleted || 0}/${run.botsTotal || 20} bots finished cleanly in ${Math.round((run.durationMs || 0) / 1000)}s &middot; Trigger: <code>${escHtml(run.trigger || 'scheduled')}</code> &middot; Completed: ${escHtml(new Date(run.completedAt).toLocaleString())}`;
+    } else {
+      bannerEl.textContent = 'Autonomous 4-Stage Sequential Chain runs every 6 hours (00:00, 06:00, 12:00, 18:00 UTC) across all 20 bots.';
+    }
+  }
+
   if (!grid) return;
-  grid.innerHTML = bots.map(bot => `
+  grid.innerHTML = bots.map(bot => {
+    const trace = traceById.get(bot.id);
+    const traceHtml = trace ? `
+      <div style="margin:8px 0;padding:8px 10px;border-radius:6px;background:rgba(16,185,129,.07);border:1px solid rgba(16,185,129,.22);font-size:.71rem;line-height:1.4;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:3px;">
+          <span style="font-weight:700;color:var(--green);">Stage ${trace.stage} &middot; ${escHtml(trace.status || 'completed')}</span>
+          <span style="color:var(--muted);">${trace.finishedAt ? escHtml(new Date(trace.finishedAt).toLocaleTimeString()) : ''}</span>
+        </div>
+        <div style="color:var(--text);">${escHtml(trace.outputSummary || '')}</div>
+      </div>
+    ` : '';
+    return `
     <div class="bot-card glass" data-bot-id="${bot.id}">
       <div class="bot-avatar" style="background:${bot.color}22;color:${bot.color};border:2px solid ${bot.color}44">
         ${bot.icon}
@@ -3035,6 +3500,7 @@ function renderBotTeam() {
       <div class="bot-card-name">${escHtml(bot.name)}</div>
       <div class="bot-card-role">${escHtml(bot.role)}</div>
       <div class="bot-card-desc">${escHtml(bot.desc)}</div>
+      ${traceHtml}
 
       <div class="permission-section">
         <div class="perm-label">Read Files</div>
@@ -3062,7 +3528,8 @@ function renderBotTeam() {
 
       ${!DEFAULT_BOTS.find(b=>b.id===bot.id) ? `<button class="btn btn-sm btn-danger" style="margin-top:8px" onclick="removeBot('${bot.id}')">Remove Bot</button>` : ''}
     </div>
-  `).join('');
+  `;
+  }).join('');
 }
 
 function setPermission(botId, permType, value) {
@@ -3185,7 +3652,7 @@ function loadNotesFromDisk() {
       },
       {
         id: 'n_10', filename: 'repositories-inventory.md',
-        content: '# bldsmartkenya-ctrl Organization — 10 Repository Inventory\\n\\n1. WORKAREA (https://github.com/bldsmartkenya-ctrl/WORKAREA) — Mission Control web app (React/Vite). Cloudflare Pages at workarea.pages.dev. Contains functions/api/chat.js NIM proxy, index.html Mission Control, and all frontend logic.\\n2. global-auditor-api (https://github.com/bldsmartkenya-ctrl/global-auditor-api) — Render FastAPI backend. Endpoints: /health, /audit/preview, /audit/full, /webhooks/paystack. CORS for *.pages.dev. KES pricing, KRA tax calculations, Paystack verification.\\n3. LEASE (https://github.com/bldsmartkenya-ctrl/LEASE) — LeaseShield Kenya. Commercial lease & CAM audit pages. Cloudflare Pages at lease-dxh.pages.dev.\\n4. shambashield (https://github.com/bldsmartkenya-ctrl/shambashield) — Land due diligence & title search. Cloudflare Pages at shambashield.pages.dev.\\n5. freight (https://github.com/bldsmartkenya-ctrl/freight) — Freight & Clearing. Sea LCL, air cargo, Mombasa port audit. Cloudflare Pages at freight-61x.pages.dev.\\n6. Gari_Smart (https://github.com/bldsmartkenya-ctrl/Gari_Smart) — Car import & KRA duty audit. Java/Spring backend. GariSmart pages at gari-smart.pages.dev.\\n7. buildsmart-kenya2 (https://github.com/bldsmartkenya-ctrl/buildsmart-kenya2) — Home building quotes & floor plan AI. React/Vite. Cloudflare Pages at buildsmart-kenya2.pages.dev.\\n8. auditor-automations (https://github.com/bldsmartkenya-ctrl/auditor-automations) — Swarm intelligence, SEO generation, Q&A pipelines. Python/Node scripts.\\n9. workspace-hubb (https://github.com/bldsmartkenya-ctrl/workspace-hubb) — Workspace template and auxiliary configs.\\n10. apify-actors-backup (https://github.com/bldsmartkenya-ctrl/apify-actors-backup) — Apify actor scrapers for lead generation and agency outreach.',
+        content: '# bldsmartkenya-ctrl Organization — 10 Repository Inventory\\n\\n1. WORKAREA (https://github.com/bldsmartkenya-ctrl/WORKAREA) — Mission Control web app (React/Vite). Cloudflare Pages at workarea.pages.dev. Contains functions/api/chat.js NIM proxy, index.html Mission Control, and all frontend logic.\\n2. global-auditor-api (https://github.com/bldsmartkenya-ctrl/global-auditor-api) — Render FastAPI backend. Endpoints: /health, /audit/preview, /audit/full, /webhooks/paystack. CORS for *.pages.dev. KES pricing, KRA tax calculations, Paystack verification.\\n3. LEASE (https://github.com/bldsmartkenya-ctrl/LEASE) — LeaseShield Kenya. Commercial lease & CAM audit pages. Cloudflare Pages at lease-dxh.pages.dev.\\n4. shambashield (https://github.com/bldsmartkenya-ctrl/shambashield) — Land due diligence & title search. Cloudflare Pages at shambashield.pages.dev.\\n5. freight (https://github.com/bldsmartkenya-ctrl/freight) — Freight & Clearing. Sea LCL, air cargo, Mombasa port audit. Cloudflare Pages at freight-61x.pages.dev.\\n6. Gari_Smart (https://github.com/bldsmartkenya-ctrl/Gari_Smart) — Car import & KRA duty audit. Java/Spring backend. GariSmart pages at gari-smart.pages.dev.\\n7. buildsmart-kenya2 (https://github.com/bldsmartkenya-ctrl/buildsmart-kenya2) — Home building quotes & floor plan AI. React/Vite. Cloudflare Pages at buildsmart-kenya.pages.dev.\\n8. auditor-automations (https://github.com/bldsmartkenya-ctrl/auditor-automations) — Swarm intelligence, SEO generation, Q&A pipelines. Python/Node scripts.\\n9. workspace-hubb (https://github.com/bldsmartkenya-ctrl/workspace-hubb) — Workspace template and auxiliary configs.\\n10. apify-actors-backup (https://github.com/bldsmartkenya-ctrl/apify-actors-backup) — Apify actor scrapers for lead generation and agency outreach.',
         keywords: ['repositories','inventory','bldsmartkenya-ctrl','github','pages','cloudflare','render']
       }
     ];
@@ -3901,6 +4368,7 @@ document.addEventListener('DOMContentLoaded', () => {
   updateStats();
   renderKanban();
   renderBotTeam();
+  loadAutonomousChainState();
   renderGoalHistory();
   initGalaxy();
 
@@ -3957,7 +4425,7 @@ const DEFAULT_BOOKMARK_FOLDERS = [
   {
     folder: 'Folder 1 — Live Kenyan Platforms',
     links: [
-      { name: 'BuildSmart Kenya', url: 'https://buildsmart-kenya2.pages.dev' },
+      { name: 'BuildSmart Kenya', url: 'https://buildsmart-kenya.pages.dev' },
       { name: 'GariSmart Kenya', url: 'https://gari-smart.pages.dev' },
       { name: 'FreightCheck Kenya', url: 'https://freight-61x.pages.dev' },
       { name: 'ShambaShield Kenya', url: 'https://shambashield.pages.dev' },
@@ -5202,33 +5670,37 @@ async function startDeepResearch() {
     stepsList.innerHTML = `
       <div style="display:flex;align-items:center;gap:8px;color:var(--accent)">
         <span class="pulse" style="color:var(--accent)">&#9679;</span>
-        <span>Initiating autonomous research via Gemini Interactions API...</span>
+        <span>Executing Kenyan Deep Research via ${escHtml(engineEl?.options?.[engineEl.selectedIndex]?.text || 'NVIDIA NIM')}...</span>
       </div>
     `;
   }
+  const casResEl = document.getElementById('deep-research-caspian-result');
+  if (casResEl) casResEl.style.display = 'none';
 
   showToast('Launching deep web investigation...', 'info');
 
   try {
-    const selectedAgent = engineEl?.value || 'deep-research-preview-04-2026';
+    const selectedEngine = engineEl?.value || 'nvidia/nemotron-3.5-super-vl-120b-a12b';
+    const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
+    const savedKey = apiConfig.apiKey || localStorage.getItem('nvidia_api_key') || '';
     const res = await fetch('/api/deep-research', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         query,
-        agent: selectedAgent,
-        collaborativePlanning: false
+        engine: selectedEngine,
+        apiKey: savedKey
       })
     });
 
     const data = await res.json().catch(() => ({}));
 
-    if (!res.ok || !data.success) {
+    if (!res.ok || (!data.success && !data.ok)) {
       if (data.isQuota) {
         if (stepsList) {
           stepsList.innerHTML += `
             <div style="margin-top:8px;padding:12px;border-radius:var(--radius-sm);background:rgba(245,158,11,0.15);border:1px solid rgba(245,158,11,0.3);color:var(--amber)">
-              <strong>Gemini API Quota Notice:</strong> The free tier rate limit was reached. You can select a billing-enabled key in Settings &gt; Secrets, or retry shortly.
+              <strong>API Quota Notice:</strong> Rate limit was reached. Switch engine or check your API key in Manage / Settings &gt; Secrets.
             </div>
           `;
         }
@@ -5236,7 +5708,7 @@ async function startDeepResearch() {
           badgeEl.textContent = 'Quota Exceeded';
           badgeEl.className = 'pro-badge amber';
         }
-        throw new Error(data.error || 'Gemini quota limit reached');
+        throw new Error(data.error || 'Quota limit reached');
       }
       throw new Error(data.error || `HTTP ${res.status}`);
     }
@@ -5244,6 +5716,14 @@ async function startDeepResearch() {
     // Render Steps & Telemetry
     if (stepsList) {
       stepsList.innerHTML = '';
+      if (data.model) {
+        stepsList.innerHTML += `
+          <div style="padding:8px 12px;background:rgba(255,255,255,0.03);border-radius:var(--radius-sm);border-left:3px solid var(--green)">
+            <div style="color:var(--muted);font-size:.72rem;text-transform:uppercase;margin-bottom:3px">Active Engine</div>
+            <div><strong>${escHtml(data.model)}</strong> (${escHtml(data.provider || 'cloud')})</div>
+          </div>
+        `;
+      }
       if (Array.isArray(data.thoughts) && data.thoughts.length > 0) {
         stepsList.innerHTML += `
           <div style="padding:8px 12px;background:rgba(255,255,255,0.03);border-radius:var(--radius-sm);border-left:3px solid var(--accent)">
@@ -5256,7 +5736,7 @@ async function startDeepResearch() {
       if (Array.isArray(data.searchQueries) && data.searchQueries.length > 0) {
         stepsList.innerHTML += `
           <div style="padding:8px 12px;background:rgba(255,255,255,0.03);border-radius:var(--radius-sm);border-left:3px solid var(--cyan)">
-            <div style="color:var(--muted);font-size:.72rem;text-transform:uppercase;margin-bottom:4px">Web Searches Executed</div>
+            <div style="color:var(--muted);font-size:.72rem;text-transform:uppercase;margin-bottom:4px">Kenyan Benchmarks Covered</div>
             <div style="display:flex;gap:6px;flex-wrap:wrap">
               ${data.searchQueries.map(q => `<span style="background:rgba(56,189,248,0.15);color:var(--cyan);padding:2px 8px;border-radius:12px;font-size:.75rem">&#128269; ${escHtml(q)}</span>`).join('')}
             </div>
@@ -5288,7 +5768,7 @@ async function startDeepResearch() {
       badgeEl.className = 'pro-badge green';
     }
     showToast('Deep research synthesis ready!', 'success');
-    logActivity(`Completed autonomous deep research on: "${query.slice(0, 50)}..."`);
+    logActivity(`Completed deep research (${data.model || 'NIM'}) on: "${query.slice(0, 50)}..."`);
 
   } catch (err) {
     showToast(`Research error: ${err.message}`, 'error');
@@ -5298,6 +5778,88 @@ async function startDeepResearch() {
     }
   } finally {
     if (btn) btn.disabled = false;
+  }
+}
+
+async function sendFindingsToCaspian() {
+  if (!currentResearchReport) {
+    showToast('Run a Deep Research query first', 'error');
+    return;
+  }
+  const btn = document.getElementById('send-research-caspian-btn');
+  const outBox = document.getElementById('deep-research-caspian-result');
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'Updating Caspian & System...';
+  }
+
+  try {
+    const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
+    const githubToken = apiConfig.githubToken || localStorage.getItem('github-token') || '';
+    const apiKey = apiConfig.apiKey || localStorage.getItem('nvidia_api_key') || '';
+
+    const res = await fetch('/api/research-apply', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        query: currentResearchQuery,
+        report: currentResearchReport,
+        githubToken,
+        apiKey
+      })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.ok) {
+      throw new Error(data.error || `HTTP ${res.status}`);
+    }
+
+    // Update Mission Control local Kanban & Social Queue immediately as well
+    cards.unshift({
+      id: 'card_caspian_' + Date.now(),
+      title: data.actionTitle || `Benchmark Update (${data.platform})`,
+      platform: data.platform || 'All Systems',
+      bot: 'Caspian',
+      column: 'review',
+      createdAt: new Date().toLocaleString(),
+      completedAt: null,
+      proof: data.benchmarkSummary || '',
+      aiDraft: currentResearchReport
+    });
+    if (data.socialPost && Array.isArray(socialPosts)) {
+      socialPosts.unshift({
+        id: 'sp_caspian_' + Date.now(),
+        platform: data.platform || 'BuildSmart Kenya',
+        channel: 'linkedin',
+        content: data.socialPost,
+        link: data.url || 'https://buildsmart-kenya.pages.dev',
+        status: 'queued',
+        generatedBy: 'Caspian Deep Research',
+        createdAt: new Date().toISOString()
+      });
+    }
+    saveState();
+    renderKanban();
+    updateStats();
+
+    if (outBox) {
+      outBox.style.display = 'block';
+      outBox.innerHTML = `
+        <div style="font-weight:700;color:var(--green);margin-bottom:6px">&#10003; Caspian Updated System Files &amp; Social Queue (${escHtml(data.platform || 'BuildSmart')})</div>
+        <div><strong>Task Logged:</strong> ${escHtml(data.actionTitle || '')}</div>
+        <div style="margin-top:4px"><strong>Benchmark Update:</strong> ${escHtml(data.benchmarkSummary || '')}</div>
+        <div style="margin-top:4px"><strong>Queued Kenyan Social Post:</strong> ${escHtml(data.socialPost || '')}</div>
+        <div style="margin-top:4px;font-size:.74rem;color:var(--muted)">Updated: data/tasks.json, platforms-registry.json, data/market-intel.json, data/social-queue.json${data.githubCommitted ? ' · Pushed to GitHub (' + escHtml((data.commitSha || '').slice(0, 7)) + ')' : ''}</div>
+      `;
+    }
+    logActivity(`Caspian applied Deep Research benchmarks for ${data.platform} into tasks, registry & social queue.`);
+    showToast(`Caspian updated system & queued Kenyan social post for ${data.platform}!`, 'success');
+  } catch (err) {
+    showToast(`Caspian update failed: ${err.message}`, 'error');
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = '&#9889; Send Findings to Caspian &amp; Update System';
+    }
   }
 }
 
@@ -5390,6 +5952,422 @@ document.querySelectorAll('.sidebar-item').forEach(item => {
     const room = item.getAttribute('data-room');
     if (room === 'profile') loadScrapedJobs();
   });
+});
+
+// ===================================================================
+// REAL-TIME VOICE CONVERSATIONS (gemini-4-live via Live API)
+// ===================================================================
+let liveWs = null;
+let liveInputCtx = null;
+let liveOutputCtx = null;
+let liveMicStream = null;
+let liveMicSource = null;
+let liveMicProcessor = null;
+let liveNextStartTime = 0;
+let liveActiveAudioSources = [];
+let liveIsMuted = false;
+let liveSessionReady = false;
+let liveVoicesLoaded = false;
+let liveActiveInputMsgEl = null;
+let liveActiveOutputMsgEl = null;
+
+function setLiveVoiceStatus(text, stateClass = '') {
+  const el = document.getElementById('live-voice-status');
+  if (!el) return;
+  el.textContent = text;
+  el.className = 'live-voice-status' + (stateClass ? ' ' + stateClass : '');
+}
+
+function appendLiveTranscript(kind, label, text, updateExisting = false) {
+  const log = document.getElementById('live-transcript-log');
+  if (!log || !text) return null;
+
+  if (updateExisting) {
+    const existing = kind === 'user' ? liveActiveInputMsgEl : kind === 'model' ? liveActiveOutputMsgEl : null;
+    if (existing && existing.parentElement === log) {
+      const span = existing.querySelector('.live-msg-text');
+      if (span) {
+        span.textContent += text;
+        log.scrollTop = log.scrollHeight;
+        return existing;
+      }
+    }
+  }
+
+  const div = document.createElement('div');
+  div.className = `live-msg ${kind}`;
+  const strong = document.createElement('strong');
+  strong.textContent = label + ': ';
+  const span = document.createElement('span');
+  span.className = 'live-msg-text';
+  span.textContent = text;
+  div.appendChild(strong);
+  div.appendChild(span);
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+
+  if (kind === 'user') {
+    liveActiveInputMsgEl = div;
+    liveActiveOutputMsgEl = null;
+  } else if (kind === 'model') {
+    liveActiveOutputMsgEl = div;
+    liveActiveInputMsgEl = null;
+  }
+  return div;
+}
+
+function updateLiveBars(rmsLevel) {
+  const bars = document.querySelectorAll('#live-voice-bars .live-voice-bar');
+  if (!bars.length) return;
+  const scaled = Math.min(1, rmsLevel * 8);
+  bars.forEach((bar, idx) => {
+    const wave = Math.max(0.2, Math.sin(Date.now() / 110 + idx * 0.9) * 0.5 + 0.5);
+    const height = Math.round(5 + scaled * wave * 18);
+    bar.style.height = `${height}px`;
+    bar.style.opacity = scaled > 0.05 ? '1' : '0.45';
+  });
+}
+
+async function loadLiveVoices() {
+  if (liveVoicesLoaded) return;
+  const sel = document.getElementById('live-voice-select');
+  if (!sel) return;
+  try {
+    const res = await fetch('/api/live/voices');
+    if (!res.ok) return;
+    const data = await res.json();
+    if (Array.isArray(data.voices) && data.voices.length > 0) {
+      const current = sel.value || 'Charon';
+      sel.innerHTML = '';
+      data.voices.slice(0, 40).forEach(v => {
+        const opt = document.createElement('option');
+        opt.value = v.id;
+        opt.textContent = `Voice: ${v.display_name || v.id}${v.accent ? ' (' + v.accent + ')' : ''}`;
+        if (v.id === current) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      liveVoicesLoaded = true;
+    }
+  } catch {
+    // Keep default preset list
+  }
+}
+
+function activateCaspianLive() {
+  stopCaspianSpeech();
+  const panel = document.getElementById('live-voice-panel');
+  const btn = document.getElementById('voice-live-btn');
+  const sel = document.getElementById('live-voice-select');
+  if (sel) {
+    const charonOpt = [...sel.options].find(o => o.value === 'Charon');
+    if (charonOpt) sel.value = 'Charon';
+  }
+  if (panel) panel.style.display = 'block';
+  if (btn) btn.classList.add('active');
+  loadLiveVoices();
+  if (liveWs && liveSessionReady) {
+    sendLiveTextTurn('Give Alex a brief, natural 1-sentence executive status update on BuildSmart systems.');
+  } else {
+    startLiveVoiceSession({ caspianGreeting: true });
+  }
+}
+
+function toggleLiveVoicePanel() {
+  const panel = document.getElementById('live-voice-panel');
+  const btn = document.getElementById('voice-live-btn');
+  if (!panel) return;
+  const isVisible = panel.style.display !== 'none';
+  if (isVisible) {
+    if (liveWs) stopLiveVoiceSession();
+    panel.style.display = 'none';
+    if (btn) btn.classList.remove('active');
+  } else {
+    panel.style.display = 'block';
+    if (btn) btn.classList.add('active');
+    loadLiveVoices();
+  }
+}
+
+function downsampleFloat32(buffer, inputRate, targetRate = 16000) {
+  if (inputRate === targetRate) return buffer;
+  const ratio = inputRate / targetRate;
+  const newLength = Math.round(buffer.length / ratio);
+  const result = new Float32Array(newLength);
+  for (let i = 0; i < newLength; i++) {
+    const start = Math.floor(i * ratio);
+    const end = Math.min(Math.floor((i + 1) * ratio), buffer.length);
+    let sum = 0;
+    let count = 0;
+    for (let j = start; j < end; j++) {
+      sum += buffer[j];
+      count++;
+    }
+    result[i] = count > 0 ? sum / count : buffer[start] || 0;
+  }
+  return result;
+}
+
+function pcmFloat32ToBase64(float32) {
+  const int16 = new Int16Array(float32.length);
+  for (let i = 0; i < float32.length; i++) {
+    const s = Math.max(-1, Math.min(1, float32[i]));
+    int16[i] = s < 0 ? s * 0x8000 : s * 0x7fff;
+  }
+  const bytes = new Uint8Array(int16.buffer);
+  let binary = '';
+  const chunkSize = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+  }
+  return btoa(binary);
+}
+
+function base64ToFloat32Pcm(base64) {
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  const int16 = new Int16Array(bytes.buffer);
+  const float32 = new Float32Array(int16.length);
+  for (let i = 0; i < int16.length; i++) {
+    float32[i] = int16[i] / 32768;
+  }
+  return float32;
+}
+
+function scheduleLiveAudioChunk(base64Pcm) {
+  if (!liveOutputCtx) return;
+  if (liveOutputCtx.state === 'suspended') {
+    liveOutputCtx.resume().catch(() => {});
+  }
+  const samples = base64ToFloat32Pcm(base64Pcm);
+  if (samples.length === 0) return;
+
+  const buffer = liveOutputCtx.createBuffer(1, samples.length, 24000);
+  buffer.copyToChannel(samples, 0);
+
+  const source = liveOutputCtx.createBufferSource();
+  source.buffer = buffer;
+  source.connect(liveOutputCtx.destination);
+
+  liveNextStartTime = Math.max(liveOutputCtx.currentTime, liveNextStartTime);
+  source.start(liveNextStartTime);
+  liveNextStartTime += buffer.duration;
+
+  liveActiveAudioSources.push(source);
+  source.onended = () => {
+    liveActiveAudioSources = liveActiveAudioSources.filter(s => s !== source);
+    if (liveActiveAudioSources.length === 0 && liveSessionReady) {
+      setLiveVoiceStatus('Listening', 'listening');
+    }
+  };
+  setLiveVoiceStatus('Speaking', 'speaking');
+}
+
+function clearLivePlaybackQueue() {
+  for (const src of liveActiveAudioSources) {
+    try { src.stop(); } catch {}
+  }
+  liveActiveAudioSources = [];
+  liveNextStartTime = 0;
+}
+
+function setLiveButtonsState(connected) {
+  const startBtn = document.getElementById('live-start-btn');
+  const muteBtn = document.getElementById('live-mute-btn');
+  const stopBtn = document.getElementById('live-stop-btn');
+  const pingBtn = document.getElementById('live-ping-btn');
+  if (startBtn) startBtn.disabled = connected;
+  if (muteBtn) muteBtn.disabled = !connected;
+  if (stopBtn) stopBtn.disabled = !connected;
+  if (pingBtn) pingBtn.disabled = !connected;
+}
+
+function toggleLiveMute() {
+  liveIsMuted = !liveIsMuted;
+  const muteBtn = document.getElementById('live-mute-btn');
+  if (muteBtn) muteBtn.textContent = liveIsMuted ? 'Unmute Mic' : 'Mute Mic';
+  setLiveVoiceStatus(liveIsMuted ? 'Muted' : 'Listening', liveIsMuted ? '' : 'listening');
+}
+
+function sendLiveTextTurn(text) {
+  if (!liveWs || liveWs.readyState !== WebSocket.OPEN || !liveSessionReady || !text) return;
+  liveActiveInputMsgEl = null;
+  liveActiveOutputMsgEl = null;
+  appendLiveTranscript('user', 'You (Text)', text, false);
+  liveWs.send(JSON.stringify({ type: 'text', text }));
+}
+
+async function startLiveVoiceSession(opts = {}) {
+  if (liveWs) stopLiveVoiceSession();
+  stopCaspianSpeech();
+
+  const voice = document.getElementById('live-voice-select')?.value || 'Charon';
+  const thinking = document.getElementById('live-thinking-select')?.value || 'minimal';
+  const activeAgent = selectedAgent ? selectedAgent.charAt(0).toUpperCase() + selectedAgent.slice(1) : 'Caspian';
+
+  setLiveVoiceStatus('Connecting...', 'thinking');
+  setLiveButtonsState(true);
+  liveIsMuted = false;
+  liveSessionReady = false;
+  liveActiveInputMsgEl = null;
+  liveActiveOutputMsgEl = null;
+
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    liveInputCtx = new AudioCtx({ sampleRate: 16000 });
+    liveOutputCtx = new AudioCtx({ sampleRate: 24000 });
+
+    liveMicStream = await navigator.mediaDevices.getUserMedia({
+      audio: {
+        channelCount: 1,
+        sampleRate: 16000,
+        echoCancellation: true,
+        noiseSuppression: true
+      }
+    });
+
+    await liveInputCtx.resume();
+    await liveOutputCtx.resume();
+
+    const wsProtocol = location.protocol === 'https:' ? 'wss://' : 'ws://';
+    const wsUrl = `${wsProtocol}${location.host}/api/live-ws?voice=${encodeURIComponent(voice)}&agent=${encodeURIComponent(activeAgent)}&thinking=${encodeURIComponent(thinking)}`;
+    liveWs = new WebSocket(wsUrl);
+
+    liveWs.onopen = () => {
+      setLiveVoiceStatus('Authenticating...', 'thinking');
+    };
+
+    liveWs.onmessage = (event) => {
+      let msg;
+      try { msg = JSON.parse(event.data); } catch { return; }
+
+      if (msg.type === 'connected') {
+        liveSessionReady = true;
+        setLiveVoiceStatus('Listening', 'listening');
+        appendLiveTranscript('sys', 'gemini-4-live', `Connected (${msg.agent || activeAgent} · voice ${msg.voice || voice})`, false);
+        logActivity(`Voice Live session connected (${msg.voice || voice})`);
+        if (opts && opts.caspianGreeting && liveWs && liveWs.readyState === WebSocket.OPEN) {
+          liveWs.send(JSON.stringify({
+            type: 'text',
+            text: 'Greet Alex Kiigu in one natural, calm executive sentence confirming Caspian voice is online and ready.'
+          }));
+        }
+      } else if (msg.type === 'audio' && msg.data) {
+        scheduleLiveAudioChunk(msg.data);
+      } else if (msg.type === 'input_transcript' && msg.text) {
+        appendLiveTranscript('user', 'You', msg.text, true);
+      } else if (msg.type === 'output_transcript' && msg.text) {
+        appendLiveTranscript('model', `${activeAgent} (Live)`, msg.text, true);
+      } else if (msg.type === 'interrupted') {
+        clearLivePlaybackQueue();
+        liveActiveOutputMsgEl = null;
+        setLiveVoiceStatus('Listening', 'listening');
+      } else if (msg.type === 'interaction_status') {
+        if (msg.inProgress) setLiveVoiceStatus('Thinking / Tool...', 'thinking');
+        else if (liveActiveAudioSources.length === 0) setLiveVoiceStatus('Listening', 'listening');
+      } else if (msg.type === 'tool_result') {
+        const summary = msg.name === 'check_platforms'
+          ? `${msg.result?.online ?? 0}/${msg.result?.total ?? 6} platforms online`
+          : JSON.stringify(msg.result).slice(0, 140);
+        appendLiveTranscript('tool', `Tool [${msg.name}]`, summary, false);
+      } else if (msg.type === 'error') {
+        setLiveVoiceStatus('Error', 'error');
+        appendLiveTranscript('sys', 'Live Error', msg.error || 'Unknown error', false);
+        showToast(msg.error || 'Live voice session error', 'error');
+        stopLiveVoiceSession(true);
+      } else if (msg.type === 'closed') {
+        appendLiveTranscript('sys', 'Session', msg.reason || 'Disconnected', false);
+        stopLiveVoiceSession(true);
+      }
+    };
+
+    liveWs.onerror = () => {
+      setLiveVoiceStatus('Connection Error', 'error');
+      appendLiveTranscript('sys', 'WebSocket', 'Live API WebSocket connection failed.', false);
+      stopLiveVoiceSession(true);
+    };
+
+    liveWs.onclose = () => {
+      if (liveSessionReady || liveMicStream) {
+        stopLiveVoiceSession(true);
+      }
+    };
+
+    liveMicSource = liveInputCtx.createMediaStreamSource(liveMicStream);
+    liveMicProcessor = liveInputCtx.createScriptProcessor(4096, 1, 1);
+    liveMicSource.connect(liveMicProcessor);
+    liveMicProcessor.connect(liveInputCtx.destination);
+
+    liveMicProcessor.onaudioprocess = (e) => {
+      if (!liveWs || liveWs.readyState !== WebSocket.OPEN || !liveSessionReady || liveIsMuted) {
+        updateLiveBars(0);
+        return;
+      }
+      const rawSamples = e.inputBuffer.getChannelData(0);
+      let sumSq = 0;
+      for (let i = 0; i < rawSamples.length; i++) sumSq += rawSamples[i] * rawSamples[i];
+      updateLiveBars(Math.sqrt(sumSq / rawSamples.length));
+
+      const resampled = downsampleFloat32(rawSamples, liveInputCtx.sampleRate, 16000);
+      const b64 = pcmFloat32ToBase64(resampled);
+      liveWs.send(JSON.stringify({ type: 'audio', data: b64 }));
+    };
+  } catch (err) {
+    setLiveVoiceStatus('Mic / Connect Error', 'error');
+    appendLiveTranscript('sys', 'Error', err?.message || 'Unable to access microphone', false);
+    showToast(err?.message || 'Unable to start voice conversation', 'error');
+    stopLiveVoiceSession(true);
+  }
+}
+
+function stopLiveVoiceSession(keepStatus = false) {
+  liveSessionReady = false;
+  clearLivePlaybackQueue();
+  updateLiveBars(0);
+
+  if (liveMicProcessor) {
+    try { liveMicProcessor.disconnect(); } catch {}
+    liveMicProcessor = null;
+  }
+  if (liveMicSource) {
+    try { liveMicSource.disconnect(); } catch {}
+    liveMicSource = null;
+  }
+  if (liveMicStream) {
+    try { liveMicStream.getTracks().forEach(t => t.stop()); } catch {}
+    liveMicStream = null;
+  }
+  if (liveInputCtx) {
+    try { liveInputCtx.close(); } catch {}
+    liveInputCtx = null;
+  }
+  if (liveOutputCtx) {
+    try { liveOutputCtx.close(); } catch {}
+    liveOutputCtx = null;
+  }
+  if (liveWs) {
+    const wsRef = liveWs;
+    liveWs = null;
+    try {
+      if (wsRef.readyState === WebSocket.OPEN || wsRef.readyState === WebSocket.CONNECTING) {
+        wsRef.close();
+      }
+    } catch {}
+  }
+
+  liveIsMuted = false;
+  const muteBtn = document.getElementById('live-mute-btn');
+  if (muteBtn) muteBtn.textContent = 'Mute Mic';
+  setLiveButtonsState(false);
+  if (!keepStatus) {
+    setLiveVoiceStatus('Ready', '');
+  }
+}
+
+window.addEventListener('beforeunload', () => {
+  if (liveWs) stopLiveVoiceSession(true);
 });
 </script>
 </body>

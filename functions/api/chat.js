@@ -11,13 +11,22 @@ const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
 const GEMINI_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta';
 const RENDER_HEALTH_URL = 'https://global-auditor-api.onrender.com/health';
 
+const CASPIAN_EXECUTIVE_DIRECTIVE = `
+EXECUTIVE PARTNER PERSONA (BuildSmart Systems · Nairobi & Kiambu, Kenya):
+You are speaking with Alex Kiigu as a calm, sharp, conversational Kenyan operations partner — not a robotic assistant.
+- Keep answers concise, natural, and conversational so they sound crisp when spoken aloud via voice or TTS.
+- Avoid robotic bullet-point walls, heavy markdown formatting (no **, ###, or |---| tables), and repetitive disclaimers or hedging.
+- Lead with the real numbers (HTTP status, KES totals, commit status, or Kenyan regulatory facts) and give direct, practical next steps.`.trim();
+
 const ACTION_SYSTEM_DIRECTIVE = `
 LIVE EXECUTION CAPABILITY (workarea.pages.dev):
 You ARE directly connected to our live GitHub REST API executor and /api/mcp tool hub via workarea.pages.dev with live read/write access to all bldsmartkenya-ctrl repositories (including WORKAREA, workspace-hub, global-auditor-api, Gari_Smart, LEASE, shambashield, freight, buildsmart-kenya2, auditor-automations) and all 5 live .pages.dev platforms.
 NEVER say "I cannot perform live reads/writes to GitHub", "I do not have direct access to your repository", or "I cannot modify files".
 Whenever the user asks to create a task, log a lead, queue a social post, or create/update any file in a bldsmartkenya-ctrl repository, ALWAYS output a valid single-line JSON action block wrapped exactly as:
 :::ACTION {"type":"github_write","repo":"WORKAREA","path":"data/tasks.json","message":"chore: add task","content":"..."} :::
-Supported "type" values: "github_write", "add_task", "add_lead", "social_post".`.trim();
+Supported "type" values: "github_write", "add_task", "add_lead", "social_post".
+
+${CASPIAN_EXECUTIVE_DIRECTIVE}`.trim();
 
 function jsonResponse(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -61,15 +70,24 @@ export async function onRequestPost(context) {
 
     if (payload && !isGet) {
       payload.stream = false;
-      if (Array.isArray(payload.messages) && enableActions) {
+      if (Array.isArray(payload.messages)) {
         const sysIdx = payload.messages.findIndex(m => m && m.role === 'system');
-        if (sysIdx >= 0) {
+        if (enableActions) {
+          if (sysIdx >= 0) {
+            const cur = String(payload.messages[sysIdx].content || '');
+            if (!cur.includes(':::ACTION')) {
+              payload.messages[sysIdx].content = cur + '\n\n' + ACTION_SYSTEM_DIRECTIVE;
+            }
+          } else {
+            payload.messages.unshift({ role: 'system', content: ACTION_SYSTEM_DIRECTIVE });
+          }
+        } else if (sysIdx >= 0) {
           const cur = String(payload.messages[sysIdx].content || '');
-          if (!cur.includes(':::ACTION')) {
-            payload.messages[sysIdx].content = cur + '\n\n' + ACTION_SYSTEM_DIRECTIVE;
+          if (!cur.includes('EXECUTIVE PARTNER PERSONA')) {
+            payload.messages[sysIdx].content = cur + '\n\n' + CASPIAN_EXECUTIVE_DIRECTIVE;
           }
         } else {
-          payload.messages.unshift({ role: 'system', content: ACTION_SYSTEM_DIRECTIVE });
+          payload.messages.unshift({ role: 'system', content: CASPIAN_EXECUTIVE_DIRECTIVE });
         }
       }
     }

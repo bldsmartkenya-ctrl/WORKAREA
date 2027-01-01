@@ -40,23 +40,22 @@
         "status": "timeout"
       }
     ],
-    "lastSocialRun": "2027-01-01T15:55:02.323Z",
-    "lastSocialSlot": "18:00 EAT (Evening)",
+    "lastSocialRun": "2027-01-01T16:10:01.061Z",
+    "lastSocialSlot": "1800 EAT",
     "publishedInLastWave": 0,
-    "queuedRemaining": 3,
+    "queuedRemaining": 7,
     "totalPublishedAllTime": 13,
     "activeClientSites": 10,
     "configuredChannels": {
       "facebook": false,
-      "linkedin": true,
-      "x": true,
-      "webhook": true
+      "linkedin": false,
+      "x": false,
+      "webhook": false
     },
     "lastSocialErrors": [
-      "facebook: latestVideoUrl is not defined",
-      "linkedin: Invalid access token",
-      "x: Authenticating with OAuth 2.0 Application-Only is forbidden for this endpoint.  Supported authentication types are [OAuth 1.0a User Context, OAuth 2.0 User Context]."
-    ]
+      "SOCIAL_WEBHOOK_URL not configured in environment (posts queued cleanly)"
+    ],
+    "lastChainRunId": "chain_1798819790525"
   },
   "qa_health": {
     "checkedAt": "2027-01-01T13:25:38.333Z",
@@ -84,5 +83,84 @@
   "niche_scout": {
     "lastRunAt": "2026-12-31T01:30:17.447Z",
     "topSummary": "Here are 3 high-pain, document-fee audit niches directly inspired by the overcharge posts, designed to slot into your existing AI document auditor framework:\n\n### 1. Cloud & AI Platform Invoice Anomaly Auditor\n- **Target Buyer:** SMBs, freelancers, and startup"
+  },
+  "master_chain_stage1": {
+    "checkedAt": "2027-01-01T16:09:51.095Z",
+    "online": 6,
+    "total": 6,
+    "platforms": [
+      {
+        "id": "buildsmart",
+        "name": "BuildSmart Kenya",
+        "url": "https://buildsmart-kenya.pages.dev",
+        "isRender": false,
+        "status": 200,
+        "ok": true,
+        "latencyMs": 140
+      },
+      {
+        "id": "garismart",
+        "name": "GariSmart Kenya",
+        "url": "https://gari-smart.pages.dev",
+        "isRender": false,
+        "status": 200,
+        "ok": true,
+        "latencyMs": 138
+      },
+      {
+        "id": "freightcheck",
+        "name": "FreightCheck Kenya",
+        "url": "https://freight-61x.pages.dev",
+        "isRender": false,
+        "status": 200,
+        "ok": true,
+        "latencyMs": 126
+      },
+      {
+        "id": "shambashield",
+        "name": "ShambaShield Kenya",
+        "url": "https://shambashield.pages.dev",
+        "isRender": false,
+        "status": 200,
+        "ok": true,
+        "latencyMs": 114
+      },
+      {
+        "id": "leaseshield",
+        "name": "LeaseShield Kenya",
+        "url": "https://lease-dxh.pages.dev",
+        "isRender": false,
+        "status": 200,
+        "ok": true,
+        "latencyMs": 141
+      },
+      {
+        "id": "render-auditor",
+        "name": "Render Auditor API",
+        "url": "https://global-auditor-api.onrender.com/health",
+        "isRender": true,
+        "status": 200,
+        "ok": true,
+        "latencyMs": 256,
+        "detail": {
+          "status": "ok",
+          "endpoints": [
+            "/audit/construction",
+            "/audit/mechanic",
+            "/audit/solar",
+            "/audit/medical",
+            "/audit/lease"
+          ]
+        }
+      }
+    ],
+    "paystack": {
+      "configured": false,
+      "totalKes": 0,
+      "count": 0,
+      "successfulCount": 0
+    },
+    "carePlanMrrKes": 20000,
+    "activeClients": 10
   }
 }

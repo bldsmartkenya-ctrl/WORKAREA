@@ -57,6 +57,11 @@ const WORKFLOWS = {
     repo: 'WORKAREA',
     file: 'lead-qa-pipeline.yml',
     description: 'Scan Reddit leads, generate content/niche insights, and verify Render QA health'
+  },
+  'caspian-watch': {
+    repo: 'WORKAREA',
+    file: 'caspian-watch.yml',
+    description: 'Autonomous health watch, Cloudflare auto-redeploy on non-200, and Make social publisher'
   }
 };
 

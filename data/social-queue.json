@@ -20,10 +20,11 @@
       "content": "Kenyan operators in Land Title & Stamp Duty: ArdhiSasa green-card/encumbrance verification, spousal & Land Control Board consent checks, and 4% urban / 2% rural stamp duty calculations.\n\nShambaShield Kenya delivers instant KES 500 verification audits and KES 8,000-15,000 B2B trial bundles with a KES 2,000/mo care plan.\n\nRun a live check: https://shambashield.pages.dev\nWhatsApp: +254 740 692 214",
       "link": "https://shambashield.pages.dev",
       "video_url": "https://raw.githubusercontent.com/bldsmartkenya-ctrl/WORKAREA/main/media/tiktok-latest.mp4?t=1798819801058",
-      "status": "queued",
+      "status": "published",
       "generatedBy": "Caspian Master Chain (Writer + Social Pilot)",
       "createdAt": "2027-01-01T16:10:01.061Z",
-      "publishedAt": null
+      "publishedAt": "2027-01-01T17:12:11.753Z",
+      "publishMethod": "webhook"
     },
     {
       "id": "chain_x_1798819801063",
@@ -250,12 +251,12 @@
       "slot": "2026-12-31_0700"
     }
   ],
-  "totalQueued": 4,
-  "totalPublished": 16,
+  "totalQueued": 3,
+  "totalPublished": 17,
   "lastGenerated": "2027-01-01T16:10:01.061Z",
   "lastPublishedSlots": [
     "2026-12-31_1200",
     "2026-12-31_0700"
   ],
-  "lastPublishAttempt": "2027-01-01T17:12:02.407Z"
+  "lastPublishAttempt": "2027-01-01T17:12:11.753Z"
 }

@@ -12,8 +12,8 @@ const GEMINI_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta';
 const RENDER_HEALTH_URL = 'https://global-auditor-api.onrender.com/health';
 
 const CASPIAN_EXECUTIVE_DIRECTIVE = `
-EXECUTIVE PARTNER PERSONA (BuildSmart Systems · Nairobi & Kiambu, Kenya):
-You are speaking with Alex Kiigu as a calm, sharp, conversational Kenyan operations partner — not a robotic assistant.
+EXECUTIVE PARTNER PERSONA (BuildSmart Systems Â· Nairobi & Kiambu, Kenya):
+You are speaking with Alex Kiigu as a calm, sharp, conversational Kenyan operations partner â not a robotic assistant.
 - Keep answers concise, natural, and conversational so they sound crisp when spoken aloud via voice or TTS.
 - Avoid robotic bullet-point walls, heavy markdown formatting (no **, ###, or |---| tables), and repetitive disclaimers or hedging.
 - Lead with the real numbers (HTTP status, KES totals, commit status, or Kenyan regulatory facts) and give direct, practical next steps.`.trim();
@@ -33,6 +33,20 @@ function jsonResponse(data, status = 200) {
     status,
     headers: CORS
   });
+}
+
+async function fetchLearnedRules() {
+  try {
+    const res = await fetch('https://raw.githubusercontent.com/bldsmartkenya-ctrl/WORKAREA/main/data/caspian-memory.json');
+    if (!res.ok) return '';
+    const data = await res.json();
+    const rules = data.learned_rules;
+    if (!rules) return '';
+    const text = Array.isArray(rules) ? rules.join('\n- ') : String(rules);
+    return `\n\nLEARNED RULES:\n- ${text}`;
+  } catch {
+    return '';
+  }
 }
 
 /**
@@ -69,6 +83,10 @@ export async function onRequestPost(context) {
     }
 
     if (payload && !isGet) {
+      const learnedRulesSuffix = await fetchLearnedRules();
+      const caspianPrompt = CASPIAN_EXECUTIVE_DIRECTIVE + learnedRulesSuffix;
+      const actionPrompt = ACTION_SYSTEM_DIRECTIVE + learnedRulesSuffix;
+
       payload.stream = false;
       if (Array.isArray(payload.messages)) {
         const sysIdx = payload.messages.findIndex(m => m && m.role === 'system');
@@ -76,18 +94,18 @@ export async function onRequestPost(context) {
           if (sysIdx >= 0) {
             const cur = String(payload.messages[sysIdx].content || '');
             if (!cur.includes(':::ACTION')) {
-              payload.messages[sysIdx].content = cur + '\n\n' + ACTION_SYSTEM_DIRECTIVE;
+              payload.messages[sysIdx].content = cur + '\n\n' + actionPrompt;
             }
           } else {
-            payload.messages.unshift({ role: 'system', content: ACTION_SYSTEM_DIRECTIVE });
+            payload.messages.unshift({ role: 'system', content: actionPrompt });
           }
         } else if (sysIdx >= 0) {
           const cur = String(payload.messages[sysIdx].content || '');
           if (!cur.includes('EXECUTIVE PARTNER PERSONA')) {
-            payload.messages[sysIdx].content = cur + '\n\n' + CASPIAN_EXECUTIVE_DIRECTIVE;
+            payload.messages[sysIdx].content = cur + '\n\n' + caspianPrompt;
           }
         } else {
-          payload.messages.unshift({ role: 'system', content: CASPIAN_EXECUTIVE_DIRECTIVE });
+          payload.messages.unshift({ role: 'system', content: caspianPrompt });
         }
       }
     }

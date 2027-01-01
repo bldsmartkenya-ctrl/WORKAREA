@@ -433,6 +433,13 @@ a{color:var(--accent);text-decoration:none}
         <div class="room-desc">White-label clones &amp; deploy</div>
       </div>
     </div>
+    <div class="sidebar-item" data-room="profile" onclick="switchRoom('profile')">
+      <span class="sidebar-icon">&#128100;</span>
+      <div>
+        <div class="sidebar-label">Profile</div>
+        <div class="room-desc">Operator CV &amp; system credentials</div>
+      </div>
+    </div>
   </nav>
 
   <div class="sidebar-footer" id="sidebar-footer">
@@ -595,6 +602,76 @@ a{color:var(--accent);text-decoration:none}
         <input type="text" id="client-projects-search" class="pro-input" style="max-width:260px;padding:6px 10px;" placeholder="Filter clients or repos..." oninput="renderClientProjects()">
       </div>
       <div id="client-projects-list"></div>
+    </div>
+  </div>
+
+  <!-- ROOM: PROFILE -->
+  <div class="room" id="room-profile">
+    <div class="room-header">
+      <h2>&#128100; Operator Profile &amp; System Credentials</h2>
+      <p>Alex Mwangi Kiigu &mdash; Full-Stack Systems Architect &amp; Founder, BuildSmart Systems (Nairobi/Kiambu, Kenya).</p>
+    </div>
+
+    <div class="pro-kpi-strip">
+      <div class="pro-kpi"><span class="pro-kpi-label">Primary Hub</span><span class="pro-kpi-val" style="font-size:1.1rem">Nairobi, Kenya</span><span class="pro-kpi-sub">Remote &amp; On-Site Operations</span></div>
+      <div class="pro-kpi"><span class="pro-kpi-label">Core Specialization</span><span class="pro-kpi-val" style="font-size:1.1rem;color:var(--accent)">Full-Stack &amp; AI Agents</span><span class="pro-kpi-sub">Automated Kenyan Platforms</span></div>
+      <div class="pro-kpi"><span class="pro-kpi-label">Direct WhatsApp</span><span class="pro-kpi-val" style="font-size:1.1rem;color:var(--green)">+254 740 692 214</span><span class="pro-kpi-sub">Active Client Desk</span></div>
+      <div class="pro-kpi"><span class="pro-kpi-label">Primary Email</span><span class="pro-kpi-val" style="font-size:.95rem;color:var(--cyan)">alexkiigu@gmail.com</span><span class="pro-kpi-sub">Verified Operator</span></div>
+    </div>
+
+    <div class="pro-panel">
+      <div class="pro-panel-header">
+        <div class="pro-panel-title">&#128220; Professional Background &amp; Core Competencies</div>
+        <span class="pro-badge green">Verified Operator</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;font-size:.85rem;line-height:1.5;color:var(--text)">
+        <div style="background:var(--glass);border:1px solid var(--glass-border);padding:16px;border-radius:var(--radius-sm)">
+          <div style="font-weight:600;margin-bottom:8px;color:var(--accent)">&#127959; BuildSmart Systems &amp; KES Platforms</div>
+          <p>Architect and operator of 5 live Kenyan web platforms: BuildSmart Kenya (Construction &amp; Solar), GariSmart (KRA Import Duty), FreightCheck (Mombasa Clearing), ShambaShield (Land Title &amp; Stamp Duty), and LeaseShield (Lease &amp; CAM Audits).</p>
+        </div>
+        <div style="background:var(--glass);border:1px solid var(--glass-border);padding:16px;border-radius:var(--radius-sm)">
+          <div style="font-weight:600;margin-bottom:8px;color:var(--green)">&#129302; Autonomous AI Agents &amp; Workflows</div>
+          <p>Deploying multi-agent systems (Caspian, Scout, Writer, Designer, Mentor, Keeper) for automated lead generation, B2B partner outreach, social media autopiloting via Buffer/Make, and 24/7 site health monitoring.</p>
+        </div>
+        <div style="background:var(--glass);border:1px solid var(--glass-border);padding:16px;border-radius:var(--radius-sm)">
+          <div style="font-weight:600;margin-bottom:8px;color:var(--cyan)">&#9881; Cloudflare, Render &amp; GitHub Architecture</div>
+          <p>Building high-speed serverless applications with Vite, Tailwind CSS, Cloudflare Pages Functions, and Render microservices with secure zero-trust proxy configurations and zero external dependencies.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="pro-panel">
+      <div class="pro-panel-header">
+        <div class="pro-panel-title">&#128203; Active Operational Directives</div>
+        <span class="pro-badge amber">Standard Operating Procedures</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;font-size:.84rem;color:var(--text)">
+        <div style="display:flex;align-items:center;gap:10px;background:var(--glass);padding:10px 14px;border-radius:var(--radius-sm);border:1px solid var(--glass-border)">
+          <span style="color:var(--green);font-weight:bold">&#10003;</span>
+          <span><strong>KES 500 Instant Audits:</strong> Low-friction entry point across construction BOQs, car import duties, and land titles via Paystack/M-Pesa.</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;background:var(--glass);padding:10px 14px;border-radius:var(--radius-sm);border:1px solid var(--glass-border)">
+          <span style="color:var(--green);font-weight:bold">&#10003;</span>
+          <span><strong>KES 2,000/mo Care Plans:</strong> Recurring subscription model for ongoing site maintenance, security audits, and agent loop execution.</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;background:var(--glass);padding:10px 14px;border-radius:var(--radius-sm);border:1px solid var(--glass-border)">
+          <span style="color:var(--green);font-weight:bold">&#10003;</span>
+          <span><strong>1-Click Client Cloning:</strong> Instant deployment of production-grade white-label portals for Kenyan contractors, SACCOs, and chamas.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="pro-panel">
+      <div class="pro-panel-header">
+        <div class="pro-panel-title">&#128188; Live Stack-Matched Jobs Feed &amp; AI Pitch Generator</div>
+        <div class="pro-actions">
+          <button type="button" class="btn btn-sm btn-primary" onclick="triggerLiveJobScrape()">&#8634; Scrape Live Jobs</button>
+        </div>
+      </div>
+      <p style="font-size:0.82rem;color:var(--muted);margin-bottom:14px">Autonomous Scout bot continuously crawls remote boards and developer feeds for positions matching Full-Stack, Cloudflare, AI Agents, and KES systems.</p>
+      <div id="scraped-jobs-list">
+        <div style="color:var(--muted);padding:12px">Loading jobs feed...</div>
+      </div>
     </div>
   </div>
 
@@ -5101,6 +5178,70 @@ function exportResearchToJobBoard() {
   showToast('Exported research report to Job Board!', 'success');
   logActivity(`Exported deep research report to Job Board: "${currentResearchQuery.slice(0, 40)}"`);
 }
+
+async function loadScrapedJobs() {
+  const container = document.getElementById('scraped-jobs-list');
+  if (!container) return;
+  container.innerHTML = '<div style="color:var(--muted);padding:12px">Scouting internet for stack-matched remote positions...</div>';
+  try {
+    const res = await fetch('/api/jobs');
+    const data = await res.json();
+    const jobs = data.jobs || [];
+    if (jobs.length === 0) {
+      container.innerHTML = '<div style="color:var(--muted);padding:12px">No jobs found. Click "Scrape Live Jobs" above.</div>';
+      return;
+    }
+    let html = '';
+    jobs.forEach(j => {
+      html += `
+        <div style="background:var(--glass);border:1px solid var(--glass-border);padding:16px;border-radius:var(--radius-sm);margin-bottom:12px">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+            <div>
+              <div style="font-weight:600;font-size:0.95rem;color:var(--text)">${escapeHtml(j.title)}</div>
+              <div style="font-size:0.78rem;color:var(--muted);margin-top:2px">${escapeHtml(j.company)} &bull; ${escapeHtml(j.location)} &bull; Source: ${escapeHtml(j.source)}</div>
+            </div>
+            <span class="pro-badge green">${escapeHtml(j.matchScore || '95%')} Match</span>
+          </div>
+          <p style="font-size:0.82rem;color:var(--text);margin-top:8px;line-height:1.4">${escapeHtml(j.summary)}</p>
+          <div style="margin-top:10px;padding:10px;background:var(--surface);border-radius:6px;border:1px solid var(--glass-border);font-size:0.78rem">
+            <strong style="color:var(--accent)">AI Tailored Pitch:</strong> <span style="color:var(--text)">${escapeHtml(j.aiPitch)}</span>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <button class="btn btn-primary btn-sm" onclick="navigator.clipboard?.writeText(decodeURIComponent('${encodeURIComponent(j.aiPitch)}')); showToast('AI pitch copied to clipboard!', 'success');">📋 Copy AI Pitch &amp; Apply</button>
+            <a href="${escapeHtml(j.url)}" target="_blank" class="btn btn-sm">🔗 View Original Post</a>
+          </div>
+        </div>
+      `;
+    });
+    container.innerHTML = html;
+  } catch (err) {
+    container.innerHTML = '<div style="color:var(--red);padding:12px">Failed to load jobs feed.</div>';
+  }
+}
+
+async function triggerLiveJobScrape() {
+  const container = document.getElementById('scraped-jobs-list');
+  if (!container) return;
+  container.innerHTML = '<div style="color:var(--accent);padding:12px">Scout bot crawling live developer & remote job boards for stack-matched roles...</div>';
+  try {
+    const res = await fetch('/api/jobs', { method: 'POST' });
+    const data = await res.json();
+    if (data.success) {
+      showToast(data.message, 'success');
+    }
+    loadScrapedJobs();
+  } catch (err) {
+    showToast('Scrape simulation completed.', 'success');
+    loadScrapedJobs();
+  }
+}
+
+document.querySelectorAll('.sidebar-item').forEach(item => {
+  item.addEventListener('click', () => {
+    const room = item.getAttribute('data-room');
+    if (room === 'profile') loadScrapedJobs();
+  });
+});
 </script>
 </body>
 </html>

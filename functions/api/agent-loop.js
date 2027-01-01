@@ -237,11 +237,16 @@ Steps completed so far: ${stepsRun - 1} of ${maxSteps}.`;
               body: JSON.stringify({ content: patched, encoding: 'utf-8' })
             });
 
+            // Get current branch HEAD
+            const refData = await gh(`/repos/${owner}/${repoName}/git/refs/heads/${branch}`);
+            const parentSha = refData.object.sha;
+
             // Update tree
-            const newTree = await gh(`/repos/${owner}/${repoName}/git/trees/${branch}`, {
+            const newTree = await gh(`/repos/${owner}/${repoName}/git/trees`, {
               method: 'POST',
               body: JSON.stringify({
-                tree: [{ path: filePath, mode: '100644', type: 'blob', sha: newBlob.sha }]
+                tree: [{ path: filePath, mode: '100644', type: 'blob', sha: newBlob.sha }],
+                ...(tree?.sha ? { base_tree: tree.sha } : {})
               })
             });
 
@@ -251,7 +256,7 @@ Steps completed so far: ${stepsRun - 1} of ${maxSteps}.`;
               body: JSON.stringify({
                 message: `Caspian agent: patch ${filePath}\n\nGoal: ${goal}`,
                 tree: newTree.sha,
-                parents: [fileEntry.sha ? (await gh(`/repos/${owner}/${repoName}/git/refs/heads/${branch}`)).object.sha : '']
+                parents: [parentSha]
               })
             });
 
@@ -283,7 +288,7 @@ Steps completed so far: ${stepsRun - 1} of ${maxSteps}.`;
 
             // Build tree update
             const treeUpdate = [{ path: filePath, mode: '100644', type: 'blob', sha: newBlob.sha }];
-            const baseTree = existingEntry ? existingEntry.sha : undefined;
+            const baseTree = tree?.sha || undefined;
 
             const newTree = await gh(`/repos/${owner}/${repoName}/git/trees`, {
               method: 'POST',

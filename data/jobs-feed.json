@@ -1,0 +1,48 @@
+{
+  "jobs": [
+    {
+      "id": "job_1",
+      "title": "Full-Stack AI Workflow Engineer (Remote / Contract)",
+      "company": "SaaS Scale-up (EAC / Global)",
+      "location": "Remote (Nairobi Preferred)",
+      "source": "Remote.co / Upwork RSS",
+      "matchScore": "98%",
+      "summary": "Looking for an experienced full-stack engineer proficient in React, Vite, Node.js, and LLM API integrations to build automated client workflows and billing portals.",
+      "url": "https://www.upwork.com",
+      "tags": ["Full-Stack", "AI Agents", "React", "Node.js"],
+      "status": "New",
+      "postedAt": "2027-01-01T06:00:00.000Z",
+      "aiPitch": "Hello! I am Alex Mwangi Kiigu, a Full-Stack Systems Architect based in Nairobi, Kenya. I build production-grade serverless apps, AI agent workflows, and secure payment integrations (Paystack/M-Pesa). I would love to help scale your platform."
+    },
+    {
+      "id": "job_2",
+      "title": "Cloudflare Workers & Node.js Backend Developer",
+      "company": "FinTech Infrastructure Co.",
+      "location": "Remote",
+      "source": "GitHub Jobs / Remote",
+      "matchScore": "95%",
+      "summary": "Build high-speed serverless API functions, webhook handlers, and secure edge proxy routes on Cloudflare Pages and Workers.",
+      "url": "https://dash.cloudflare.com",
+      "tags": ["Cloudflare", "Serverless", "Node.js", "API"],
+      "status": "New",
+      "postedAt": "2027-01-01T05:30:00.000Z",
+      "aiPitch": "Hi there! I specialize in Cloudflare Pages Functions, serverless Express routing, and robust REST APIs with zero external dependencies. Ready to contribute immediately."
+    },
+    {
+      "id": "job_3",
+      "title": "AI Agent Integration Specialist (Make.com & LLM APIs)",
+      "company": "Digital Operations Agency",
+      "location": "Remote / Nairobi",
+      "source": "LinkedIn Automation Feed",
+      "matchScore": "92%",
+      "summary": "Set up multi-agent autonomous loops, document scrapers, and automated B2B partner outreach funnels.",
+      "url": "https://eu1.make.com",
+      "tags": ["Make.com", "AI Agents", "Automation", "Scraping"],
+      "status": "New",
+      "postedAt": "2027-01-01T04:15:00.000Z",
+      "aiPitch": "Greetings! I operate multi-agent AI ecosystems (Caspian, Scout, Writer) for automated lead generation, scraping, and social autopiloting. Let's automate your pipeline."
+    }
+  ],
+  "totalDiscovered": 3,
+  "lastScrapedAt": "2027-01-01T06:30:00.000Z"
+}

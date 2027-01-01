@@ -1,0 +1,35 @@
+name: Hermes Cloud Linux Runner
+on:
+  workflow_dispatch:
+    inputs:
+      task_prompt:
+        description: 'Multi-repo task or build instruction from Cloud Hermes'
+        required: true
+        default: 'Verify and build all 5 core platforms'
+      target_repos:
+        description: 'Comma-separated repos (or all)'
+        required: false
+        default: 'buildsmart-kenya2,Gari_Smart,freight,shambashield,LEASE'
+
+jobs:
+  run-hermes-task:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Execute Multi-Repo Linux Task
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          TASK_PROMPT: ${{ github.event.inputs.task_prompt }}
+          TARGET_REPOS: ${{ github.event.inputs.target_repos }}
+        run: node scripts/hermes-cloud-runner.mjs
+      - name: Commit Runner Log to WORKAREA
+        run: |
+          git config user.name "Caspian Cloud Runner"
+          git config user.email "caspian@buildsmartkenya.co.ke"
+          git add data/bot-chain-log.json
+          git diff --cached --quiet || git commit -m "chore(runner): log Cloud Hermes Linux execution"
+          git push origin main

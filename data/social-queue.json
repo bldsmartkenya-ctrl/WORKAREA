@@ -7,10 +7,11 @@
       "content": "📌 ShambaShield Kenya — Kenya Market Alert (2027-01-01)\n\nArdhiSasa green-card/encumbrance verification, spousal & Land Control Board consent checks, and 4% urban / 2% rural stamp duty calculations.\n\nGet your instant KES 500 verification audit (Paystack M-Pesa/Card) or launch a KES 10,000 branded client funnel.\n\n👉 Live tool: https://shambashield.pages.dev\n💬 WhatsApp Desk: +254 740 692 214\n\n#BuildSmartKenya #NairobiBusiness #Kenya",
       "link": "https://shambashield.pages.dev",
       "video_url": "https://raw.githubusercontent.com/bldsmartkenya-ctrl/WORKAREA/main/media/tiktok-latest.mp4?t=1798819801058",
-      "status": "queued",
+      "status": "published",
       "generatedBy": "Caspian Master Chain (Writer + Social Pilot)",
       "createdAt": "2027-01-01T16:10:01.061Z",
-      "publishedAt": null
+      "publishedAt": "2027-01-01T17:10:40.959Z",
+      "publishMethod": "webhook"
     },
     {
       "id": "chain_li_1798819801062",
@@ -248,12 +249,12 @@
       "slot": "2026-12-31_0700"
     }
   ],
-  "totalQueued": 6,
-  "totalPublished": 14,
+  "totalQueued": 5,
+  "totalPublished": 15,
   "lastGenerated": "2027-01-01T16:10:01.061Z",
   "lastPublishedSlots": [
     "2026-12-31_1200",
     "2026-12-31_0700"
   ],
-  "lastPublishAttempt": "2027-01-01T17:06:44.264Z"
+  "lastPublishAttempt": "2027-01-01T17:10:40.959Z"
 }

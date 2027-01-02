@@ -1,6 +1,15 @@
 {
   "tasks": [
     {
+      "id": "tsk_qa_alert_1798895863513",
+      "title": "ALERT: QA Health Check failed (Audit check)",
+      "bot": "Keeper",
+      "column": "blocked",
+      "status": "Needs Your OK",
+      "aiDraft": "Checked: 2027-01-02T13:17:42.663Z\nRender /health: ok\nSynthetic Audit: HTTP 400 {\"detail\":\"Provide x-agent-wallet (AI agents, testnet USDC) or x-customer-email (humans, KES via Paystack).\"}\nFailed Sites: []",
+      "createdAt": "2027-01-02T13:17:42.663Z"
+    },
+    {
       "id": "tsk_market_sync_1798893663425",
       "title": "Market Intel Sync (2027-01-02): KRA / NCA / KPA / ArdhiSasa / Lease",
       "bot": "Caspian",

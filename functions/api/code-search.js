@@ -50,13 +50,14 @@ export async function onRequestPost(context) {
       return json({ error: 'Missing required: keyword' }, 400);
     }
 
+    const githubToken = (body.githubToken || env.GITHUB_TOKEN || '').trim();
     const headers = {
       'Accept': 'application/vnd.github.v3+json',
       'User-Agent': 'Caspian-Search/1.0',
-      ...(env.GITHUB_TOKEN ? { 'Authorization': `Bearer ${env.GITHUB_TOKEN}` } : {})
+      ...(githubToken ? { 'Authorization': `Bearer ${githubToken}` } : {})
     };
-    if (!env.GITHUB_TOKEN) {
-      return json({ error: 'GITHUB_TOKEN must be configured server-side.' }, 503);
+    if (!githubToken) {
+      return json({ error: 'GITHUB_TOKEN must be configured server-side (or provided in Manage).' }, 503);
     }
 
     const searchRepos = Array.isArray(repos)

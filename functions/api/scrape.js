@@ -48,20 +48,23 @@ async function handleScrape(context) {
     let extractPrompt = searchParams.get('extractPrompt');
     let mode = searchParams.get('mode') || 'inspect';
 
+    let clientApiKey = '';
     if (context.request.method === 'POST') {
       try {
         const body = await context.request.json();
         url = body.url || url;
         extractPrompt = body.extractPrompt || extractPrompt;
         mode = body.mode || mode;
+        clientApiKey = body.apiKey || body.nvidiaKey || '';
       } catch { /* ignore invalid JSON body */ }
     }
 
     if (!url) {
       return json({ error: 'Missing required parameter: url' }, 400);
     }
-    if (!env.NVIDIA_API_KEY) {
-      return json({ error: 'NVIDIA_API_KEY must be configured server-side.' }, 503);
+    const nvidiaKey = (clientApiKey || env.NVIDIA_API_KEY || '').trim();
+    if (!nvidiaKey) {
+      return json({ error: 'NVIDIA_API_KEY must be configured server-side (or provided in Manage).' }, 503);
     }
     const target = new URL(url);
     if (!['http:', 'https:'].includes(target.protocol) ||
@@ -161,7 +164,7 @@ async function handleScrape(context) {
       nimResponse = await fetch(NIM_URL, {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${env.NVIDIA_API_KEY}`,
+          'Authorization': `Bearer ${nvidiaKey}`,
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({

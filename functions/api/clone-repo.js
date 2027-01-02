@@ -151,16 +151,16 @@ export async function onRequestPost(context) {
       whatsappNumber = '254740692214'
     } = body;
 
-    const ghToken = env.GITHUB_TOKEN;
-    const accountId = env.CLOUDFLARE_ACCOUNT_ID;
-    const cfTokenResolved = env.CLOUDFLARE_API_TOKEN;
+    const ghToken = (body.githubToken || env.GITHUB_TOKEN || '').trim();
+    const accountId = (body.cfAccountId || body.cloudflareAccountId || env.CLOUDFLARE_ACCOUNT_ID || '').trim();
+    const cfTokenResolved = (body.cfApiToken || body.cloudflareApiToken || env.CLOUDFLARE_API_TOKEN || '').trim();
 
     if (!sourceRepo || !targetRepo) {
       return json({ ok: false, error: 'Missing required: sourceRepo and targetRepo' }, 400);
     }
 
     if (!ghToken) {
-      return json({ ok: false, error: 'GitHub token required for clone operation' }, 400);
+      return json({ ok: false, error: 'GITHUB_TOKEN must be configured server-side (or provided in Manage).' }, 503);
     }
 
     if (!accountId || !cfTokenResolved) {

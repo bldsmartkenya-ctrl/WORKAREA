@@ -58,14 +58,17 @@ export async function onRequestPost(context) {
   const { request, env = {} } = context;
 
   try {
-    const body = await request.json();
-    const { endpoint, payload, method, enableActions, apiKey: clientApiKey } = body;
+    const body = await request.json().catch(() => ({}));
+    const { endpoint, payload, method, enableActions } = body;
     const targetEndpoint = endpoint || NVIDIA_URL;
+    const nvidiaKey = (body.apiKey || body.nvidiaKey || env.NVIDIA_API_KEY || '').trim();
+    const openrouterKey = (body.apiKey || body.openrouterApiKey || env.OPENROUTER_API_KEY || '').trim();
+    const geminiKey = (body.apiKey || body.geminiApiKey || env.GEMINI_API_KEY || '').trim();
     const allowedEndpoints = new Map([
-      [NVIDIA_URL, { method: 'POST', key: env.NVIDIA_API_KEY || clientApiKey }],
-      [NVIDIA_MODELS_URL, { method: 'GET', key: env.NVIDIA_API_KEY || clientApiKey }],
-      [OPENROUTER_URL, { method: 'POST', key: env.OPENROUTER_API_KEY || clientApiKey }],
-      [GEMINI_BASE_URL, { method: 'POST', key: env.GEMINI_API_KEY || clientApiKey }],
+      [NVIDIA_URL, { method: 'POST', key: nvidiaKey }],
+      [NVIDIA_MODELS_URL, { method: 'GET', key: nvidiaKey }],
+      [OPENROUTER_URL, { method: 'POST', key: openrouterKey }],
+      [GEMINI_BASE_URL, { method: 'POST', key: geminiKey }],
       [RENDER_HEALTH_URL, { method: 'GET', key: '' }],
     ]);
     const endpointConfig = allowedEndpoints.get(targetEndpoint);
@@ -79,7 +82,7 @@ export async function onRequestPost(context) {
     const isGet = httpMethod === 'GET' || httpMethod === 'HEAD';
 
     if (!endpointConfig.key && targetEndpoint !== RENDER_HEALTH_URL) {
-      return jsonResponse({ error: 'Required upstream API key is not configured.' }, 503);
+      return jsonResponse({ error: 'Required upstream API key is not configured server-side or provided in Manage.' }, 503);
     }
 
     if (payload && !isGet) {

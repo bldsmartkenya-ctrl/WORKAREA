@@ -42,15 +42,16 @@ export async function onRequestPost(context) {
       return json({ error: 'Missing required: repo' }, 400);
     }
 
+    const githubToken = (body.githubToken || env.GITHUB_TOKEN || '').trim();
     const headers = {
       'Accept': 'application/vnd.github.v3+json',
       'Content-Type': 'application/json',
       'User-Agent': 'Caspian-GitOps/1.0'
     };
-    if (env.GITHUB_TOKEN) {
-      headers['Authorization'] = `Bearer ${env.GITHUB_TOKEN}`;
+    if (githubToken) {
+      headers['Authorization'] = `Bearer ${githubToken}`;
     } else {
-      return json({ error: 'GITHUB_TOKEN must be configured server-side.' }, 503);
+      return json({ error: 'GITHUB_TOKEN must be configured server-side (or provided in Manage).' }, 503);
     }
 
     async function gh(path, opts = {}) {

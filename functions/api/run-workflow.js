@@ -81,14 +81,14 @@ export async function onRequestPost(context) {
       inputs = {}
     } = body;
 
-    const ghToken = env.GITHUB_TOKEN || '';
+    const ghToken = (body.githubToken || env.GITHUB_TOKEN || '').trim();
 
     if (!task && !workflow) {
       return json({ error: 'Missing required: task or workflow name' }, 400);
     }
 
     if (!ghToken) {
-      return json({ error: 'GITHUB_TOKEN must be configured server-side.' }, 503);
+      return json({ error: 'GITHUB_TOKEN must be configured server-side (or provided in Manage).' }, 503);
     }
 
     const headers = {

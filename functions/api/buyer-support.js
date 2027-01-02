@@ -38,7 +38,7 @@ export async function onRequestPost(context) {
     }
 
     const fromEmail = String(body.email || '').trim().slice(0, 200);
-    const apiKey = env.NVIDIA_API_KEY || '';
+    const apiKey = (body.nvidiaKey || body.apiKey || env.NVIDIA_API_KEY || '').trim();
 
     if (!apiKey) {
       return json({

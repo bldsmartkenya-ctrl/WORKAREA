@@ -18,21 +18,26 @@ const GH_API = 'https://api.github.com';
 const NIM_URL = 'https://integrate.api.nvidia.com/v1/chat/completions';
 
 export async function onRequestPost(context) {
+  const { request, env = {} } = context;
   try {
-    const body = await context.request.json();
+    const body = await request.json().catch(() => ({}));
     const {
       goal = '',
       agentPrompt = '',
-      githubToken = '',
-      nvidiaKey = '',
       model = 'meta/llama-3.3-70b-instruct',
       repo = 'bldsmartkenya-ctrl/WORKAREA',
       branch = 'main',
       maxSteps = 6
     } = body;
 
+    const githubToken = (body.githubToken || env.GITHUB_TOKEN || '').trim();
+    const nvidiaKey = (body.apiKey || body.nvidiaKey || env.NVIDIA_API_KEY || '').trim();
+
     if (!goal && !agentPrompt) {
       return json({ error: 'Missing required: goal or agentPrompt' }, 400);
+    }
+    if (!nvidiaKey) {
+      return json({ error: 'NVIDIA_API_KEY is not configured server-side.' }, 503);
     }
 
     const trace = [];

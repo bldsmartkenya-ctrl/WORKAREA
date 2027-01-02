@@ -38,17 +38,18 @@ export async function onRequestPost(context) {
       post: directPost = null
     } = body;
 
-    const SOCIAL_WEBHOOK_URL = env.SOCIAL_WEBHOOK_URL || '';
-    const X_BEARER_TOKEN = env.X_BEARER_TOKEN || '';
-    const LINKEDIN_ACCESS_TOKEN = env.LINKEDIN_ACCESS_TOKEN || '';
-    const LINKEDIN_AUTHOR_URN = env.LINKEDIN_AUTHOR_URN || 'me';
-    const FACEBOOK_PAGE_ID = env.FACEBOOK_PAGE_ID || '';
-    const FACEBOOK_PAGE_ACCESS_TOKEN = env.FACEBOOK_PAGE_ACCESS_TOKEN || '';
+    const githubToken = (body.githubToken || env.GITHUB_TOKEN || '').trim();
+    const SOCIAL_WEBHOOK_URL = (body.socialWebhookUrl || env.SOCIAL_WEBHOOK_URL || '').trim();
+    const X_BEARER_TOKEN = (body.xBearerToken || env.X_BEARER_TOKEN || '').trim();
+    const LINKEDIN_ACCESS_TOKEN = (body.linkedinAccessToken || env.LINKEDIN_ACCESS_TOKEN || '').trim();
+    const LINKEDIN_AUTHOR_URN = (body.linkedinAuthorUrn || env.LINKEDIN_AUTHOR_URN || 'me').trim();
+    const FACEBOOK_PAGE_ID = (body.facebookPageId || env.FACEBOOK_PAGE_ID || '').trim();
+    const FACEBOOK_PAGE_ACCESS_TOKEN = (body.facebookPageAccessToken || env.FACEBOOK_PAGE_ACCESS_TOKEN || '').trim();
 
     if (!postId && (!directPost || !directPost.content)) {
       return json({ error: 'Missing required: postId or post.content' }, 400);
     }
-    if (postId && !env.GITHUB_TOKEN) {
+    if (postId && !githubToken) {
       return json({ error: 'GITHUB_TOKEN must be configured server-side to publish queued posts.' }, 503);
     }
 
@@ -56,7 +57,7 @@ export async function onRequestPost(context) {
       'Accept': 'application/vnd.github.v3+json',
       'User-Agent': 'BuildSmart-Agent/1.0'
     };
-    if (env.GITHUB_TOKEN) headers['Authorization'] = `Bearer ${env.GITHUB_TOKEN}`;
+    if (githubToken) headers['Authorization'] = `Bearer ${githubToken}`;
 
     let fileSha = '';
     let queueContent = {};

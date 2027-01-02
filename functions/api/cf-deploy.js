@@ -41,12 +41,12 @@ export async function onRequestPost(context) {
       repo = ''
     } = body;
 
-    const token = env.CLOUDFLARE_API_TOKEN || '';
-    const accountId = env.CLOUDFLARE_ACCOUNT_ID || '';
+    const token = (body.cfApiToken || body.cloudflareApiToken || env.CLOUDFLARE_API_TOKEN || '').trim();
+    const accountId = (body.cfAccountId || body.cloudflareAccountId || env.CLOUDFLARE_ACCOUNT_ID || '').trim();
 
     if (!token || !accountId) {
       return json({
-        error: 'CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID must be configured server-side.'
+        error: 'CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID must be configured server-side (or provided in Manage).'
       }, 503);
     }
 

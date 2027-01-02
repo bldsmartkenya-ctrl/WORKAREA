@@ -656,7 +656,7 @@ details.caspian-dropdown .dropdown-body{padding:0 12px 12px;border-top:1px solid
 
       <div class="chat-bar" style="margin-bottom:0;">
         <div class="chat-input-wrap">
-          <input type="text" id="chat-input" placeholder="Message Caspian or select a specialist..." onkeydown="if(event.key==='Enter')sendChat()">
+          <input type="text" id="chat-input" name="chat_query_secure" placeholder="Message Caspian or select a specialist..." autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly')" onmousedown="this.removeAttribute('readonly')" ontouchstart="this.removeAttribute('readonly')" onkeydown="if(event.key==='Enter')sendChat()">
         </div>
         <button type="button" class="btn" id="voice-live-btn" onclick="toggleLiveVoicePanel()" title="Start real-time voice conversation using gemini-4-live">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -1548,13 +1548,13 @@ details.caspian-dropdown .dropdown-body{padding:0 12px 12px;border-top:1px solid
   <div class="room" id="room-manage">
     <div class="room-header">
       <h2>&#9881; Manage — API &amp; Tokens</h2>
-      <p>Configure your NVIDIA NIM API key, GitHub Personal Access Token, and Paystack live keys.</p>
+      <p>Cloudflare Server Secrets Active — Leave boxes blank to use pre-configured server credentials automatically on any device, or enter overrides here.</p>
     </div>
 
     <div class="manage-container glass" id="api-connection-card">
       <div class="manage-icon">&#128274;</div>
       <h3>API Connection &amp; Credentials</h3>
-      <p>Securely saved to browser localStorage for API proxy requests, GitHub push operations, and Paystack integration.</p>
+      <p>Cloudflare Server Secrets Active — Leave boxes blank to use pre-configured server credentials automatically on any device, or enter overrides here.</p>
 
       <div style="margin-bottom:16px">
         <label style="display:block;font-size:.82rem;color:var(--muted);margin-bottom:6px">API Provider</label>
@@ -1567,22 +1567,22 @@ details.caspian-dropdown .dropdown-body{padding:0 12px 12px;border-top:1px solid
 
       <div style="margin-bottom:16px">
         <label id="api-key-label" style="display:block;font-size:.82rem;color:var(--muted);margin-bottom:6px">API Key (NVIDIA NIM / Google Gemini / OpenRouter)</label>
-        <input type="password" id="api-key" placeholder="nvapi-... or AIza..." style="width:100%;padding:10px 12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:.85rem;outline:none" />
+        <input type="password" id="api-key" name="api_provider_key" autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-form-type="other" placeholder="nvapi-... or AIza..." style="width:100%;padding:10px 12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:.85rem;outline:none" />
       </div>
 
       <div style="margin-bottom:16px">
         <label style="display:block;font-size:.82rem;color:var(--muted);margin-bottom:6px">GitHub Personal Access Token (for bldsmartkenya-ctrl)</label>
-        <input type="password" id="github-token" placeholder="ghp_..." style="width:100%;padding:10px 12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:.85rem;outline:none" />
+        <input type="password" id="github-token" name="github_pat_token" autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-form-type="other" placeholder="ghp_..." style="width:100%;padding:10px 12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:.85rem;outline:none" />
       </div>
 
       <div class="pro-form-grid" style="margin-bottom:16px">
         <div class="pro-field">
           <label for="cf-account-id">Cloudflare Account ID</label>
-          <input type="text" id="cf-account-id" placeholder="Cloudflare 32-char account ID" style="width:100%;padding:10px 12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:.85rem;outline:none" />
+          <input type="text" id="cf-account-id" name="cf_account_id" autocomplete="off" data-lpignore="true" data-form-type="other" placeholder="Cloudflare 32-char account ID" style="width:100%;padding:10px 12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:.85rem;outline:none" />
         </div>
         <div class="pro-field">
           <label for="cf-api-token">Cloudflare Pages API Token</label>
-          <input type="password" id="cf-api-token" placeholder="Cloudflare Pages Edit token" style="width:100%;padding:10px 12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:.85rem;outline:none" />
+          <input type="password" id="cf-api-token" name="cf_pages_token" autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-form-type="other" placeholder="Cloudflare Pages Edit token" style="width:100%;padding:10px 12px;border-radius:var(--radius-sm);border:1px solid var(--glass-border);background:var(--glass);color:var(--text);font-size:.85rem;outline:none" />
         </div>
       </div>
 
@@ -1617,9 +1617,9 @@ details.caspian-dropdown .dropdown-body{padding:0 12px 12px;border-top:1px solid
         <div id="sync-workarea-status" style="font-size:.75rem;color:var(--muted);margin-top:6px;text-align:center;line-height:1.4"></div>
       </div>
 
-      <div id="connection-status" class="manage-status offline" style="margin-top:16px">
+      <div id="connection-status" class="manage-status online" style="margin-top:16px">
         <span class="pulse" style="color:var(--green)">&#9679;</span>
-        <span id="status-text">Credentials saved locally. Ready for deployment.</span>
+        <span id="status-text">Cloudflare Server Secrets Active &mdash; automatic credentials ready on any device.</span>
       </div>
     </div>
   </div>
@@ -1841,9 +1841,9 @@ function saveAndTestConfig() {
   const statusEl = document.getElementById('connection-status');
   
   statusEl.className = 'manage-status online';
-  statusEl.innerHTML = `<span class="pulse" style="color:var(--green)">&#9679;</span> Saved! NVIDIA: ${apiKey ? 'Ready' : 'Empty'} &middot; GitHub: ${ghToken ? 'Ready' : 'Empty'} &middot; Cloudflare: ${(cfAcc && cfTok) ? 'Ready' : 'Empty'}`;
-  showToast('Credentials saved to browser storage', 'success');
-  logActivity('Updated API, GitHub, and Cloudflare credentials in Manage tab.');
+  statusEl.innerHTML = `<span class="pulse" style="color:var(--green)">&#9679;</span> Saved! NVIDIA: ${apiKey ? 'Override Ready' : 'Server Default'} &middot; GitHub: ${ghToken ? 'Override Ready' : 'Server Default'} &middot; Cloudflare: ${(cfAcc && cfTok) ? 'Override Ready' : 'Server Default'}`;
+  showToast('Preferences saved (Cloudflare Server Secrets active for blank fields)', 'success');
+  logActivity('Updated Manage preferences (server defaults active where blank).');
   fetchGithubRepos();
   updateClientProjectsKPIs();
 }
@@ -1853,11 +1853,6 @@ async function syncWorkareaFixToGitHub() {
   const btn = document.getElementById('sync-workarea-github-btn');
   const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
   const token = apiConfig.githubToken || localStorage.getItem('github-token') || '';
-  if (!token) {
-    showToast('Add your GitHub Token above first', 'error');
-    if (statusEl) statusEl.innerHTML = '<span style="color:var(--amber)">Enter and save your GitHub Token first.</span>';
-    return;
-  }
 
   if (btn) btn.disabled = true;
   if (statusEl) statusEl.innerHTML = '<span style="color:var(--accent)">Syncing fixes to bldsmartkenya-ctrl/WORKAREA on GitHub...</span>';
@@ -1865,20 +1860,23 @@ async function syncWorkareaFixToGitHub() {
 
   try {
     async function commitFile(filePath, contentText, message) {
-      const getRes = await fetch(`https://api.github.com/repos/bldsmartkenya-ctrl/WORKAREA/contents/${filePath}`, {
-        headers: { 'Accept': 'application/vnd.github.v3+json', 'Authorization': `Bearer ${token}` }
-      });
+      const apiBase = token
+        ? `https://api.github.com/repos/bldsmartkenya-ctrl/WORKAREA/contents/${filePath}`
+        : `/api/github/repos/bldsmartkenya-ctrl/WORKAREA/contents/${filePath}`;
+      const ghHeaders = { 'Accept': 'application/vnd.github.v3+json' };
+      if (token) ghHeaders['Authorization'] = `Bearer ${token}`;
+
+      const getRes = await fetch(apiBase, { headers: ghHeaders });
       let sha = null;
       if (getRes.ok) {
         const fileInfo = await getRes.json();
         sha = fileInfo.sha;
       }
       const encoded = btoa(unescape(encodeURIComponent(contentText)));
-      const putRes = await fetch(`https://api.github.com/repos/bldsmartkenya-ctrl/WORKAREA/contents/${filePath}`, {
+      const putRes = await fetch(apiBase, {
         method: 'PUT',
         headers: {
-          'Accept': 'application/vnd.github.v3+json',
-          'Authorization': `Bearer ${token}`,
+          ...ghHeaders,
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
@@ -1946,11 +1944,6 @@ async function refreshModels() {
   const apiKey = document.getElementById('api-key')?.value?.trim() || apiConfig.apiKey || localStorage.getItem('nvidia_api_key') || '';
   const selectElement = document.getElementById('api-model');
   const modelInput = document.getElementById('model-input');
-  
-  if (!apiKey) {
-    showToast('Please enter & save your NVIDIA API key first', 'error');
-    return;
-  }
   
   // Show loading state
   selectElement.innerHTML = '<option value="" disabled>Loading models...</option>';
@@ -2118,18 +2111,30 @@ async function fetchGithubRepos() {
 
   let agentRepos = [];
   try {
-    const headers = { 'Accept': 'application/vnd.github.v3+json' };
-    if (token) headers['Authorization'] = `token ${token}`;
-
-    const res = await fetch('https://api.github.com/orgs/buildsmartkenya-agents/repos?per_page=50', { headers });
-    if (res.ok) {
-      const repos = await res.json();
-      if (Array.isArray(repos)) {
-        agentRepos = repos.map(r => ({ value: r.full_name, name: r.full_name }));
+    const proxyRes = await fetch('/api/terminal', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'list_repos', githubToken: token })
+    });
+    if (proxyRes.ok) {
+      const proxyData = await proxyRes.json().catch(() => ({}));
+      if (Array.isArray(proxyData.repos) && proxyData.repos.length > 0) {
+        agentRepos = proxyData.repos;
+      }
+    }
+    if (agentRepos.length === 0) {
+      const headers = { 'Accept': 'application/vnd.github.v3+json' };
+      if (token) headers['Authorization'] = `token ${token}`;
+      const res = await fetch('https://api.github.com/orgs/buildsmartkenya-agents/repos?per_page=50', { headers });
+      if (res.ok) {
+        const repos = await res.json();
+        if (Array.isArray(repos)) {
+          agentRepos = repos.map(r => ({ value: r.full_name, name: r.full_name }));
+        }
       }
     }
   } catch (err) {
-    console.warn('Could not fetch buildsmartkenya-agents repos (token may be needed):', err.message);
+    console.warn('Could not fetch buildsmartkenya-agents repos:', err.message);
   }
 
   const currentVal = selectEl.value;
@@ -2200,7 +2205,7 @@ function updateClock() {
   else if (hour < 17) greeting = 'Good afternoon';
   
   const greetingEl = document.getElementById('greeting');
-  if (greetingEl) greetingEl.textContent = `${greeting}.`;
+  if (greetingEl) greetingEl.textContent = `${greeting}, Alex.`;
 }
 
 // ===== AGENT PILLS =====
@@ -2525,7 +2530,7 @@ async function sendChat() {
         ? mcpSummary.platforms.map(p => `${p.name}: HTTP ${p.status} (${p.latencyMs}ms)`).join('\n')
         : 'MCP live check completed.';
       const errNote = data.error || `HTTP ${r.status}`;
-      const fallback = `[${agentName} · Live /api/mcp Snapshot]\n${liveLines}\n\nNote: LLM completion returned "${errNote}". Configure your API key in Manage or Cloudflare env vars for full conversational synthesis.`;
+      const fallback = `[${agentName} · Live /api/mcp Snapshot]\n${liveLines}\n\nNote: LLM completion returned "${errNote}". Check Cloudflare Server Secrets (NVIDIA_API_KEY / GEMINI_API_KEY) or optional Manage overrides.`;
       logActivity(`${agentName} (MCP fallback): ${errNote}`);
       showToast(`${agentName} returned live MCP data`, 'warning');
       displayAiResponse(fallback, agentName, 'Unified /api/mcp');
@@ -2723,11 +2728,11 @@ function updateClientProjectsKPIs() {
   const hasCf = Boolean((apiConfig.cfAccountId || localStorage.getItem('cf_account_id')) && (apiConfig.cfApiToken || localStorage.getItem('cf_api_token')));
   if (credsEl) {
     if (hasGh && hasCf) {
-      credsEl.innerHTML = '<span style="color:var(--green)">GitHub + Cloudflare Ready</span>';
-    } else if (hasGh) {
-      credsEl.innerHTML = '<span style="color:var(--amber)">GitHub Only (Add CF)</span>';
+      credsEl.innerHTML = '<span style="color:var(--green)">GitHub + Cloudflare Override Ready</span>';
+    } else if (hasGh || hasCf) {
+      credsEl.innerHTML = '<span style="color:var(--cyan)">Cloudflare Server Secrets + Local Override</span>';
     } else {
-      credsEl.innerHTML = '<span style="color:var(--red)">Local Mode (Add Tokens)</span>';
+      credsEl.innerHTML = '<span style="color:var(--green)">Cloudflare Server Secrets Active</span>';
     }
   }
 }
@@ -3193,31 +3198,30 @@ async function runBotForCard(cardId) {
 
   let draftText = '';
 
-  if (!apiKey) {
-    draftText = `[${bot.name} Action Plan for ${card.platform || 'BuildSmart Systems'}]\nTask: ${card.title}\n1. Verify live Cloudflare page & KES 500 Paystack unlock\n2. Route qualified inquiries to WhatsApp (+254 740 692 214)\n3. Follow up with KES 10,000 Funnel Activation / KES 2,000/mo Care Plan\n(Add NVIDIA NIM key in Manage tab for full AI-written copy.)`;
-  } else {
-    try {
-      const res = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          endpoint,
-
-          payload: {
-            model,
-            stream: false,
-            messages: [
-              { role: 'system', content: systemPrompt },
-              { role: 'user', content: userPrompt }
-            ]
-          }
-        })
-      });
-      const data = await res.json();
-      draftText = data.choices?.[0]?.message?.content || data.error || JSON.stringify(data);
-    } catch (err) {
-      draftText = `[Draft by ${bot.name}]: Proxy unavailable (${err.message}). Local checklist prepared for "${card.title}".`;
+  try {
+    const res = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        endpoint,
+        apiKey,
+        payload: {
+          model,
+          stream: false,
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: userPrompt }
+          ]
+        }
+      })
+    });
+    const data = await res.json();
+    if (!res.ok || data.error) {
+      throw new Error(data.error || `HTTP ${res.status}`);
     }
+    draftText = data.choices?.[0]?.message?.content || JSON.stringify(data);
+  } catch (err) {
+    draftText = `[${bot.name} Action Plan for ${card.platform || 'BuildSmart Systems'}]\nTask: ${card.title}\n1. Verify live Cloudflare page & KES 500 Paystack unlock\n2. Route qualified inquiries to WhatsApp (+254 740 692 214)\n3. Follow up with KES 10,000 Funnel Activation / KES 2,000/mo Care Plan\n(Proxy note: ${err.message})`;
   }
 
   card.aiDraft = draftText;
@@ -4021,31 +4025,29 @@ async function saveGoal(withAiPlan = false) {
   if (withAiPlan) {
     const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
     const apiKey = apiConfig.apiKey || localStorage.getItem('nvidia_api_key') || '';
-    if (apiKey) {
-      showToast(`Asking ${bot} for BuildSmart milestones...`, 'info');
-      try {
-        const res = await fetch('/api/chat', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            endpoint: 'https://integrate.api.nvidia.com/v1/chat/completions',
-  
-            payload: {
-              model: localStorage.getItem('nvidia_model') || 'meta/llama-3.3-70b-instruct',
-              stream: false,
-              messages: [
-                { role: 'system', content: 'Return 4 short concrete action steps separated cleanly on new lines (no numbering prefixes needed) for BuildSmart Systems Kenya (KES pricing, Cloudflare Pages, Paystack, WhatsApp +254740692214).' },
-                { role: 'user', content: `Goal: ${title}\nPlatform: ${platform}\nFinish line: ${finish}` }
-              ]
-            }
-          })
-        });
-        const data = await res.json();
-        const text = data.choices?.[0]?.message?.content || '';
-        const aiSteps = text.split(/\r?\n/).map(s => s.replace(/^[-*\d.)\s]+/, '').trim()).filter(Boolean).slice(0, 5);
-        if (aiSteps.length > 0) parsedMilestones = aiSteps;
-      } catch (e) { /* keep default steps */ }
-    }
+    showToast(`Asking ${bot} for BuildSmart milestones...`, 'info');
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          endpoint: 'https://integrate.api.nvidia.com/v1/chat/completions',
+          apiKey,
+          payload: {
+            model: localStorage.getItem('nvidia_model') || 'meta/llama-3.3-70b-instruct',
+            stream: false,
+            messages: [
+              { role: 'system', content: 'Return 4 short concrete action steps separated cleanly on new lines (no numbering prefixes needed) for BuildSmart Systems Kenya (KES pricing, Cloudflare Pages, Paystack, WhatsApp +254740692214).' },
+              { role: 'user', content: `Goal: ${title}\nPlatform: ${platform}\nFinish line: ${finish}` }
+            ]
+          }
+        })
+      });
+      const data = await res.json();
+      const text = data.choices?.[0]?.message?.content || '';
+      const aiSteps = text.split(/\r?\n/).map(s => s.replace(/^[-*\d.)\s]+/, '').trim()).filter(Boolean).slice(0, 5);
+      if (aiSteps.length > 0) parsedMilestones = aiSteps;
+    } catch (e) { /* keep default steps */ }
   }
 
   const goal = {
@@ -4294,19 +4296,22 @@ async function executeTerminalCmd() {
     } 
     
     if (cmd === 'repos' || cmd === 'git status') {
-      logActivity(`[${time}] Calling GitHub API for ${fullRepo} commits...`);
-      consoleEl.innerHTML += `<div style="color:var(--muted)">[${time}] Fetching recent commits for ${fullRepo}...</div>`;
-      
-      const res = await fetch(`https://api.github.com/repos/${fullRepo}/commits?per_page=3`, { headers });
-      if (!res.ok) throw new Error(`GitHub API HTTP ${res.status} (Check GitHub Token in Manage tab)`);
-      const commits = await res.json();
+      logActivity(`[${time}] Calling /api/terminal for ${fullRepo} commits...`);
+      consoleEl.innerHTML += `<div style="color:var(--muted)">[${time}] Fetching recent commits for ${fullRepo} via /api/terminal...</div>`;
+
+      const res = await fetch('/api/terminal', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'repos', repo: fullRepo, githubToken: token })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) throw new Error(data.error || `Terminal GitHub HTTP ${res.status}`);
+      const commits = data.commits || [];
 
       let output = `Repository: ${fullRepo}\nBranch: main\nRecent Commits:\n`;
-      commits.forEach((c, idx) => {
-        const sha = c.sha.substring(0, 7);
-        const msg = c.commit.message.split('\n')[0];
-        const date = new Date(c.commit.author.date).toLocaleString();
-        output += `  [${sha}] ${msg} (${date})\n`;
+      commits.forEach(c => {
+        const date = c.date ? new Date(c.date).toLocaleString() : '';
+        output += `  [${c.sha}] ${c.message} (${date})\n`;
       });
       consoleEl.innerHTML += `<div style="margin-top:4px;color:#e2e8f0;white-space:pre-wrap;">${escHtml(output)}</div>`;
       logActivity(`Fetched ${commits.length} recent GitHub commits for ${fullRepo}`);
@@ -4314,100 +4319,45 @@ async function executeTerminalCmd() {
     
     else if (cmd === 'render health' || cmd === 'curl global-auditor-api.onrender.com/health') {
       const startTime = performance.now();
-      logActivity(`[${time}] Pinging Render API: global-auditor-api.onrender.com/health...`);
+      logActivity(`[${time}] Pinging Render API via /api/terminal...`);
       consoleEl.innerHTML += `<div style="color:var(--muted)">[${time}] Pinging https://global-auditor-api.onrender.com/health ...</div>`;
 
-      const res = await fetch('https://global-auditor-api.onrender.com/health');
-      const latency = Math.round(performance.now() - startTime);
-      const json = await res.json();
-
-      const output = `HTTP/1.1 ${res.status} ${res.statusText}\nLatency: ${latency}ms\nResponse Body:\n${JSON.stringify(json, null, 2)}`;
+      const res = await fetch('/api/terminal', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'render_health' })
+      });
+      const termData = await res.json().catch(() => ({}));
+      const latency = termData.latencyMs || Math.round(performance.now() - startTime);
+      const output = `HTTP/1.1 ${termData.status || res.status} ${termData.statusText || ''}\nLatency: ${latency}ms\nResponse Body:\n${JSON.stringify(termData.data || termData, null, 2)}`;
       consoleEl.innerHTML += `<div style="margin-top:4px;color:var(--green);white-space:pre-wrap;">${escHtml(output)}</div>`;
-      logActivity(`Render API health check: Status ${res.status} (${latency}ms)`);
+      logActivity(`Render API health check: Status ${termData.status || res.status} (${latency}ms)`);
     } 
     
     else if (cmd.startsWith('build:') || cmd.startsWith('update:') || cmd.startsWith('fix:')) {
-      if (!token) {
-        throw new Error('GitHub Personal Access Token is required in Manage tab for live repository pushes.');
-      }
-      if (!apiKey) {
-        throw new Error('NVIDIA NIM API Key is required in Manage tab for AI code generation.');
-      }
-
       const instructions = cmd.replace(/^(build:|update:|fix:)/i, '').trim();
-      logActivity(`[${time}] Fetching ${filePath} from ${fullRepo}...`);
-      consoleEl.innerHTML += `<div style="color:var(--muted)">[${time}] Downloading ${filePath} from GitHub repository...</div>`;
+      logActivity(`[${time}] Executing /api/terminal build on ${fullRepo}/${filePath}...`);
+      consoleEl.innerHTML += `<div style="color:var(--muted)">[${time}] Fetching ${filePath}, running AI edit (${model}), and committing via /api/terminal...</div>`;
 
-      // 1. Fetch file content from GitHub
-      const fileRes = await fetch(`https://api.github.com/repos/${fullRepo}/contents/${filePath}`, { headers });
-      if (!fileRes.ok) throw new Error(`Failed to fetch file ${filePath} from GitHub (HTTP ${fileRes.status})`);
-      const fileData = await fileRes.json();
-      const originalContent = atob(fileData.content.replace(/\n/g, ''));
-      const fileSha = fileData.sha;
-
-      logActivity(`[${time}] Sending file content & prompt to NVIDIA NIM via /api/chat...`);
-      consoleEl.innerHTML += `<div style="color:var(--muted)">[${time}] Requesting NVIDIA NIM (${model}) to apply edit: "${instructions}"...</div>`;
-
-      // 2. Call NVIDIA NIM via /api/chat proxy
-      const prompt = `You are an expert software engineer. Given the following source code for "${filePath}", update it according to these instructions: "${instructions}". Return ONLY the complete, updated raw source code without markdown code fences or conversational text.`;
-
-      const aiRes = await fetch('/api/chat', {
+      const res = await fetch('/api/terminal', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          endpoint: 'https://integrate.api.nvidia.com/v1/chat/completions',
-
-          payload: {
-            model,
-            stream: false,
-            messages: [
-              { role: 'system', content: 'You are an expert coding assistant. Output raw updated code only.' },
-              { role: 'user', content: `Source code:\n${originalContent}\n\nInstructions: ${prompt}` }
-            ]
-          }
+          action: 'build',
+          repo: fullRepo,
+          filePath,
+          instructions,
+          model,
+          githubToken: token,
+          apiKey
         })
       });
-
-      const aiJson = await aiRes.json();
-      const updatedCode = aiJson.choices?.[0]?.message?.content || aiJson.error;
-      if (!updatedCode || aiJson.error) {
-        throw new Error(aiJson.error || 'NVIDIA NIM failed to generate code update');
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || `Terminal build failed (HTTP ${res.status})`);
       }
 
-      // Clean up markdown fences if model included them
-      let cleanCode = updatedCode.trim();
-      if (cleanCode.startsWith('```')) {
-        cleanCode = cleanCode.replace(/^```[a-z]*\n?/i, '').replace(/```$/, '').trim();
-      }
-
-      logActivity(`[${time}] Committing updated ${filePath} to GitHub (PUT)...`);
-      consoleEl.innerHTML += `<div style="color:var(--muted)">[${time}] Committing and pushing updated ${filePath} to GitHub main branch...</div>`;
-
-      // 3. Commit & push back to GitHub via Contents API
-      const encodedContent = btoa(unescape(encodeURIComponent(cleanCode)));
-      const commitRes = await fetch(`https://api.github.com/repos/${fullRepo}/contents/${filePath}`, {
-        method: 'PUT',
-        headers: {
-          'Accept': 'application/vnd.github.v3+json',
-          'Authorization': `token ${token}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          message: `Build: ${instructions}`,
-          content: encodedContent,
-          sha: fileSha,
-          branch: 'main'
-        })
-      });
-
-      if (!commitRes.ok) {
-        const errJson = await commitRes.json();
-        throw new Error(`GitHub commit failed: ${errJson.message || commitRes.status}`);
-      }
-
-      const commitData = await commitRes.json();
-      const newSha = commitData.commit.sha.substring(0, 7);
-
+      const newSha = data.sha || '';
       const successMsg = `[${time}] ✓ Successfully committed SHA ${newSha} to main on ${fullRepo}.\nCloudflare Pages auto-deploy triggered for ${filePath}.`;
       consoleEl.innerHTML += `<div style="margin-top:4px;color:var(--green);white-space:pre-wrap;">${escHtml(successMsg)}</div>`;
       logActivity(`Pushed update to GitHub: SHA ${newSha} (${filePath})`);
@@ -4766,12 +4716,6 @@ async function probeCloudflareFleet() {
   const cfApiToken = apiConfig.cfApiToken || localStorage.getItem('cf_api_token') || '';
   const cfAccountId = apiConfig.cfAccountId || localStorage.getItem('cf_account_id') || '';
 
-  if (!cfApiToken || !cfAccountId) {
-    fleetEl.innerHTML = `<span style="color:var(--amber);">Cloudflare tokens not configured in Manage tab &mdash; showing registered fleet URLs:</span> ` +
-      cachedPlatforms.map(p => `<a href="https://${escHtml(p.domain)}" target="_blank" rel="noopener noreferrer" style="color:var(--cyan);margin-right:10px;">${escHtml(p.domain)}</a>`).join('');
-    return;
-  }
-
   fleetEl.textContent = 'Checking Cloudflare Pages domain statuses via /api/cf-deploy...';
   try {
     const res = await fetch('/api/cf-deploy', {
@@ -4803,11 +4747,6 @@ async function triggerHubWorkflow(workflowName) {
   const outEl = document.getElementById('ph-workflow-result');
   const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
   const githubToken = apiConfig.githubToken || localStorage.getItem('github-token') || '';
-  if (!githubToken) {
-    if (outEl) outEl.innerHTML = '<span style="color:var(--amber)">Add your GitHub Personal Access Token in Manage tab to dispatch GitHub Actions workflows.</span>';
-    showToast('GitHub token required in Manage tab', 'error');
-    return;
-  }
   if (outEl) outEl.textContent = `Triggering ${workflowName} workflow...`;
   try {
     let dispatched = false;
@@ -4827,7 +4766,7 @@ async function triggerHubWorkflow(workflowName) {
       console.warn('API error in triggerHubWorkflow, trying direct dispatch:', e.message);
     }
 
-    if (!dispatched) {
+    if (!dispatched && githubToken) {
       const targetRepo = (workflowName === 'report-gen' || workflowName === 'autonomous-bots' || workflowName === 'social-pilot-3x' || workflowName === 'lead-qa-pipeline') ? 'WORKAREA' : 'auditor-automations';
       const directRes = await fetch(
         `https://api.github.com/repos/bldsmartkenya-ctrl/${targetRepo}/actions/workflows/${workflowName}.yml/dispatches`,
@@ -5067,18 +5006,20 @@ function deleteLead(leadId) {
 async function syncLeadsFromGitHub() {
   const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
   const token = apiConfig.githubToken || localStorage.getItem('github-token') || '';
-  if (!token) {
-    showToast('Add GitHub Token in Manage tab to sync WORKAREA state', 'info');
-    renderLeadLog();
-    return;
-  }
   try {
-    const res = await fetch('https://api.github.com/repos/bldsmartkenya-ctrl/WORKAREA/contents/agent-os-state.json', {
-      headers: { 'Accept': 'application/vnd.github.v3+json', 'Authorization': 'token ' + token }
+    const res = await fetch('/api/terminal', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'check_file',
+        repo: 'bldsmartkenya-ctrl/WORKAREA',
+        filePath: 'agent-os-state.json',
+        githubToken: token
+      })
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
-    if (data.content) {
+    if (data.hasContent) {
       showToast('Connected to GitHub WORKAREA state', 'success');
     }
   } catch (err) {
@@ -5207,7 +5148,7 @@ function renderSocialConnections() {
         </div>
         <div class="pro-field" style="margin:0;">
           <label for="social-fb-page-token">Page Access Token</label>
-          <input type="password" id="social-fb-page-token" class="pro-input" value="${escHtml(c.pageToken || '')}" placeholder="EAA... (Optional)">
+          <input type="password" id="social-fb-page-token" name="fb_page_access_token" autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-form-type="other" class="pro-input" value="${escHtml(c.pageToken || '')}" placeholder="EAA... (Optional)">
         </div>
       </div>
     ` : '';
@@ -5364,7 +5305,7 @@ async function generateCampaign() {
   const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
   const apiKey = apiConfig.apiKey || localStorage.getItem('nvidia_api_key') || '';
 
-  if (apiKey && draftEl) {
+  if (draftEl) {
     draftEl.value = 'Generating tailored copy with NVIDIA NIM...';
     try {
       const res = await fetch('/api/chat', {
@@ -5372,7 +5313,7 @@ async function generateCampaign() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           endpoint: 'https://integrate.api.nvidia.com/v1/chat/completions',
-
+          apiKey,
           payload: {
             model: localStorage.getItem('nvidia_model') || 'meta/llama-3.3-70b-instruct',
             stream: false,
@@ -5443,16 +5384,12 @@ function copyQueuedSocialPost(idx) {
 async function triggerWorkareaWorkflow(workflowKey) {
   const apiConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.apiConfig) || '{}');
   const githubToken = apiConfig.githubToken || localStorage.getItem('github-token') || '';
-  if (!githubToken) {
-    showToast('Add your GitHub Token in Manage tab to trigger cloud workflows', 'error');
-    return;
-  }
   showToast(`Dispatching ${workflowKey} workflow on GitHub Actions...`, 'info');
   try {
     let dispatched = false;
     let runUrl = `https://github.com/bldsmartkenya-ctrl/WORKAREA/actions/workflows/${workflowKey}.yml`;
 
-    // 1. Try server-side /api/run-workflow first
+    // 1. Try server-side /api/run-workflow first (uses Cloudflare env.GITHUB_TOKEN automatically)
     try {
       const res = await fetch('/api/run-workflow', {
         method: 'POST',
@@ -5468,15 +5405,18 @@ async function triggerWorkareaWorkflow(workflowKey) {
         dispatched = true;
         if (data.run_url) runUrl = data.run_url;
       } else if (!res.ok) {
-        console.warn('Backend returned non-OK, attempting direct GitHub dispatch fallback:', data.error || res.status);
+        console.warn('Backend returned error:', data.error || res.status);
+        if (!githubToken) {
+          throw new Error(data.error || `Workflow HTTP ${res.status}`);
+        }
       }
     } catch (apiErr) {
+      if (!githubToken) throw apiErr;
       console.warn('Backend fetch failed, attempting direct GitHub dispatch fallback:', apiErr.message);
     }
 
-    // 2. Direct GitHub Actions dispatch fallback:
-    // If workarea.pages.dev has not rebuilt yet or returned 422, dispatch directly with clean { ref: 'main' }
-    if (!dispatched) {
+    // 2. Direct GitHub Actions dispatch fallback (only if user supplied a local override token)
+    if (!dispatched && githubToken) {
       const directRes = await fetch(
         `https://api.github.com/repos/bldsmartkenya-ctrl/WORKAREA/actions/workflows/${workflowKey}.yml/dispatches`,
         {
@@ -5662,13 +5602,13 @@ async function runMastermindRound() {
   }
 
   async function askBotStep(botName, sysPrompt, userMsg, fallbackText) {
-    if (!apiKey) return fallbackText;
     try {
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           endpoint: 'https://integrate.api.nvidia.com/v1/chat/completions',
+          apiKey,
           payload: {
             model,
             stream: false,
@@ -6483,6 +6423,15 @@ function stopLiveVoiceSession(keepStatus = false) {
     setLiveVoiceStatus('Ready', '');
   }
 }
+
+window.addEventListener('DOMContentLoaded', () => {
+  setTimeout(() => {
+    const ci = document.getElementById('chat-input');
+    if (ci && document.activeElement !== ci) {
+      ci.value = '';
+    }
+  }, 150);
+});
 
 window.addEventListener('beforeunload', () => {
   if (liveWs) stopLiveVoiceSession(true);

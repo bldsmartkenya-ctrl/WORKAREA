@@ -130,8 +130,8 @@ export async function onRequestPost({ request, env = {} }) {
       ? rawEngine
       : 'nvidia/nemotron-3.5-super-vl-120b-a12b';
 
-    const nvidiaKey = String(body.nvidiaApiKey || (!wantsGemini ? body.apiKey : '') || env.NVIDIA_API_KEY || '').trim();
-    const geminiKey = String(body.geminiApiKey || (wantsGemini ? body.apiKey : '') || env.GEMINI_API_KEY || '').trim();
+    const nvidiaKey = (body.nvidiaApiKey || body.nvidiaKey || (!wantsGemini ? body.apiKey : '') || env.NVIDIA_API_KEY || '').trim();
+    const geminiKey = (body.geminiApiKey || (wantsGemini ? body.apiKey : '') || env.GEMINI_API_KEY || '').trim();
 
     if (!nvidiaKey && !geminiKey) {
       return new Response(JSON.stringify({

@@ -1,6 +1,20 @@
 {
   "posts": [
     {
+      "id": "auto_facebook_1798850389014_0",
+      "platform": "GariSmart",
+      "channel": "facebook",
+      "content": "📌 GariSmart — Instant Verified Checks in Kenya\n\nSkip guesswork on KRA CRSP import duty & 8-year KEBS KS 1515:2000 checks. Get your KES 10,000 White-Label Funnel Activation before paying or signing.\n\n👉 Live tool: https://gari-smart.pages.dev\n💬 Custom agency setup / WhatsApp desk: +254 740 692 214\n\n#BuildSmartKenya #KenyaBusiness #Nairobi",
+      "link": "https://gari-smart.pages.dev",
+      "status": "published",
+      "generatedBy": "Social Pilot",
+      "createdAt": "2027-01-02T00:39:49.014Z",
+      "publishedAt": "2027-01-02T00:39:49.505Z",
+      "publishMethod": "webhook",
+      "externalPostId": "wh_1798850389505",
+      "slot": "2027-01-02_0700"
+    },
+    {
       "id": "chain_fb_1798828961528",
       "platform": "LeaseShield Kenya",
       "channel": "facebook",
@@ -35,7 +49,8 @@
       "status": "queued",
       "generatedBy": "Caspian Master Chain (Writer + Social Pilot)",
       "createdAt": "2027-01-01T18:42:41.528Z",
-      "publishedAt": null
+      "publishedAt": null,
+      "lastAttemptError": "Authenticating with OAuth 2.0 Application-Only is forbidden for this endpoint.  Supported authentication types are [OAuth 1.0a User Context, OAuth 2.0 User Context]."
     },
     {
       "id": "chain_tiktok_1798828955992",
@@ -43,10 +58,13 @@
       "channel": "tiktok",
       "content": "In Kenya right now, commercial tenancy review, CAM service charge & escalation cap audits can save you hundreds of thousands of shillings. Run an instant check on LeaseShield Kenya for only 500 bob via M-Pesa, or WhatsApp zero seven four zero, six nine two, two one four today.",
       "link": "https://lease-dxh.pages.dev",
-      "status": "queued",
+      "status": "published",
       "generatedBy": "Video Factory (Master Chain)",
       "createdAt": "2027-01-01T18:42:35.992Z",
-      "publishedAt": null
+      "publishedAt": "2027-01-02T00:39:50.034Z",
+      "publishMethod": "webhook",
+      "externalPostId": "wh_1798850390034",
+      "slot": "2027-01-02_0700"
     },
     {
       "id": "auto_facebook_1798828770003_0",
@@ -326,13 +344,14 @@
       "slot": "2026-12-31_0700"
     }
   ],
-  "totalQueued": 5,
-  "totalPublished": 21,
-  "lastGenerated": "2027-01-01T18:42:41.528Z",
+  "totalQueued": 4,
+  "totalPublished": 23,
+  "lastGenerated": "2027-01-02T00:39:49.014Z",
   "lastPublishedSlots": [
+    "2027-01-02_0700",
     "2027-01-01_1800",
     "2026-12-31_1200",
     "2026-12-31_0700"
   ],
-  "lastPublishAttempt": "2027-01-01T20:17:03.698Z"
+  "lastPublishAttempt": "2027-01-02T00:39:50.034Z"
 }

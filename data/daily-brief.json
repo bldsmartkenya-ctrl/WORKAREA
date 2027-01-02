@@ -1,5 +1,5 @@
 {
-  "date": "2027-01-01",
+  "date": "2027-01-02",
   "principal": "BuildSmart Systems team",
   "location": "Nairobi / Kiambu, Kenya",
   "summary": "All 5 BuildSmart Systems properties are live on Cloudflare Pages. Render API (global-auditor-api.onrender.com) is configured for KES 500 instant Paystack audits and webhook lead logging.",
@@ -9,7 +9,7 @@
     "Activate KES 10,000 Funnels & KES 2,000/mo Care Plans"
   ],
   "autonomous_status": {
-    "lastBotChainRun": "2027-01-01T18:35:13.509Z",
+    "lastBotChainRun": "2027-01-02T00:39:48.958Z",
     "tasksProcessedLastRun": 0,
     "handoffsCreated": [],
     "socialPostsQueuedFromHandoffs": [],
@@ -40,19 +40,22 @@
         "status": "timeout"
       }
     ],
-    "lastSocialRun": "2027-01-01T18:42:41.528Z",
-    "lastSocialSlot": "1800 EAT",
+    "lastSocialRun": "2027-01-02T00:39:50.035Z",
+    "lastSocialSlot": "07:00 EAT (Morning)",
     "publishedInLastWave": 2,
-    "queuedRemaining": 6,
-    "totalPublishedAllTime": 20,
+    "queuedRemaining": 4,
+    "totalPublishedAllTime": 23,
     "activeClientSites": 10,
     "configuredChannels": {
       "facebook": false,
-      "linkedin": false,
-      "x": false,
+      "linkedin": true,
+      "x": true,
       "webhook": true
     },
-    "lastSocialErrors": [],
+    "lastSocialErrors": [
+      "linkedin: Invalid access token",
+      "x: Authenticating with OAuth 2.0 Application-Only is forbidden for this endpoint.  Supported authentication types are [OAuth 1.0a User Context, OAuth 2.0 User Context]."
+    ],
     "lastChainRunId": "chain_1798828915016"
   },
   "qa_health": {

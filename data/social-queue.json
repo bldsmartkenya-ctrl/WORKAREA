@@ -1,6 +1,54 @@
 {
   "posts": [
     {
+      "id": "chain_fb_1798872535257",
+      "platform": "GariSmart Kenya",
+      "channel": "facebook",
+      "content": "📌 GariSmart Kenya — Kenya Market Alert (2027-01-02)\n\nKRA Current Retail Selling Price (CRSP) depreciation schedule applied with 25% import duty, tiered excise duty, 16% VAT, 2.5% IDF, and 2% RDL under KEBS 8-year age cap.\n\nGet your instant KES 500 verification audit (Paystack M-Pesa/Card) or launch a KES 10,000 branded client funnel.\n\n👉 Live tool: https://gari-smart.pages.dev\n💬 WhatsApp Desk: +254 740 692 214\n\n#BuildSmartKenya #NairobiBusiness #Kenya",
+      "link": "https://gari-smart.pages.dev",
+      "video_url": "https://raw.githubusercontent.com/bldsmartkenya-ctrl/WORKAREA/main/media/tiktok-latest.mp4?t=1798872508474",
+      "status": "published",
+      "generatedBy": "Caspian Master Chain (Writer + Social Pilot)",
+      "createdAt": "2027-01-02T06:48:55.257Z",
+      "publishedAt": "2027-01-02T06:48:55.257Z",
+      "publishMethod": "webhook"
+    },
+    {
+      "id": "chain_li_1798872535258",
+      "platform": "GariSmart Kenya",
+      "channel": "linkedin",
+      "content": "Kenyan operators in KRA Vehicle Import Duty: KRA Current Retail Selling Price (CRSP) depreciation schedule applied with 25% import duty, tiered excise duty, 16% VAT, 2.5% IDF, and 2% RDL under KEBS 8-year age cap.\n\nGariSmart Kenya delivers instant KES 500 verification audits and KES 8,000-15,000 B2B trial bundles with a KES 2,000/mo care plan.\n\nRun a live check: https://gari-smart.pages.dev\nWhatsApp: +254 740 692 214",
+      "link": "https://gari-smart.pages.dev",
+      "video_url": "https://raw.githubusercontent.com/bldsmartkenya-ctrl/WORKAREA/main/media/tiktok-latest.mp4?t=1798872508474",
+      "status": "published",
+      "generatedBy": "Caspian Master Chain (Writer + Social Pilot)",
+      "createdAt": "2027-01-02T06:48:55.257Z",
+      "publishedAt": "2027-01-02T06:48:55.257Z",
+      "publishMethod": "webhook"
+    },
+    {
+      "id": "chain_x_1798872535259",
+      "platform": "GariSmart Kenya",
+      "channel": "x",
+      "content": "GariSmart Kenya: Instant KRA Vehicle Import Duty audit for KES 500 via M-Pesa/Paystack. Live at https://gari-smart.pages.dev | WhatsApp +254 740 692 214 #BuildSmartKenya",
+      "link": "https://gari-smart.pages.dev",
+      "status": "queued",
+      "generatedBy": "Caspian Master Chain (Writer + Social Pilot)",
+      "createdAt": "2027-01-02T06:48:55.257Z",
+      "publishedAt": null
+    },
+    {
+      "id": "chain_tiktok_1798872530400",
+      "platform": "GariSmart Kenya",
+      "channel": "tiktok",
+      "content": "In Kenya right now, KRA CRSP duty valuation & 8-year KEBS KS 1515:2000 import checks can save you hundreds of thousands of shillings. Run an instant check on GariSmart Kenya for only 500 bob via M-Pesa, or WhatsApp zero seven four zero, six nine two, two one four today.",
+      "link": "https://gari-smart.pages.dev",
+      "status": "queued",
+      "generatedBy": "Video Factory (Master Chain)",
+      "createdAt": "2027-01-02T06:48:50.400Z",
+      "publishedAt": null
+    },
+    {
       "id": "chain_fb_1798851056940",
       "platform": "BuildSmart Kenya",
       "channel": "facebook",
@@ -403,14 +451,14 @@
       "slot": "2026-12-31_0700"
     }
   ],
-  "totalQueued": 7,
-  "totalPublished": 25,
-  "lastGenerated": "2027-01-02T00:50:56.940Z",
+  "totalQueued": 9,
+  "totalPublished": 27,
+  "lastGenerated": "2027-01-02T06:48:55.257Z",
   "lastPublishedSlots": [
     "2027-01-02_0700",
     "2027-01-01_1800",
     "2026-12-31_1200",
     "2026-12-31_0700"
   ],
-  "lastPublishAttempt": "2027-01-02T00:50:56.940Z"
+  "lastPublishAttempt": "2027-01-02T06:48:55.257Z"
 }

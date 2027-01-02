@@ -40,11 +40,11 @@
         "status": "timeout"
       }
     ],
-    "lastSocialRun": "2027-01-02T00:50:56.940Z",
+    "lastSocialRun": "2027-01-02T06:48:55.257Z",
     "lastSocialSlot": "0700 EAT",
     "publishedInLastWave": 2,
-    "queuedRemaining": 7,
-    "totalPublishedAllTime": 25,
+    "queuedRemaining": 9,
+    "totalPublishedAllTime": 27,
     "activeClientSites": 10,
     "configuredChannels": {
       "facebook": false,
@@ -53,7 +53,7 @@
       "webhook": true
     },
     "lastSocialErrors": [],
-    "lastChainRunId": "chain_1798851011307"
+    "lastChainRunId": "chain_1798872483982"
   },
   "qa_health": {
     "checkedAt": "2027-01-02T01:30:08.320Z",
@@ -83,7 +83,7 @@
     "topSummary": "Here are 3 high-pain, document-fee audit niches directly inspired by the overcharge posts, designed to slot into your existing AI document auditor framework:\n\n### 1. Cloud & AI Platform Invoice Anomaly Auditor\n- **Target Buyer:** SMBs, freelancers, and startup"
   },
   "master_chain_stage1": {
-    "checkedAt": "2027-01-02T00:50:12.253Z",
+    "checkedAt": "2027-01-02T06:48:05.029Z",
     "online": 6,
     "total": 6,
     "platforms": [
@@ -94,7 +94,7 @@
         "isRender": false,
         "status": 200,
         "ok": true,
-        "latencyMs": 130
+        "latencyMs": 178
       },
       {
         "id": "garismart",
@@ -103,7 +103,7 @@
         "isRender": false,
         "status": 200,
         "ok": true,
-        "latencyMs": 87
+        "latencyMs": 129
       },
       {
         "id": "freightcheck",
@@ -112,7 +112,7 @@
         "isRender": false,
         "status": 200,
         "ok": true,
-        "latencyMs": 114
+        "latencyMs": 208
       },
       {
         "id": "shambashield",
@@ -121,7 +121,7 @@
         "isRender": false,
         "status": 200,
         "ok": true,
-        "latencyMs": 99
+        "latencyMs": 158
       },
       {
         "id": "leaseshield",
@@ -130,7 +130,7 @@
         "isRender": false,
         "status": 200,
         "ok": true,
-        "latencyMs": 109
+        "latencyMs": 207
       },
       {
         "id": "render-auditor",
@@ -139,7 +139,7 @@
         "isRender": true,
         "status": 200,
         "ok": true,
-        "latencyMs": 127,
+        "latencyMs": 510,
         "detail": {
           "status": "ok",
           "endpoints": [

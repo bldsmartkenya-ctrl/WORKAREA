@@ -83,7 +83,7 @@ fs.mkdirSync('/tmp/runner', { recursive: true });
 for (const repo of repos) {
   const dir = '/tmp/runner/' + repo;
   try {
-    execSync(`git clone https://x-access-token:${process.env.GH_TOKEN}@https://github.com{repo}.git ${dir}`, { stdio: 'inherit' });
+    execSync(`git clone https://x-access-token:${process.env.GH_TOKEN}@github.com/bldsmartkenya-ctrl/${repo}.git ${dir}`, { stdio: 'inherit' });
     const helperPath = path.join(dir, 'functions/api/_gemini.ts');
     if (fs.existsSync(path.dirname(helperPath))) {
       fs.writeFileSync(helperPath, JSON_SAFE_HELPER, 'utf8');
@@ -96,7 +96,7 @@ for (const repo of repos) {
   }
 }
 
-const liveUrls = ['https://pages.dev', 'https://pages.dev', 'https://pages.dev', 'https://pages.dev', 'https://pages.dev'];
+const liveUrls = ["https://buildsmart-kenya.pages.dev","https://gari-smart.pages.dev","https://freight-61x.pages.dev","https://shambashield.pages.dev","https://lease-dxh.pages.dev"];
 const liveChecks = [];
 for (const url of liveUrls) {
   try {

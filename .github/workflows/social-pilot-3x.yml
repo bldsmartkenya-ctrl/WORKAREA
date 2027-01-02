@@ -3,7 +3,7 @@ name: Social Pilot 3x Daily (07:00, 12:00, 18:00 EAT)
 on:
   schedule:
     # 07:00 EAT = 04:00 UTC | 12:00 EAT = 09:00 UTC | 18:00 EAT = 15:00 UTC
-    - cron: '0 4,9,15 * * *'
+    - cron: '0 4,7,10,13,16 * * *'
   workflow_dispatch:
     inputs:
       task:
@@ -26,13 +26,17 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Setup edge-tts & FFmpeg Video Renderer
+      - name: Setup FFmpeg
         run: |
-          pip install edge-tts
           sudo apt-get update
-          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          sudo apt-get install -y ffmpeg
 
-      - name: Generate & Publish 3x/Day Social Wave + Caspian Health Watch
+      - name: Render Dynamic Card
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/render-dynamic-card.mjs
+
+      - name: Generate & Publish Social Wave
         env:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -46,7 +50,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: node scripts/caspian-autonomous-watch.mjs
+        run: IMAGE_URL=$(cat /tmp/latest_card_url.txt) node scripts/social-autoposter.js
 
       - name: Commit social queue, tasks, market intel, TikTok video & daily brief
         run: |

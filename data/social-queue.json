@@ -35,7 +35,8 @@
       "status": "queued",
       "generatedBy": "Caspian Master Chain (Writer + Social Pilot)",
       "createdAt": "2027-01-02T06:48:55.257Z",
-      "publishedAt": null
+      "publishedAt": null,
+      "lastAttemptError": "Authenticating with OAuth 2.0 Application-Only is forbidden for this endpoint.  Supported authentication types are [OAuth 1.0a User Context, OAuth 2.0 User Context]."
     },
     {
       "id": "chain_tiktok_1798872530400",
@@ -43,10 +44,13 @@
       "channel": "tiktok",
       "content": "In Kenya right now, KRA CRSP duty valuation & 8-year KEBS KS 1515:2000 import checks can save you hundreds of thousands of shillings. Run an instant check on GariSmart Kenya for only 500 bob via M-Pesa, or WhatsApp zero seven four zero, six nine two, two one four today.",
       "link": "https://gari-smart.pages.dev",
-      "status": "queued",
+      "status": "published",
       "generatedBy": "Video Factory (Master Chain)",
       "createdAt": "2027-01-02T06:48:50.400Z",
-      "publishedAt": null
+      "publishedAt": "2027-01-02T08:48:27.116Z",
+      "publishMethod": "webhook",
+      "externalPostId": "wh_1798879707116",
+      "slot": "2027-01-02_1200"
     },
     {
       "id": "chain_fb_1798851056940",
@@ -102,10 +106,13 @@
       "channel": "facebook",
       "content": "📌 FreightCheck — Instant Verified Checks in Kenya\n\nSkip guesswork on Mombasa port clearing, CFS storage & cargo VAT estimates. Get your KES 2,000/mo Care Plan before paying or signing.\n\n👉 Live tool: https://freight-61x.pages.dev\n💬 Custom agency setup / WhatsApp desk: +254 740 692 214\n\n#BuildSmartKenya #KenyaBusiness #Nairobi",
       "link": "https://freight-61x.pages.dev",
-      "status": "queued",
+      "status": "published",
       "generatedBy": "Social Pilot",
       "createdAt": "2027-01-02T00:45:39.185Z",
-      "publishedAt": null
+      "publishedAt": "2027-01-02T08:48:26.581Z",
+      "publishMethod": "webhook",
+      "externalPostId": "wh_1798879706581",
+      "slot": "2027-01-02_1200"
     },
     {
       "id": "auto_facebook_1798850389014_0",
@@ -451,14 +458,15 @@
       "slot": "2026-12-31_0700"
     }
   ],
-  "totalQueued": 9,
-  "totalPublished": 27,
-  "lastGenerated": "2027-01-02T06:48:55.257Z",
+  "totalQueued": 7,
+  "totalPublished": 29,
+  "lastGenerated": "2027-01-02T08:48:25.998Z",
   "lastPublishedSlots": [
+    "2027-01-02_1200",
     "2027-01-02_0700",
     "2027-01-01_1800",
     "2026-12-31_1200",
     "2026-12-31_0700"
   ],
-  "lastPublishAttempt": "2027-01-02T06:48:55.257Z"
+  "lastPublishAttempt": "2027-01-02T08:48:27.116Z"
 }

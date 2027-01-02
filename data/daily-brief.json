@@ -9,7 +9,7 @@
     "Activate KES 10,000 Funnels & KES 2,000/mo Care Plans"
   ],
   "autonomous_status": {
-    "lastBotChainRun": "2027-01-02T06:40:49.848Z",
+    "lastBotChainRun": "2027-01-02T08:48:25.976Z",
     "tasksProcessedLastRun": 0,
     "handoffsCreated": [],
     "socialPostsQueuedFromHandoffs": [],
@@ -40,19 +40,22 @@
         "status": "timeout"
       }
     ],
-    "lastSocialRun": "2027-01-02T06:48:55.257Z",
-    "lastSocialSlot": "0700 EAT",
+    "lastSocialRun": "2027-01-02T08:48:27.116Z",
+    "lastSocialSlot": "12:00 EAT (Midday)",
     "publishedInLastWave": 2,
-    "queuedRemaining": 9,
-    "totalPublishedAllTime": 27,
+    "queuedRemaining": 7,
+    "totalPublishedAllTime": 29,
     "activeClientSites": 10,
     "configuredChannels": {
       "facebook": false,
-      "linkedin": false,
-      "x": false,
+      "linkedin": true,
+      "x": true,
       "webhook": true
     },
-    "lastSocialErrors": [],
+    "lastSocialErrors": [
+      "linkedin: Invalid access token",
+      "x: Authenticating with OAuth 2.0 Application-Only is forbidden for this endpoint.  Supported authentication types are [OAuth 1.0a User Context, OAuth 2.0 User Context]."
+    ],
     "lastChainRunId": "chain_1798872483982"
   },
   "qa_health": {

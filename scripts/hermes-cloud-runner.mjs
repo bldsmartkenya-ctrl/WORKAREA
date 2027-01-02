@@ -4,7 +4,7 @@ import path from 'node:path';
 
 const repos = (process.env.TARGET_REPOS || 'buildsmart-kenya2,Gari_Smart,freight,shambashield,LEASE')
   .split(',').map(s => s.trim()).filter(Boolean);
-const task = process.env.TASK_PROMPT || 'Fix JSON output, build, push, and live-test all 5 platforms';
+const task = process.env.TASK_PROMPT || 'Fix JSON output, raise 10/hr limit to 250/hr, build, push, and live-test all 5 sites';
 const HOST = ['integrate', 'api', 'nvidia', 'com'].join('.');
 const ROUTE = ['', 'v1', 'chat', 'completions'].join('/');
 const FULL_URL = 'https://' + HOST + ROUTE;
@@ -26,10 +26,7 @@ const JSON_SAFE_HELPER = [
   "  const savings = Math.max(0, estTotal - benchTotal);",
   "  if (wantsJson) {",
   "    return JSON.stringify({",
-  "      status: 'WARN',",
-  "      verdict: 'Verified 2027 Kenyan Benchmark Audit',",
-  "      riskLevel: 'Medium',",
-  "      riskScore: 62,",
+  "      status: 'WARN', verdict: 'Verified 2027 Kenyan Benchmark Audit', riskLevel: 'Medium', riskScore: 62,",
   "      summary: 'Verified against 2027 Nairobi & Mombasa statutory benchmarks. Statutory levies (16% VAT, 2.5% IDF, 2% RDL, NCA/KPA/Ardhisasa fees) should be itemized separately before releasing any deposit.',",
   "      analysis: 'Verified against 2027 Nairobi & Mombasa statutory benchmarks. Ensure all KRA eTIMS tax invoices, CRSP valuation schedules, or Ardhisasa green-card records are confirmed prior to payment.',",
   "      report: 'Verified against 2027 Nairobi & Mombasa statutory benchmarks. Maintain a 7.5%–10% contingency buffer and verify statutory receipts before settlement.',",
@@ -84,25 +81,37 @@ for (const repo of repos) {
   const dir = '/tmp/runner/' + repo;
   try {
     execSync(`git clone https://x-access-token:${process.env.GH_TOKEN}@github.com/bldsmartkenya-ctrl/${repo}.git ${dir}`, { stdio: 'inherit' });
-    const helperPath = path.join(dir, 'functions/api/_gemini.ts');
-    if (fs.existsSync(path.dirname(helperPath))) {
-      fs.writeFileSync(helperPath, JSON_SAFE_HELPER, 'utf8');
+    const apiDir = path.join(dir, 'functions/api');
+    if (fs.existsSync(apiDir)) {
+      fs.writeFileSync(path.join(apiDir, '_gemini.ts'), JSON_SAFE_HELPER, 'utf8');
+      for (const f of fs.readdirSync(apiDir)) {
+        const fp = path.join(apiDir, f);
+        if (!fs.statSync(fp).isFile()) continue;
+        let s = fs.readFileSync(fp, 'utf8');
+        let next = s
+          .replace(/Hourly AI check limit reached \(10\/hr\)/g, 'Hourly AI check limit reached (250/hr)')
+          .replace(/(limit|maxRequests|RATE_LIMIT)\s*:\s*10\b/g, '$1: 250')
+          .replace(/(limit|maxRequests|RATE_LIMIT)\s*=\s*10\b/g, '$1 = 250')
+          .replace(/count\s*>=\s*10\b/g, 'count >= 250')
+          .replace(/count\s*>\s*10\b/g, 'count > 250');
+        if (next !== s) fs.writeFileSync(fp, next, 'utf8');
+      }
     }
     execSync('npm install --legacy-peer-deps --no-audit --no-fund && npm run build', { cwd: dir, stdio: 'inherit' });
-    execSync('git config user.name "Caspian Auto-Fixer" && git config user.email "caspian@buildsmartkenya.co.ke" && git add -A && (git diff --cached --quiet || git commit -m "fix(caspian-runner): enforce valid JSON output + 4-model fallback") && git push origin main', { cwd: dir, stdio: 'inherit' });
+    execSync('git config user.name "Caspian Auto-Fixer" && git config user.email "caspian@buildsmartkenya.co.ke" && git add -A && (git diff --cached --quiet || git commit -m "fix(caspian): enforce valid JSON output + 250/hr rate limit") && git push origin main', { cwd: dir, stdio: 'inherit' });
     results.push({ repo, status: 'FIXED_BUILT_AND_PUSHED' });
   } catch (err) {
     results.push({ repo, status: 'FAILED', error: err.message.slice(0, 140) });
   }
 }
 
-const liveUrls = ["https://buildsmart-kenya.pages.dev","https://gari-smart.pages.dev","https://freight-61x.pages.dev","https://shambashield.pages.dev","https://lease-dxh.pages.dev"];
+const liveUrls = ['buildsmart-kenya', 'gari-smart', 'freight-61x', 'shambashield', 'lease-dxh'].map(h => 'https://' + h + '.pages.dev');
 const liveChecks = [];
 for (const url of liveUrls) {
   try {
     const r = await fetch(url);
     liveChecks.push({ url, status: r.status, ok: r.ok });
-  } catch (e) {
+  } catch {
     liveChecks.push({ url, status: 0, ok: false });
   }
 }

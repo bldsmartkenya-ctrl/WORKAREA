@@ -2,15 +2,15 @@
   "version": "1.0.0",
   "schedule": "0 */6 * * *",
   "latestRun": {
-    "runId": "chain_1798828915016",
+    "runId": "chain_1798851011307",
     "trigger": "github_actions",
-    "startedAt": "2027-01-01T18:41:55.016Z",
-    "completedAt": "2027-01-01T18:42:41.969Z",
-    "durationMs": 46952,
-    "eatTime": "2027-01-01T21:41:55.017+03:00",
+    "startedAt": "2027-01-02T00:50:11.307Z",
+    "completedAt": "2027-01-02T00:50:57.557Z",
+    "durationMs": 46250,
+    "eatTime": "2027-01-02T03:50:11.307+03:00",
     "botsTotal": 20,
     "botsCompleted": 20,
-    "spotlightPlatform": "LeaseShield Kenya",
+    "spotlightPlatform": "BuildSmart Kenya",
     "stages": [
       {
         "stage": 1,
@@ -26,15 +26,15 @@
         "name": "Kenyan Market Deep Research",
         "model": "verified-baseline",
         "usedAi": false,
-        "summary": "Kenyan KRA, ArdhiSasa, KPA/CFS, Lease CAM & NCA/Solar benchmarks refreshed for 2027-01-01."
+        "summary": "Kenyan KRA, ArdhiSasa, KPA/CFS, Lease CAM & NCA/Solar benchmarks refreshed for 2027-01-02."
       },
       {
         "stage": 3,
         "name": "Content, Video & Lead Generation",
-        "spotlightPlatform": "LeaseShield Kenya",
+        "spotlightPlatform": "BuildSmart Kenya",
         "outreachReadyCount": 5,
-        "tiktokScript": "In Kenya right now, commercial tenancy review, CAM service charge & escalation cap audits can save you hundreds of thousands of shillings. Run an instant check on LeaseShield Kenya for only 500 bob via M-Pesa, or WhatsApp zero seven four zero, six nine two, two one four today.",
-        "videoUrl": "https://raw.githubusercontent.com/bldsmartkenya-ctrl/WORKAREA/main/media/tiktok-latest.mp4?t=1798828935255"
+        "tiktokScript": "In Kenya right now, contractor BOQ checks, cement/rebar pricing & solar sizing across 50 Kenyan towns can save you hundreds of thousands of shillings. Run an instant check on BuildSmart Kenya for only 500 bob via M-Pesa, or WhatsApp zero seven four zero, six nine two, two one four today.",
+        "videoUrl": "https://raw.githubusercontent.com/bldsmartkenya-ctrl/WORKAREA/main/media/tiktok-latest.mp4?t=1798851035122"
       },
       {
         "stage": 4,
@@ -51,14 +51,14 @@
         "stage": 1,
         "stageName": "Infrastructure & Revenue Sweep",
         "status": "completed",
-        "startedAt": "2027-01-01T18:41:55.018Z",
-        "finishedAt": "2027-01-01T18:41:55.019Z",
-        "durationMs": 1,
-        "outputSummary": "Initialized 4-stage sequential run (chain_1798828915016) · 32 tracked workspace tasks loaded.",
+        "startedAt": "2027-01-02T00:50:11.309Z",
+        "finishedAt": "2027-01-02T00:50:11.309Z",
+        "durationMs": 0,
+        "outputSummary": "Initialized 4-stage sequential run (chain_1798851011307) · 34 tracked workspace tasks loaded.",
         "metrics": {
-          "runId": "chain_1798828915016",
+          "runId": "chain_1798851011307",
           "trigger": "github_actions",
-          "queuedTasks": 32
+          "queuedTasks": 34
         }
       },
       {
@@ -67,14 +67,14 @@
         "stage": 1,
         "stageName": "Infrastructure & Revenue Sweep",
         "status": "completed",
-        "startedAt": "2027-01-01T18:41:55.019Z",
-        "finishedAt": "2027-01-01T18:41:55.307Z",
-        "durationMs": 288,
-        "outputSummary": "Pinged 6 endpoints: 6/6 online (avg 142ms).",
+        "startedAt": "2027-01-02T00:50:11.309Z",
+        "finishedAt": "2027-01-02T00:50:11.482Z",
+        "durationMs": 173,
+        "outputSummary": "Pinged 6 endpoints: 6/6 online (avg 111ms).",
         "metrics": {
           "online": 6,
           "total": 6,
-          "avgLatencyMs": 142,
+          "avgLatencyMs": 111,
           "failures": 0
         }
       },
@@ -84,14 +84,14 @@
         "stage": 1,
         "stageName": "Infrastructure & Revenue Sweep",
         "status": "completed",
-        "startedAt": "2027-01-01T18:41:55.307Z",
-        "finishedAt": "2027-01-01T18:41:55.539Z",
-        "durationMs": 232,
-        "outputSummary": "Inspected 6 GitHub repos (1 reachable; WORKAREA HEAD 0844a41).",
+        "startedAt": "2027-01-02T00:50:11.482Z",
+        "finishedAt": "2027-01-02T00:50:11.928Z",
+        "durationMs": 446,
+        "outputSummary": "Inspected 6 GitHub repos (1 reachable; WORKAREA HEAD 7ecc4e2).",
         "metrics": {
           "reposChecked": 6,
           "reachable": 1,
-          "latestSha": "0844a41"
+          "latestSha": "7ecc4e2"
         }
       },
       {
@@ -100,9 +100,9 @@
         "stage": 1,
         "stageName": "Infrastructure & Revenue Sweep",
         "status": "completed",
-        "startedAt": "2027-01-01T18:41:55.539Z",
-        "finishedAt": "2027-01-01T18:41:55.787Z",
-        "durationMs": 248,
+        "startedAt": "2027-01-02T00:50:11.928Z",
+        "finishedAt": "2027-01-02T00:50:12.253Z",
+        "durationMs": 325,
         "outputSummary": "Audited 10 Paystack tx (0 paid · KES 0).",
         "metrics": {
           "configured": true,
@@ -117,9 +117,9 @@
         "stage": 1,
         "stageName": "Infrastructure & Revenue Sweep",
         "status": "completed",
-        "startedAt": "2027-01-01T18:41:55.787Z",
-        "finishedAt": "2027-01-01T18:41:55.788Z",
-        "durationMs": 1,
+        "startedAt": "2027-01-02T00:50:12.253Z",
+        "finishedAt": "2027-01-02T00:50:12.253Z",
+        "durationMs": 0,
         "outputSummary": "Tracked 10 client deployments · Care Plan MRR KES 20,000/mo · Live Paystack KES 0.",
         "metrics": {
           "activeClients": 10,
@@ -133,9 +133,9 @@
         "stage": 2,
         "stageName": "Kenyan Market Deep Research",
         "status": "completed",
-        "startedAt": "2027-01-01T18:41:55.788Z",
-        "finishedAt": "2027-01-01T18:42:15.253Z",
-        "durationMs": 19465,
+        "startedAt": "2027-01-02T00:50:12.253Z",
+        "finishedAt": "2027-01-02T00:50:35.121Z",
+        "durationMs": 22868,
         "outputSummary": "Scout synthesized verified 50-town Kenyan demand signals.",
         "metrics": {
           "usedAi": false,
@@ -148,8 +148,8 @@
         "stage": 2,
         "stageName": "Kenyan Market Deep Research",
         "status": "completed",
-        "startedAt": "2027-01-01T18:42:15.253Z",
-        "finishedAt": "2027-01-01T18:42:15.253Z",
+        "startedAt": "2027-01-02T00:50:35.121Z",
+        "finishedAt": "2027-01-02T00:50:35.121Z",
         "durationMs": 0,
         "outputSummary": "KRA Current Retail Selling Price (CRSP) depreciation schedule applied with 25% import duty, tiered excise duty, 16% VAT, 2.5% IDF, and 2% RD",
         "metrics": {
@@ -165,8 +165,8 @@
         "stage": 2,
         "stageName": "Kenyan Market Deep Research",
         "status": "completed",
-        "startedAt": "2027-01-01T18:42:15.253Z",
-        "finishedAt": "2027-01-01T18:42:15.253Z",
+        "startedAt": "2027-01-02T00:50:35.121Z",
+        "finishedAt": "2027-01-02T00:50:35.121Z",
         "durationMs": 0,
         "outputSummary": "ArdhiSasa green-card/encumbrance verification, spousal & Land Control Board consent checks, and 4% urban / 2% rural stamp duty calculations.",
         "metrics": {
@@ -181,8 +181,8 @@
         "stage": 2,
         "stageName": "Kenyan Market Deep Research",
         "status": "completed",
-        "startedAt": "2027-01-01T18:42:15.253Z",
-        "finishedAt": "2027-01-01T18:42:15.253Z",
+        "startedAt": "2027-01-02T00:50:35.121Z",
+        "finishedAt": "2027-01-02T00:50:35.121Z",
         "durationMs": 0,
         "outputSummary": "Kenyan commercial leases in Westlands, Upper Hill & Kilimani carry 10-15% annual escalation and KES 180-320/sqft CAM charges requiring audit",
         "metrics": {
@@ -196,9 +196,9 @@
         "stage": 2,
         "stageName": "Kenyan Market Deep Research",
         "status": "completed",
-        "startedAt": "2027-01-01T18:42:15.253Z",
-        "finishedAt": "2027-01-01T18:42:15.254Z",
-        "durationMs": 1,
+        "startedAt": "2027-01-02T00:50:35.121Z",
+        "finishedAt": "2027-01-02T00:50:35.121Z",
+        "durationMs": 0,
         "outputSummary": "Mombasa port KPA storage free-days, CFS stripping/storage bands, and SGR Mombasa-Nairobi ICD haulage benchmarks.",
         "metrics": {
           "platform": "FreightCheck Kenya",
@@ -211,8 +211,8 @@
         "stage": 2,
         "stageName": "Kenyan Market Deep Research",
         "status": "completed",
-        "startedAt": "2027-01-01T18:42:15.254Z",
-        "finishedAt": "2027-01-01T18:42:15.255Z",
+        "startedAt": "2027-01-02T00:50:35.121Z",
+        "finishedAt": "2027-01-02T00:50:35.122Z",
         "durationMs": 1,
         "outputSummary": "Updated data/market-intel.json & data/tasks.json (Nairobi & Kiambu residential BOQ material rates and NCA levy thresholds benchmarked across...)",
         "metrics": {
@@ -226,12 +226,12 @@
         "stage": 3,
         "stageName": "Content, Video & Lead Generation",
         "status": "completed",
-        "startedAt": "2027-01-01T18:42:15.255Z",
-        "finishedAt": "2027-01-01T18:42:35.991Z",
-        "durationMs": 20736,
-        "outputSummary": "Generated Kenyan KES social posts & 15s TikTok copy for LeaseShield Kenya (+254 740 692 214).",
+        "startedAt": "2027-01-02T00:50:35.122Z",
+        "finishedAt": "2027-01-02T00:50:50.605Z",
+        "durationMs": 15483,
+        "outputSummary": "Generated Kenyan KES social posts & 15s TikTok copy for BuildSmart Kenya (+254 740 692 214).",
         "metrics": {
-          "platform": "LeaseShield Kenya",
+          "platform": "BuildSmart Kenya",
           "usedAi": false
         }
       },
@@ -241,12 +241,12 @@
         "stage": 3,
         "stageName": "Content, Video & Lead Generation",
         "status": "completed",
-        "startedAt": "2027-01-01T18:42:35.991Z",
-        "finishedAt": "2027-01-01T18:42:35.991Z",
+        "startedAt": "2027-01-02T00:50:50.605Z",
+        "finishedAt": "2027-01-02T00:50:50.605Z",
         "durationMs": 0,
-        "outputSummary": "Applied dark-slate & emerald conversion layout spec + Paystack KES 500 badge to LeaseShield Kenya campaign assets.",
+        "outputSummary": "Applied dark-slate & emerald conversion layout spec + Paystack KES 500 badge to BuildSmart Kenya campaign assets.",
         "metrics": {
-          "template": "leaseshield",
+          "template": "buildsmart",
           "palette": "#0a0f1d / #10b981"
         }
       },
@@ -256,14 +256,14 @@
         "stage": 3,
         "stageName": "Content, Video & Lead Generation",
         "status": "completed",
-        "startedAt": "2027-01-01T18:42:35.991Z",
-        "finishedAt": "2027-01-01T18:42:41.526Z",
-        "durationMs": 5535,
-        "outputSummary": "15s TikTok script ready (277 chars) · Video rendered=false.",
+        "startedAt": "2027-01-02T00:50:50.605Z",
+        "finishedAt": "2027-01-02T00:50:56.938Z",
+        "durationMs": 6333,
+        "outputSummary": "15s TikTok script ready (288 chars) · Video rendered=false.",
         "metrics": {
           "videoRendered": false,
-          "videoUrl": "https://raw.githubusercontent.com/bldsmartkenya-ctrl/WORKAREA/main/media/tiktok-latest.mp4?t=1798828935255",
-          "scriptPreview": "In Kenya right now, commercial tenancy review, CAM service charge & escalation cap audits can save y"
+          "videoUrl": "https://raw.githubusercontent.com/bldsmartkenya-ctrl/WORKAREA/main/media/tiktok-latest.mp4?t=1798851035122",
+          "scriptPreview": "In Kenya right now, contractor BOQ checks, cement/rebar pricing & solar sizing across 50 Kenyan town"
         }
       },
       {
@@ -272,13 +272,13 @@
         "stage": 3,
         "stageName": "Content, Video & Lead Generation",
         "status": "completed",
-        "startedAt": "2027-01-01T18:42:41.526Z",
-        "finishedAt": "2027-01-01T18:42:41.526Z",
+        "startedAt": "2027-01-02T00:50:56.938Z",
+        "finishedAt": "2027-01-02T00:50:56.938Z",
         "durationMs": 0,
-        "outputSummary": "Prepared 50/75-town SEO hook: \"LeaseShield Kenya: Verified Commercial Lease & CAM Audits Across 50 Kenyan Towns (KES 500)\".",
+        "outputSummary": "Prepared 50/75-town SEO hook: \"BuildSmart Kenya: Verified Construction & Solar BOQ Audits Across 50 Kenyan Towns (KES 500)\".",
         "metrics": {
           "townsTargeted": 50,
-          "headline": "LeaseShield Kenya: Verified Commercial Lease & CAM Audits Across 50 Kenyan Towns (KES 500)"
+          "headline": "BuildSmart Kenya: Verified Construction & Solar BOQ Audits Across 50 Kenyan Towns (KES 500)"
         }
       },
       {
@@ -287,12 +287,12 @@
         "stage": 3,
         "stageName": "Content, Video & Lead Generation",
         "status": "completed",
-        "startedAt": "2027-01-01T18:42:41.526Z",
-        "finishedAt": "2027-01-01T18:42:41.526Z",
+        "startedAt": "2027-01-02T00:50:56.939Z",
+        "finishedAt": "2027-01-02T00:50:56.939Z",
         "durationMs": 0,
-        "outputSummary": "Verified white-label clone blueprint for LeaseShield Kenya (KES 10,000 Funnel / KES 25k-30k Calculator + KES 2,000/mo Care Plan).",
+        "outputSummary": "Verified white-label clone blueprint for BuildSmart Kenya (KES 10,000 Funnel / KES 25k-30k Calculator + KES 2,000/mo Care Plan).",
         "metrics": {
-          "sourceRepo": "LEASE",
+          "sourceRepo": "buildsmart-kenya2",
           "funnelKes": 10000,
           "carePlanKes": 2000
         }
@@ -303,8 +303,8 @@
         "stage": 3,
         "stageName": "Content, Video & Lead Generation",
         "status": "completed",
-        "startedAt": "2027-01-01T18:42:41.526Z",
-        "finishedAt": "2027-01-01T18:42:41.526Z",
+        "startedAt": "2027-01-02T00:50:56.939Z",
+        "finishedAt": "2027-01-02T00:50:56.939Z",
         "durationMs": 0,
         "outputSummary": "Pricing & CTA check passed (KES tiers=true, WhatsApp +254 740 692 214=true).",
         "metrics": {
@@ -318,8 +318,8 @@
         "stage": 3,
         "stageName": "Content, Video & Lead Generation",
         "status": "completed",
-        "startedAt": "2027-01-01T18:42:41.527Z",
-        "finishedAt": "2027-01-01T18:42:41.527Z",
+        "startedAt": "2027-01-02T00:50:56.939Z",
+        "finishedAt": "2027-01-02T00:50:56.939Z",
         "durationMs": 0,
         "outputSummary": "Qualified 5 high-intent Kenyan B2B prospect segments (avg score 92/100; 0 inbound feed records).",
         "metrics": {
@@ -333,8 +333,8 @@
         "stage": 3,
         "stageName": "Content, Video & Lead Generation",
         "status": "completed",
-        "startedAt": "2027-01-01T18:42:41.527Z",
-        "finishedAt": "2027-01-01T18:42:41.527Z",
+        "startedAt": "2027-01-02T00:50:56.939Z",
+        "finishedAt": "2027-01-02T00:50:56.939Z",
         "durationMs": 0,
         "outputSummary": "Drafted 5 ready-to-send B2B WhatsApp outreach messages -> data/outreach-ready.json.",
         "metrics": {
@@ -347,20 +347,30 @@
         "stage": 4,
         "stageName": "Auto-Publish & State Persistence",
         "status": "completed",
-        "startedAt": "2027-01-01T18:42:41.527Z",
-        "finishedAt": "2027-01-01T18:42:41.969Z",
-        "durationMs": 442,
-        "outputSummary": "Dispatched LeaseShield Kenya post + video_url to SOCIAL_WEBHOOK_URL (Make -> FB/LinkedIn/TikTok).",
+        "startedAt": "2027-01-02T00:50:56.939Z",
+        "finishedAt": "2027-01-02T00:50:57.557Z",
+        "durationMs": 618,
+        "outputSummary": "Dispatched BuildSmart Kenya post + video_url to SOCIAL_WEBHOOK_URL (Make -> FB/LinkedIn/TikTok).",
         "metrics": {
           "dispatched": true,
           "method": "make_webhook",
-          "videoUrl": "https://raw.githubusercontent.com/bldsmartkenya-ctrl/WORKAREA/main/media/tiktok-latest.mp4?t=1798828935255",
+          "videoUrl": "https://raw.githubusercontent.com/bldsmartkenya-ctrl/WORKAREA/main/media/tiktok-latest.mp4?t=1798851035122",
           "errors": []
         }
       }
     ]
   },
   "history": [
+    {
+      "runId": "chain_1798851011307",
+      "completedAt": "2027-01-02T00:50:57.557Z",
+      "durationMs": 46250,
+      "botsTotal": 20,
+      "botsCompleted": 20,
+      "online": "6/6",
+      "dispatched": true,
+      "spotlightPlatform": "BuildSmart Kenya"
+    },
     {
       "runId": "chain_1798828915016",
       "completedAt": "2027-01-01T18:42:41.969Z",

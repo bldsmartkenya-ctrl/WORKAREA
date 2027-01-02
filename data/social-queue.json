@@ -1,6 +1,54 @@
 {
   "posts": [
     {
+      "id": "chain_fb_1798851056940",
+      "platform": "BuildSmart Kenya",
+      "channel": "facebook",
+      "content": "📌 BuildSmart Kenya — Kenya Market Alert (2027-01-02)\n\nNairobi & Kiambu residential BOQ material rates and NCA levy thresholds benchmarked across 50 Kenyan towns.\n\nGet your instant KES 500 verification audit (Paystack M-Pesa/Card) or launch a KES 10,000 branded client funnel.\n\n👉 Live tool: https://buildsmart-kenya.pages.dev\n💬 WhatsApp Desk: +254 740 692 214\n\n#BuildSmartKenya #NairobiBusiness #Kenya",
+      "link": "https://buildsmart-kenya.pages.dev",
+      "video_url": "https://raw.githubusercontent.com/bldsmartkenya-ctrl/WORKAREA/main/media/tiktok-latest.mp4?t=1798851035122",
+      "status": "published",
+      "generatedBy": "Caspian Master Chain (Writer + Social Pilot)",
+      "createdAt": "2027-01-02T00:50:56.940Z",
+      "publishedAt": "2027-01-02T00:50:56.940Z",
+      "publishMethod": "webhook"
+    },
+    {
+      "id": "chain_li_1798851056941",
+      "platform": "BuildSmart Kenya",
+      "channel": "linkedin",
+      "content": "Kenyan operators in Construction & Solar BOQ: Nairobi & Kiambu residential BOQ material rates and NCA levy thresholds benchmarked across 50 Kenyan towns.\n\nBuildSmart Kenya delivers instant KES 500 verification audits and KES 8,000-15,000 B2B trial bundles with a KES 2,000/mo care plan.\n\nRun a live check: https://buildsmart-kenya.pages.dev\nWhatsApp: +254 740 692 214",
+      "link": "https://buildsmart-kenya.pages.dev",
+      "video_url": "https://raw.githubusercontent.com/bldsmartkenya-ctrl/WORKAREA/main/media/tiktok-latest.mp4?t=1798851035122",
+      "status": "published",
+      "generatedBy": "Caspian Master Chain (Writer + Social Pilot)",
+      "createdAt": "2027-01-02T00:50:56.940Z",
+      "publishedAt": "2027-01-02T00:50:56.940Z",
+      "publishMethod": "webhook"
+    },
+    {
+      "id": "chain_x_1798851056942",
+      "platform": "BuildSmart Kenya",
+      "channel": "x",
+      "content": "BuildSmart Kenya: Instant Construction & Solar BOQ audit for KES 500 via M-Pesa/Paystack. Live at https://buildsmart-kenya.pages.dev | WhatsApp +254 740 692 214 #BuildSmartKenya",
+      "link": "https://buildsmart-kenya.pages.dev",
+      "status": "queued",
+      "generatedBy": "Caspian Master Chain (Writer + Social Pilot)",
+      "createdAt": "2027-01-02T00:50:56.940Z",
+      "publishedAt": null
+    },
+    {
+      "id": "chain_tiktok_1798851050606",
+      "platform": "BuildSmart Kenya",
+      "channel": "tiktok",
+      "content": "In Kenya right now, contractor BOQ checks, cement/rebar pricing & solar sizing across 50 Kenyan towns can save you hundreds of thousands of shillings. Run an instant check on BuildSmart Kenya for only 500 bob via M-Pesa, or WhatsApp zero seven four zero, six nine two, two one four today.",
+      "link": "https://buildsmart-kenya.pages.dev",
+      "status": "queued",
+      "generatedBy": "Video Factory (Master Chain)",
+      "createdAt": "2027-01-02T00:50:50.606Z",
+      "publishedAt": null
+    },
+    {
       "id": "auto_facebook_1798850739185_0",
       "platform": "FreightCheck",
       "channel": "facebook",
@@ -355,14 +403,14 @@
       "slot": "2026-12-31_0700"
     }
   ],
-  "totalQueued": 5,
-  "totalPublished": 23,
-  "lastGenerated": "2027-01-02T00:45:39.185Z",
+  "totalQueued": 7,
+  "totalPublished": 25,
+  "lastGenerated": "2027-01-02T00:50:56.940Z",
   "lastPublishedSlots": [
     "2027-01-02_0700",
     "2027-01-01_1800",
     "2026-12-31_1200",
     "2026-12-31_0700"
   ],
-  "lastPublishAttempt": "2027-01-02T00:39:50.034Z"
+  "lastPublishAttempt": "2027-01-02T00:50:56.940Z"
 }

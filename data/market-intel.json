@@ -2,7 +2,7 @@
   "organization": "BuildSmart Systems",
   "region": "Kenya (Nairobi / Kiambu / Mombasa)",
   "currency": "KES",
-  "lastRefreshedAt": "2027-01-01T18:42:15.254Z",
+  "lastRefreshedAt": "2027-01-02T00:50:35.121Z",
   "refreshCadenceDays": 7,
   "lastResearchModel": "verified-baseline",
   "domains": {
@@ -21,7 +21,7 @@
         "auditOfferKes": 500
       },
       "summary": "KRA Current Retail Selling Price (CRSP) depreciation schedule applied with 25% import duty, tiered excise duty, 16% VAT, 2.5% IDF, and 2% RDL under KEBS 8-year age cap.",
-      "updatedAt": "2027-01-01T18:42:15.254Z"
+      "updatedAt": "2027-01-02T00:50:35.121Z"
     },
     "nca_construction": {
       "label": "NCA Construction & Solar BOQ Rates",
@@ -36,7 +36,7 @@
         "auditOfferKes": 500
       },
       "summary": "Nairobi & Kiambu residential BOQ material rates and NCA levy thresholds benchmarked across 50 Kenyan towns.",
-      "updatedAt": "2027-01-01T18:42:15.254Z"
+      "updatedAt": "2027-01-02T00:50:35.121Z"
     },
     "kpa_cfs_tariffs": {
       "label": "KPA / CFS Mombasa Port Clearing Tariffs",
@@ -52,7 +52,7 @@
         "auditOfferKes": 500
       },
       "summary": "Mombasa port KPA storage free-days, CFS stripping/storage bands, and SGR Mombasa-Nairobi ICD haulage benchmarks.",
-      "updatedAt": "2027-01-01T18:42:15.254Z"
+      "updatedAt": "2027-01-02T00:50:35.121Z"
     },
     "ardhisasa_stamp_duty": {
       "label": "ArdhiSasa Title Search & Land Stamp Duty",
@@ -66,17 +66,17 @@
         "auditOfferKes": 500
       },
       "summary": "ArdhiSasa green-card/encumbrance verification, spousal & Land Control Board consent checks, and 4% urban / 2% rural stamp duty calculations.",
-      "updatedAt": "2027-01-01T18:42:15.254Z"
+      "updatedAt": "2027-01-02T00:50:35.121Z"
     },
     "lease_cam_rates": {
       "label": "Kenyan Commercial Lease & CAM Clauses",
       "platform": "LeaseShield Kenya",
       "url": "https://lease-dxh.pages.dev",
       "summary": "Kenyan commercial leases in Westlands, Upper Hill & Kilimani carry 10-15% annual escalation and KES 180-320/sqft CAM charges requiring audit.",
-      "updatedAt": "2027-01-01T18:42:15.254Z"
+      "updatedAt": "2027-01-02T00:50:35.121Z"
     }
   },
   "townSignal": "High buyer intent across Kiambu, Ruaka, Syokimau, Mombasa & Nakuru for KES 500 pre-commitment verification audits.",
   "urgentOpportunity": "Promote KES 8,000-15,000 Trial Bundles to Nairobi/Kiambu real estate, car dealer & clearing agencies.",
-  "lastSummary": "Kenyan KRA, ArdhiSasa, KPA/CFS, Lease CAM & NCA/Solar benchmarks refreshed for 2027-01-01."
+  "lastSummary": "Kenyan KRA, ArdhiSasa, KPA/CFS, Lease CAM & NCA/Solar benchmarks refreshed for 2027-01-02."
 }

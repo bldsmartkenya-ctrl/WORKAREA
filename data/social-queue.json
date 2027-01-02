@@ -1,6 +1,54 @@
 {
   "posts": [
     {
+      "id": "chain_fb_1798893697805",
+      "platform": "FreightCheck Kenya",
+      "channel": "facebook",
+      "content": "📌 FreightCheck Kenya — Kenya Market Alert (2027-01-02)\n\nMombasa port KPA storage free-days, CFS stripping/storage bands, and SGR Mombasa-Nairobi ICD haulage benchmarks.\n\nGet your instant KES 500 verification audit (Paystack M-Pesa/Card) or launch a KES 10,000 branded client funnel.\n\n👉 Live tool: https://freight-61x.pages.dev\n💬 WhatsApp Desk: +254 740 692 214\n\n#BuildSmartKenya #NairobiBusiness #Kenya",
+      "link": "https://freight-61x.pages.dev",
+      "video_url": "https://raw.githubusercontent.com/bldsmartkenya-ctrl/WORKAREA/main/media/tiktok-latest.mp4?t=1798893663426",
+      "status": "published",
+      "generatedBy": "Caspian Master Chain (Writer + Social Pilot)",
+      "createdAt": "2027-01-02T12:41:37.805Z",
+      "publishedAt": "2027-01-02T12:41:37.805Z",
+      "publishMethod": "webhook"
+    },
+    {
+      "id": "chain_li_1798893697806",
+      "platform": "FreightCheck Kenya",
+      "channel": "linkedin",
+      "content": "Kenyan operators in Mombasa Port Clearing: Mombasa port KPA storage free-days, CFS stripping/storage bands, and SGR Mombasa-Nairobi ICD haulage benchmarks.\n\nFreightCheck Kenya delivers instant KES 500 verification audits and KES 8,000-15,000 B2B trial bundles with a KES 2,000/mo care plan.\n\nRun a live check: https://freight-61x.pages.dev\nWhatsApp: +254 740 692 214",
+      "link": "https://freight-61x.pages.dev",
+      "video_url": "https://raw.githubusercontent.com/bldsmartkenya-ctrl/WORKAREA/main/media/tiktok-latest.mp4?t=1798893663426",
+      "status": "published",
+      "generatedBy": "Caspian Master Chain (Writer + Social Pilot)",
+      "createdAt": "2027-01-02T12:41:37.805Z",
+      "publishedAt": "2027-01-02T12:41:37.805Z",
+      "publishMethod": "webhook"
+    },
+    {
+      "id": "chain_x_1798893697807",
+      "platform": "FreightCheck Kenya",
+      "channel": "x",
+      "content": "FreightCheck Kenya: Instant Mombasa Port Clearing audit for KES 500 via M-Pesa/Paystack. Live at https://freight-61x.pages.dev | WhatsApp +254 740 692 214 #BuildSmartKenya",
+      "link": "https://freight-61x.pages.dev",
+      "status": "queued",
+      "generatedBy": "Caspian Master Chain (Writer + Social Pilot)",
+      "createdAt": "2027-01-02T12:41:37.805Z",
+      "publishedAt": null
+    },
+    {
+      "id": "chain_tiktok_1798893693822",
+      "platform": "FreightCheck Kenya",
+      "channel": "tiktok",
+      "content": "In Kenya right now, KPA free days, Mombasa CFS storage & SGR ICD cargo VAT audits can save you hundreds of thousands of shillings. Run an instant check on FreightCheck Kenya for only 500 bob via M-Pesa, or WhatsApp zero seven four zero, six nine two, two one four today.",
+      "link": "https://freight-61x.pages.dev",
+      "status": "queued",
+      "generatedBy": "Video Factory (Master Chain)",
+      "createdAt": "2027-01-02T12:41:33.822Z",
+      "publishedAt": null
+    },
+    {
       "id": "auto_facebook_1798893313868_0",
       "platform": "GariSmart",
       "channel": "facebook",
@@ -469,9 +517,9 @@
       "slot": "2026-12-31_0700"
     }
   ],
-  "totalQueued": 8,
-  "totalPublished": 29,
-  "lastGenerated": "2027-01-02T12:35:13.868Z",
+  "totalQueued": 10,
+  "totalPublished": 31,
+  "lastGenerated": "2027-01-02T12:41:37.805Z",
   "lastPublishedSlots": [
     "2027-01-02_1200",
     "2027-01-02_0700",
@@ -479,5 +527,5 @@
     "2026-12-31_1200",
     "2026-12-31_0700"
   ],
-  "lastPublishAttempt": "2027-01-02T08:48:27.116Z"
+  "lastPublishAttempt": "2027-01-02T12:41:37.805Z"
 }

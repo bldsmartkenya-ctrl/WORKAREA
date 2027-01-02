@@ -40,23 +40,20 @@
         "status": "timeout"
       }
     ],
-    "lastSocialRun": "2027-01-02T08:48:27.116Z",
-    "lastSocialSlot": "12:00 EAT (Midday)",
+    "lastSocialRun": "2027-01-02T12:41:37.805Z",
+    "lastSocialSlot": "1200 EAT",
     "publishedInLastWave": 2,
-    "queuedRemaining": 7,
-    "totalPublishedAllTime": 29,
+    "queuedRemaining": 10,
+    "totalPublishedAllTime": 31,
     "activeClientSites": 10,
     "configuredChannels": {
       "facebook": false,
-      "linkedin": true,
-      "x": true,
+      "linkedin": false,
+      "x": false,
       "webhook": true
     },
-    "lastSocialErrors": [
-      "linkedin: Invalid access token",
-      "x: Authenticating with OAuth 2.0 Application-Only is forbidden for this endpoint.  Supported authentication types are [OAuth 1.0a User Context, OAuth 2.0 User Context]."
-    ],
-    "lastChainRunId": "chain_1798872483982"
+    "lastSocialErrors": [],
+    "lastChainRunId": "chain_1798893626008"
   },
   "qa_health": {
     "checkedAt": "2027-01-02T07:28:03.513Z",
@@ -86,7 +83,7 @@
     "topSummary": "Here are 3 high-pain, document-fee audit niches directly inspired by the overcharge posts, designed to slot into your existing AI document auditor framework:\n\n### 1. Cloud & AI Platform Invoice Anomaly Auditor\n- **Target Buyer:** SMBs, freelancers, and startup"
   },
   "master_chain_stage1": {
-    "checkedAt": "2027-01-02T06:48:05.029Z",
+    "checkedAt": "2027-01-02T12:40:26.804Z",
     "online": 6,
     "total": 6,
     "platforms": [
@@ -97,7 +94,7 @@
         "isRender": false,
         "status": 200,
         "ok": true,
-        "latencyMs": 178
+        "latencyMs": 218
       },
       {
         "id": "garismart",
@@ -106,7 +103,7 @@
         "isRender": false,
         "status": 200,
         "ok": true,
-        "latencyMs": 129
+        "latencyMs": 199
       },
       {
         "id": "freightcheck",
@@ -115,7 +112,7 @@
         "isRender": false,
         "status": 200,
         "ok": true,
-        "latencyMs": 208
+        "latencyMs": 206
       },
       {
         "id": "shambashield",
@@ -124,7 +121,7 @@
         "isRender": false,
         "status": 200,
         "ok": true,
-        "latencyMs": 158
+        "latencyMs": 242
       },
       {
         "id": "leaseshield",
@@ -133,7 +130,7 @@
         "isRender": false,
         "status": 200,
         "ok": true,
-        "latencyMs": 207
+        "latencyMs": 171
       },
       {
         "id": "render-auditor",
@@ -142,7 +139,7 @@
         "isRender": true,
         "status": 200,
         "ok": true,
-        "latencyMs": 510,
+        "latencyMs": 258,
         "detail": {
           "status": "ok",
           "endpoints": [

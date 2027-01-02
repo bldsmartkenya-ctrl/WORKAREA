@@ -2,15 +2,15 @@
   "version": "1.0.0",
   "schedule": "0 */6 * * *",
   "latestRun": {
-    "runId": "chain_1798872483982",
+    "runId": "chain_1798893626008",
     "trigger": "github_actions",
-    "startedAt": "2027-01-02T06:48:03.982Z",
-    "completedAt": "2027-01-02T06:48:55.718Z",
-    "durationMs": 51735,
-    "eatTime": "2027-01-02T09:48:03.983+03:00",
+    "startedAt": "2027-01-02T12:40:26.008Z",
+    "completedAt": "2027-01-02T12:41:38.302Z",
+    "durationMs": 72294,
+    "eatTime": "2027-01-02T15:40:26.008+03:00",
     "botsTotal": 20,
     "botsCompleted": 20,
-    "spotlightPlatform": "GariSmart Kenya",
+    "spotlightPlatform": "FreightCheck Kenya",
     "stages": [
       {
         "stage": 1,
@@ -31,10 +31,10 @@
       {
         "stage": 3,
         "name": "Content, Video & Lead Generation",
-        "spotlightPlatform": "GariSmart Kenya",
+        "spotlightPlatform": "FreightCheck Kenya",
         "outreachReadyCount": 5,
-        "tiktokScript": "In Kenya right now, KRA CRSP duty valuation & 8-year KEBS KS 1515:2000 import checks can save you hundreds of thousands of shillings. Run an instant check on GariSmart Kenya for only 500 bob via M-Pesa, or WhatsApp zero seven four zero, six nine two, two one four today.",
-        "videoUrl": "https://raw.githubusercontent.com/bldsmartkenya-ctrl/WORKAREA/main/media/tiktok-latest.mp4?t=1798872508474"
+        "tiktokScript": "In Kenya right now, KPA free days, Mombasa CFS storage & SGR ICD cargo VAT audits can save you hundreds of thousands of shillings. Run an instant check on FreightCheck Kenya for only 500 bob via M-Pesa, or WhatsApp zero seven four zero, six nine two, two one four today.",
+        "videoUrl": "https://raw.githubusercontent.com/bldsmartkenya-ctrl/WORKAREA/main/media/tiktok-latest.mp4?t=1798893663426"
       },
       {
         "stage": 4,
@@ -51,14 +51,14 @@
         "stage": 1,
         "stageName": "Infrastructure & Revenue Sweep",
         "status": "completed",
-        "startedAt": "2027-01-02T06:48:03.985Z",
-        "finishedAt": "2027-01-02T06:48:03.986Z",
-        "durationMs": 1,
-        "outputSummary": "Initialized 4-stage sequential run (chain_1798872483982) · 36 tracked workspace tasks loaded.",
+        "startedAt": "2027-01-02T12:40:26.011Z",
+        "finishedAt": "2027-01-02T12:40:26.011Z",
+        "durationMs": 0,
+        "outputSummary": "Initialized 4-stage sequential run (chain_1798893626008) · 38 tracked workspace tasks loaded.",
         "metrics": {
-          "runId": "chain_1798872483982",
+          "runId": "chain_1798893626008",
           "trigger": "github_actions",
-          "queuedTasks": 36
+          "queuedTasks": 38
         }
       },
       {
@@ -67,14 +67,14 @@
         "stage": 1,
         "stageName": "Infrastructure & Revenue Sweep",
         "status": "completed",
-        "startedAt": "2027-01-02T06:48:03.986Z",
-        "finishedAt": "2027-01-02T06:48:04.560Z",
-        "durationMs": 574,
-        "outputSummary": "Pinged 6 endpoints: 6/6 online (avg 232ms).",
+        "startedAt": "2027-01-02T12:40:26.011Z",
+        "finishedAt": "2027-01-02T12:40:26.322Z",
+        "durationMs": 311,
+        "outputSummary": "Pinged 6 endpoints: 6/6 online (avg 216ms).",
         "metrics": {
           "online": 6,
           "total": 6,
-          "avgLatencyMs": 232,
+          "avgLatencyMs": 216,
           "failures": 0
         }
       },
@@ -84,14 +84,14 @@
         "stage": 1,
         "stageName": "Infrastructure & Revenue Sweep",
         "status": "completed",
-        "startedAt": "2027-01-02T06:48:04.560Z",
-        "finishedAt": "2027-01-02T06:48:04.795Z",
-        "durationMs": 235,
-        "outputSummary": "Inspected 6 GitHub repos (1 reachable; WORKAREA HEAD be5d2a0).",
+        "startedAt": "2027-01-02T12:40:26.322Z",
+        "finishedAt": "2027-01-02T12:40:26.515Z",
+        "durationMs": 193,
+        "outputSummary": "Inspected 6 GitHub repos (1 reachable; WORKAREA HEAD 17186ba).",
         "metrics": {
           "reposChecked": 6,
           "reachable": 1,
-          "latestSha": "be5d2a0"
+          "latestSha": "17186ba"
         }
       },
       {
@@ -100,9 +100,9 @@
         "stage": 1,
         "stageName": "Infrastructure & Revenue Sweep",
         "status": "completed",
-        "startedAt": "2027-01-02T06:48:04.795Z",
-        "finishedAt": "2027-01-02T06:48:05.028Z",
-        "durationMs": 233,
+        "startedAt": "2027-01-02T12:40:26.515Z",
+        "finishedAt": "2027-01-02T12:40:26.803Z",
+        "durationMs": 288,
         "outputSummary": "Audited 10 Paystack tx (0 paid · KES 0).",
         "metrics": {
           "configured": true,
@@ -117,8 +117,8 @@
         "stage": 1,
         "stageName": "Infrastructure & Revenue Sweep",
         "status": "completed",
-        "startedAt": "2027-01-02T06:48:05.028Z",
-        "finishedAt": "2027-01-02T06:48:05.029Z",
+        "startedAt": "2027-01-02T12:40:26.803Z",
+        "finishedAt": "2027-01-02T12:40:26.804Z",
         "durationMs": 1,
         "outputSummary": "Tracked 10 client deployments · Care Plan MRR KES 20,000/mo · Live Paystack KES 0.",
         "metrics": {
@@ -133,9 +133,9 @@
         "stage": 2,
         "stageName": "Kenyan Market Deep Research",
         "status": "completed",
-        "startedAt": "2027-01-02T06:48:05.030Z",
-        "finishedAt": "2027-01-02T06:48:28.472Z",
-        "durationMs": 23442,
+        "startedAt": "2027-01-02T12:40:26.805Z",
+        "finishedAt": "2027-01-02T12:41:03.424Z",
+        "durationMs": 36619,
         "outputSummary": "Scout synthesized verified 50-town Kenyan demand signals.",
         "metrics": {
           "usedAi": false,
@@ -148,8 +148,8 @@
         "stage": 2,
         "stageName": "Kenyan Market Deep Research",
         "status": "completed",
-        "startedAt": "2027-01-02T06:48:28.472Z",
-        "finishedAt": "2027-01-02T06:48:28.472Z",
+        "startedAt": "2027-01-02T12:41:03.424Z",
+        "finishedAt": "2027-01-02T12:41:03.424Z",
         "durationMs": 0,
         "outputSummary": "KRA Current Retail Selling Price (CRSP) depreciation schedule applied with 25% import duty, tiered excise duty, 16% VAT, 2.5% IDF, and 2% RD",
         "metrics": {
@@ -165,8 +165,8 @@
         "stage": 2,
         "stageName": "Kenyan Market Deep Research",
         "status": "completed",
-        "startedAt": "2027-01-02T06:48:28.473Z",
-        "finishedAt": "2027-01-02T06:48:28.473Z",
+        "startedAt": "2027-01-02T12:41:03.424Z",
+        "finishedAt": "2027-01-02T12:41:03.424Z",
         "durationMs": 0,
         "outputSummary": "ArdhiSasa green-card/encumbrance verification, spousal & Land Control Board consent checks, and 4% urban / 2% rural stamp duty calculations.",
         "metrics": {
@@ -181,9 +181,9 @@
         "stage": 2,
         "stageName": "Kenyan Market Deep Research",
         "status": "completed",
-        "startedAt": "2027-01-02T06:48:28.473Z",
-        "finishedAt": "2027-01-02T06:48:28.473Z",
-        "durationMs": 0,
+        "startedAt": "2027-01-02T12:41:03.424Z",
+        "finishedAt": "2027-01-02T12:41:03.425Z",
+        "durationMs": 1,
         "outputSummary": "Kenyan commercial leases in Westlands, Upper Hill & Kilimani carry 10-15% annual escalation and KES 180-320/sqft CAM charges requiring audit",
         "metrics": {
           "platform": "LeaseShield Kenya",
@@ -196,8 +196,8 @@
         "stage": 2,
         "stageName": "Kenyan Market Deep Research",
         "status": "completed",
-        "startedAt": "2027-01-02T06:48:28.473Z",
-        "finishedAt": "2027-01-02T06:48:28.473Z",
+        "startedAt": "2027-01-02T12:41:03.425Z",
+        "finishedAt": "2027-01-02T12:41:03.425Z",
         "durationMs": 0,
         "outputSummary": "Mombasa port KPA storage free-days, CFS stripping/storage bands, and SGR Mombasa-Nairobi ICD haulage benchmarks.",
         "metrics": {
@@ -211,8 +211,8 @@
         "stage": 2,
         "stageName": "Kenyan Market Deep Research",
         "status": "completed",
-        "startedAt": "2027-01-02T06:48:28.473Z",
-        "finishedAt": "2027-01-02T06:48:28.474Z",
+        "startedAt": "2027-01-02T12:41:03.425Z",
+        "finishedAt": "2027-01-02T12:41:03.426Z",
         "durationMs": 1,
         "outputSummary": "Updated data/market-intel.json & data/tasks.json (Nairobi & Kiambu residential BOQ material rates and NCA levy thresholds benchmarked across...)",
         "metrics": {
@@ -226,12 +226,12 @@
         "stage": 3,
         "stageName": "Content, Video & Lead Generation",
         "status": "completed",
-        "startedAt": "2027-01-02T06:48:28.474Z",
-        "finishedAt": "2027-01-02T06:48:50.399Z",
-        "durationMs": 21925,
-        "outputSummary": "Generated Kenyan KES social posts & 15s TikTok copy for GariSmart Kenya (+254 740 692 214).",
+        "startedAt": "2027-01-02T12:41:03.426Z",
+        "finishedAt": "2027-01-02T12:41:33.821Z",
+        "durationMs": 30395,
+        "outputSummary": "Generated Kenyan KES social posts & 15s TikTok copy for FreightCheck Kenya (+254 740 692 214).",
         "metrics": {
-          "platform": "GariSmart Kenya",
+          "platform": "FreightCheck Kenya",
           "usedAi": false
         }
       },
@@ -241,12 +241,12 @@
         "stage": 3,
         "stageName": "Content, Video & Lead Generation",
         "status": "completed",
-        "startedAt": "2027-01-02T06:48:50.399Z",
-        "finishedAt": "2027-01-02T06:48:50.399Z",
+        "startedAt": "2027-01-02T12:41:33.821Z",
+        "finishedAt": "2027-01-02T12:41:33.821Z",
         "durationMs": 0,
-        "outputSummary": "Applied dark-slate & emerald conversion layout spec + Paystack KES 500 badge to GariSmart Kenya campaign assets.",
+        "outputSummary": "Applied dark-slate & emerald conversion layout spec + Paystack KES 500 badge to FreightCheck Kenya campaign assets.",
         "metrics": {
-          "template": "garismart",
+          "template": "freightcheck",
           "palette": "#0a0f1d / #10b981"
         }
       },
@@ -256,14 +256,14 @@
         "stage": 3,
         "stageName": "Content, Video & Lead Generation",
         "status": "completed",
-        "startedAt": "2027-01-02T06:48:50.399Z",
-        "finishedAt": "2027-01-02T06:48:55.255Z",
-        "durationMs": 4856,
+        "startedAt": "2027-01-02T12:41:33.821Z",
+        "finishedAt": "2027-01-02T12:41:37.803Z",
+        "durationMs": 3982,
         "outputSummary": "15s TikTok script ready (270 chars) · Video rendered=false.",
         "metrics": {
           "videoRendered": false,
-          "videoUrl": "https://raw.githubusercontent.com/bldsmartkenya-ctrl/WORKAREA/main/media/tiktok-latest.mp4?t=1798872508474",
-          "scriptPreview": "In Kenya right now, KRA CRSP duty valuation & 8-year KEBS KS 1515:2000 import checks can save you hu"
+          "videoUrl": "https://raw.githubusercontent.com/bldsmartkenya-ctrl/WORKAREA/main/media/tiktok-latest.mp4?t=1798893663426",
+          "scriptPreview": "In Kenya right now, KPA free days, Mombasa CFS storage & SGR ICD cargo VAT audits can save you hundr"
         }
       },
       {
@@ -272,13 +272,13 @@
         "stage": 3,
         "stageName": "Content, Video & Lead Generation",
         "status": "completed",
-        "startedAt": "2027-01-02T06:48:55.255Z",
-        "finishedAt": "2027-01-02T06:48:55.255Z",
+        "startedAt": "2027-01-02T12:41:37.803Z",
+        "finishedAt": "2027-01-02T12:41:37.803Z",
         "durationMs": 0,
-        "outputSummary": "Prepared 50/75-town SEO hook: \"GariSmart Kenya: Verified KRA Vehicle Import Duty Audits Across 50 Kenyan Towns (KES 500)\".",
+        "outputSummary": "Prepared 50/75-town SEO hook: \"FreightCheck Kenya: Verified Mombasa Port Clearing Audits Across 50 Kenyan Towns (KES 500)\".",
         "metrics": {
           "townsTargeted": 50,
-          "headline": "GariSmart Kenya: Verified KRA Vehicle Import Duty Audits Across 50 Kenyan Towns (KES 500)"
+          "headline": "FreightCheck Kenya: Verified Mombasa Port Clearing Audits Across 50 Kenyan Towns (KES 500)"
         }
       },
       {
@@ -287,12 +287,12 @@
         "stage": 3,
         "stageName": "Content, Video & Lead Generation",
         "status": "completed",
-        "startedAt": "2027-01-02T06:48:55.256Z",
-        "finishedAt": "2027-01-02T06:48:55.256Z",
+        "startedAt": "2027-01-02T12:41:37.803Z",
+        "finishedAt": "2027-01-02T12:41:37.803Z",
         "durationMs": 0,
-        "outputSummary": "Verified white-label clone blueprint for GariSmart Kenya (KES 10,000 Funnel / KES 25k-30k Calculator + KES 2,000/mo Care Plan).",
+        "outputSummary": "Verified white-label clone blueprint for FreightCheck Kenya (KES 10,000 Funnel / KES 25k-30k Calculator + KES 2,000/mo Care Plan).",
         "metrics": {
-          "sourceRepo": "Gari_Smart",
+          "sourceRepo": "freight",
           "funnelKes": 10000,
           "carePlanKes": 2000
         }
@@ -303,8 +303,8 @@
         "stage": 3,
         "stageName": "Content, Video & Lead Generation",
         "status": "completed",
-        "startedAt": "2027-01-02T06:48:55.256Z",
-        "finishedAt": "2027-01-02T06:48:55.256Z",
+        "startedAt": "2027-01-02T12:41:37.803Z",
+        "finishedAt": "2027-01-02T12:41:37.803Z",
         "durationMs": 0,
         "outputSummary": "Pricing & CTA check passed (KES tiers=true, WhatsApp +254 740 692 214=true).",
         "metrics": {
@@ -318,8 +318,8 @@
         "stage": 3,
         "stageName": "Content, Video & Lead Generation",
         "status": "completed",
-        "startedAt": "2027-01-02T06:48:55.256Z",
-        "finishedAt": "2027-01-02T06:48:55.256Z",
+        "startedAt": "2027-01-02T12:41:37.803Z",
+        "finishedAt": "2027-01-02T12:41:37.803Z",
         "durationMs": 0,
         "outputSummary": "Qualified 5 high-intent Kenyan B2B prospect segments (avg score 92/100; 0 inbound feed records).",
         "metrics": {
@@ -333,8 +333,8 @@
         "stage": 3,
         "stageName": "Content, Video & Lead Generation",
         "status": "completed",
-        "startedAt": "2027-01-02T06:48:55.256Z",
-        "finishedAt": "2027-01-02T06:48:55.257Z",
+        "startedAt": "2027-01-02T12:41:37.803Z",
+        "finishedAt": "2027-01-02T12:41:37.804Z",
         "durationMs": 1,
         "outputSummary": "Drafted 5 ready-to-send B2B WhatsApp outreach messages -> data/outreach-ready.json.",
         "metrics": {
@@ -347,20 +347,30 @@
         "stage": 4,
         "stageName": "Auto-Publish & State Persistence",
         "status": "completed",
-        "startedAt": "2027-01-02T06:48:55.257Z",
-        "finishedAt": "2027-01-02T06:48:55.717Z",
-        "durationMs": 460,
-        "outputSummary": "Dispatched GariSmart Kenya post + video_url to SOCIAL_WEBHOOK_URL (Make -> FB/LinkedIn/TikTok).",
+        "startedAt": "2027-01-02T12:41:37.804Z",
+        "finishedAt": "2027-01-02T12:41:38.302Z",
+        "durationMs": 498,
+        "outputSummary": "Dispatched FreightCheck Kenya post + video_url to SOCIAL_WEBHOOK_URL (Make -> FB/LinkedIn/TikTok).",
         "metrics": {
           "dispatched": true,
           "method": "make_webhook",
-          "videoUrl": "https://raw.githubusercontent.com/bldsmartkenya-ctrl/WORKAREA/main/media/tiktok-latest.mp4?t=1798872508474",
+          "videoUrl": "https://raw.githubusercontent.com/bldsmartkenya-ctrl/WORKAREA/main/media/tiktok-latest.mp4?t=1798893663426",
           "errors": []
         }
       }
     ]
   },
   "history": [
+    {
+      "runId": "chain_1798893626008",
+      "completedAt": "2027-01-02T12:41:38.302Z",
+      "durationMs": 72294,
+      "botsTotal": 20,
+      "botsCompleted": 20,
+      "online": "6/6",
+      "dispatched": true,
+      "spotlightPlatform": "FreightCheck Kenya"
+    },
     {
       "runId": "chain_1798872483982",
       "completedAt": "2027-01-02T06:48:55.718Z",

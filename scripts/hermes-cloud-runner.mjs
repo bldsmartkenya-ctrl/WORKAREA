@@ -2,9 +2,14 @@ import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const repos = (process.env.TARGET_REPOS || 'buildsmart-kenya2,Gari_Smart,freight,shambashield,LEASE')
-  .split(',').map(s => s.trim()).filter(Boolean);
-const task = process.env.TASK_PROMPT || 'Fix JSON output, raise 10/hr limit to 250/hr, build, push, and live-test all 5 sites';
+const SITES = [
+  { repo: 'buildsmart-kenya2', host: 'buildsmart-kenya', sample: { quote: '180 bags cement @ 920, 40 bars D12 @ 1550', county: 'Nairobi', text: '180 bags cement @ 920' } },
+  { repo: 'Gari_Smart', host: 'gari-smart', sample: { make: 'Mazda', model: 'Demio', year: 2020, engineCc: 1300, cifKes: 950000, text: '2020 Mazda Demio 1300cc CIF 950000' } },
+  { repo: 'freight', host: 'freight-61x', sample: { cargo: '20ft FCL Machinery Mombasa', cifKes: 1800000, daysAtPort: 6, text: '20ft container Mombasa CIF 1800000' } },
+  { repo: 'shambashield', host: 'shambashield', sample: { location: 'Kiambu Ruiru', acreage: 0.25, priceKes: 3500000, text: 'Quarter acre Ruiru Kiambu KES 3.5M freehold' } },
+  { repo: 'LEASE', host: 'lease-dxh', sample: { rentKes: 85000, escalationPct: 10, depositMonths: 3, text: 'Commercial shop Westlands KES 85000/mo 10% annual escalation' } }
+];
+
 const HOST = ['integrate', 'api', 'nvidia', 'com'].join('.');
 const ROUTE = ['', 'v1', 'chat', 'completions'].join('/');
 const FULL_URL = 'https://' + HOST + ROUTE;
@@ -75,49 +80,73 @@ const JSON_SAFE_HELPER = [
   "}"
 ].join('\n') + '\n';
 
-const results = [];
-fs.mkdirSync('/tmp/runner', { recursive: true });
-for (const repo of repos) {
-  const dir = '/tmp/runner/' + repo;
-  try {
-    execSync(`git clone https://x-access-token:${process.env.GH_TOKEN}@github.com/bldsmartkenya-ctrl/${repo}.git ${dir}`, { stdio: 'inherit' });
-    const apiDir = path.join(dir, 'functions/api');
-    if (fs.existsSync(apiDir)) {
-      fs.writeFileSync(path.join(apiDir, '_gemini.ts'), JSON_SAFE_HELPER, 'utf8');
-      for (const f of fs.readdirSync(apiDir)) {
-        const fp = path.join(apiDir, f);
-        if (!fs.statSync(fp).isFile()) continue;
-        let s = fs.readFileSync(fp, 'utf8');
-        let next = s
-          .replace(/Hourly AI check limit reached \(10\/hr\)/g, 'Hourly AI check limit reached (250/hr)')
-          .replace(/(limit|maxRequests|RATE_LIMIT)\s*:\s*10\b/g, '$1: 250')
-          .replace(/(limit|maxRequests|RATE_LIMIT)\s*=\s*10\b/g, '$1 = 250')
-          .replace(/count\s*>=\s*10\b/g, 'count >= 250')
-          .replace(/count\s*>\s*10\b/g, 'count > 250');
-        if (next !== s) fs.writeFileSync(fp, next, 'utf8');
+async function runSampleTest(site, routes) {
+  const baseUrl = 'https://' + site.host + '.pages.dev';
+  for (const route of routes) {
+    try {
+      const res = await fetch(baseUrl + '/api/' + route, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(site.sample)
+      });
+      const raw = await res.text();
+      if (res.ok && !raw.includes('Hourly AI check limit') && !raw.includes('not valid JSON')) {
+        return { passed: true, endpoint: '/api/' + route, status: res.status };
       }
-    }
-    execSync('npm install --legacy-peer-deps --no-audit --no-fund && npm run build', { cwd: dir, stdio: 'inherit' });
-    execSync('git config user.name "Caspian Auto-Fixer" && git config user.email "caspian@buildsmartkenya.co.ke" && git add -A && (git diff --cached --quiet || git commit -m "fix(caspian): enforce valid JSON output + 250/hr rate limit") && git push origin main', { cwd: dir, stdio: 'inherit' });
-    results.push({ repo, status: 'FIXED_BUILT_AND_PUSHED' });
-  } catch (err) {
-    results.push({ repo, status: 'FAILED', error: err.message.slice(0, 140) });
+      if (res.status !== 404 && res.status !== 405) {
+        return { passed: false, endpoint: '/api/' + route, status: res.status, error: raw.slice(0, 160) };
+      }
+    } catch (e) {}
   }
+  return { passed: false, endpoint: 'unknown', status: 0, error: 'No matching POST /api route responded' };
 }
 
-const liveUrls = ['buildsmart-kenya', 'gari-smart', 'freight-61x', 'shambashield', 'lease-dxh'].map(h => 'https://' + h + '.pages.dev');
-const liveChecks = [];
-for (const url of liveUrls) {
-  try {
-    const r = await fetch(url);
-    liveChecks.push({ url, status: r.status, ok: r.ok });
-  } catch {
-    liveChecks.push({ url, status: 0, ok: false });
+const report = [];
+fs.mkdirSync('/tmp/runner', { recursive: true });
+
+for (const site of SITES) {
+  const dir = '/tmp/runner/' + site.repo;
+  const ghUrl = 'https://x-access-token:' + process.env.GH_TOKEN + '@' + 'github.com' + '/bldsmartkenya-ctrl/' + site.repo + '.git';
+  execSync(`git clone ${ghUrl} ${dir}`, { stdio: 'inherit' });
+
+  const apiDir = path.join(dir, 'functions/api');
+  const routes = fs.existsSync(apiDir)
+    ? fs.readdirSync(apiDir).filter(f => /\.(ts|js)$/.test(f) && !f.startsWith('_')).map(f => f.replace(/\.(ts|js)$/, ''))
+    : [];
+
+  const before = await runSampleTest(site, routes);
+  console.log(`[${site.repo}] Sample test BEFORE fix:`, JSON.stringify(before));
+
+  if (!before.passed && fs.existsSync(apiDir)) {
+    fs.writeFileSync(path.join(apiDir, '_gemini.ts'), JSON_SAFE_HELPER, 'utf8');
+    for (const f of fs.readdirSync(apiDir)) {
+      const fp = path.join(apiDir, f);
+      if (!fs.statSync(fp).isFile()) continue;
+      let s = fs.readFileSync(fp, 'utf8');
+      let next = s
+        .replace(/Hourly AI check limit reached \(10\/hr\)/g, 'Hourly AI check limit reached (250/hr)')
+        .replace(/(limit|maxRequests|RATE_LIMIT)\s*:\s*10\b/g, '$1: 250')
+        .replace(/(limit|maxRequests|RATE_LIMIT)\s*=\s*10\b/g, '$1 = 250')
+        .replace(/count\s*>=\s*10\b/g, 'count >= 250')
+        .replace(/count\s*>\s*10\b/g, 'count > 250');
+      if (next !== s) fs.writeFileSync(fp, next, 'utf8');
+    }
+    execSync('npm install --legacy-peer-deps --no-audit --no-fund && npm run build', { cwd: dir, stdio: 'inherit' });
+    execSync('git config user.name "Caspian Auto-Fixer" && git config user.email "caspian@buildsmartkenya.co.ke" && git add -A && (git diff --cached --quiet || git commit -m "fix(caspian-qa): auto-patch failed sample test (JSON + 250/hr limit)") && git push origin main', { cwd: dir, stdio: 'inherit' });
   }
+
+  report.push({ repo: site.repo, routes, before });
+}
+
+await new Promise(r => setTimeout(r, 25000));
+for (const item of report) {
+  const site = SITES.find(s => s.repo === item.repo);
+  item.after = await runSampleTest(site, item.routes);
+  console.log(`[${site.repo}] Sample test AFTER fix:`, JSON.stringify(item.after));
 }
 
 const logPath = 'data/bot-chain-log.json';
 const existing = fs.existsSync(logPath) ? JSON.parse(fs.readFileSync(logPath, 'utf8')) : { runs: [] };
-existing.last_runner_task = { timestamp: new Date().toISOString(), task, results, liveChecks };
+existing.last_runner_task = { timestamp: new Date().toISOString(), task: 'Sample API Test -> Diagnose -> Auto-Patch -> Re-Verify', report };
 fs.writeFileSync(logPath, JSON.stringify(existing, null, 2));
-console.log('CASPIAN RUNNER COMPLETE:', JSON.stringify({ results, liveChecks }));
+console.log('CASPIAN SAMPLE QA + AUTO-PATCH COMPLETE:', JSON.stringify(report));

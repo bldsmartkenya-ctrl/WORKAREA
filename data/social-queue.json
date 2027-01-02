@@ -1,6 +1,17 @@
 {
   "posts": [
     {
+      "id": "auto_facebook_1798893313868_0",
+      "platform": "GariSmart",
+      "channel": "facebook",
+      "content": "📌 GariSmart — Instant Verified Checks in Kenya\n\nSkip guesswork on KRA CRSP import duty & 8-year KEBS KS 1515:2000 checks. Get your KES 500 Single Audit (Paystack M-Pesa/Card) before paying or signing.\n\n👉 Live tool: https://gari-smart.pages.dev\n💬 Custom agency setup / WhatsApp desk: +254 740 692 214\n\n#BuildSmartKenya #KenyaBusiness #Nairobi",
+      "link": "https://gari-smart.pages.dev",
+      "status": "queued",
+      "generatedBy": "Social Pilot",
+      "createdAt": "2027-01-02T12:35:13.868Z",
+      "publishedAt": null
+    },
+    {
       "id": "chain_fb_1798872535257",
       "platform": "GariSmart Kenya",
       "channel": "facebook",
@@ -458,9 +469,9 @@
       "slot": "2026-12-31_0700"
     }
   ],
-  "totalQueued": 7,
+  "totalQueued": 8,
   "totalPublished": 29,
-  "lastGenerated": "2027-01-02T08:48:25.998Z",
+  "lastGenerated": "2027-01-02T12:35:13.868Z",
   "lastPublishedSlots": [
     "2027-01-02_1200",
     "2027-01-02_0700",

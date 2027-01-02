@@ -4,6 +4,7 @@
     "Always pass 'content' and 'link' when calling trigger_social_post via /api/mcp.",
     "Keep chat confirmations to 1-2 short sentences unless Alex asks for a full audit.",
     "Use 100% Kenyan KES benchmarks, KRA/NCA/KPA/Ardhisasa context, and WhatsApp +254 740 692 214.",
-    "Never overwrite index.html via automated scripts; restrict self-patches to data/*.json and syntax-checked functions/api/*.js."
+    "Never overwrite index.html via automated scripts; restrict self-patches to data/*.json and syntax-checked functions/api/*.js.",
+    "When asked to run Linux builds, verify repositories, or dispatch the cloud runner, call MCP tool 'run_linux_runner' (never 'run_platform_audit')."
   ]
 }

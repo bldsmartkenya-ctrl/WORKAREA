@@ -451,6 +451,8 @@ async function handleRunDeepResearch(args = {}, env = {}, body = {}) {
   const topic = String(args.topic || args.query || '').trim();
   const engine = String(args.engine || '').trim();
 
+  const systemPrompt = 'You are Caspian Deep Research Analyst for BuildSmart Systems in Kenya. Supported MCP tools include test_all_calculators and run_linux_runner. Repo file map: all 5 frontend repos (buildsmart-kenya2, Gari_Smart, freight, shambashield, LEASE) share functions/api/_gemini.ts and functions/api/*.ts. Return valid JSON ONLY with keys: summary, kra_crsp_duty, nca_construction, ardhisasa_stamp_duty, kpa_cfs_tariffs, recommended_updates (array), social_hook (string).';
+
   const researchPrompt = topic || (
     'Produce structured Kenyan market & regulatory intelligence across these 4 domains for BuildSmart Systems calculators:\n' +
     '1. KRA CRSP vehicle import duty updates & 8-year KEBS KS 1515:2000 compliance\n' +
@@ -461,7 +463,6 @@ async function handleRunDeepResearch(args = {}, env = {}, body = {}) {
     'Return crisp actionable benchmarks in KES/USD, recommended calculator updates, and 1 Kenyan social post hook.'
   );
 
-  const systemPrompt = 'You are Caspian Deep Research Analyst for BuildSmart Systems in Kenya. Return valid JSON ONLY with keys: summary, kra_crsp_duty, nca_construction, ardhisasa_stamp_duty, kpa_cfs_tariffs, recommended_updates (array), social_hook (string).';
   const nvidiaModels = [
     'nvidia/nemotron-3.5-super-vl-120b-a12b',
     'nvidia/nemotron-3.5-lightning-30b-a3b',

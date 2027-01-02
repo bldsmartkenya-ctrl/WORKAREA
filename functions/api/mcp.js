@@ -26,6 +26,14 @@ const GITHUB_REPOS = [
   'LEASE'
 ];
 
+const CALCULATOR_TESTS = [
+  { name: 'BuildSmart Kenya', url: 'https://buildsmart-kenya.pages.dev', endpoint: '/api/audit', niche: 'construction' },
+  { name: 'GariSmart Kenya', url: 'https://gari-smart.pages.dev', endpoint: '/api/quote', niche: 'mechanic' },
+  { name: 'FreightCheck Kenya', url: 'https://freight-61x.pages.dev', endpoint: '/api/analyze', niche: 'freight' },
+  { name: 'ShambaShield Kenya', url: 'https://shambashield.pages.dev', endpoint: '/api/calculate', niche: 'land' },
+  { name: 'LeaseShield Kenya', url: 'https://lease-dxh.pages.dev', endpoint: '/api/calculate', niche: 'lease' }
+];
+
 const TOOL_MANIFEST = [
   {
     name: 'check_platforms',
@@ -95,6 +103,15 @@ const TOOL_MANIFEST = [
         focus: { type: 'string', description: 'all | kra | nca | ardhisasa | kpa' },
         engine: { type: 'string', description: 'Optional model: nvidia/nemotron-3.5-super-vl-120b-a12b | deepseek-ai/deepseek-v4.1-flash | gemini-2.5-flash' }
       },
+      required: []
+    }
+  },
+  {
+    name: 'test_all_calculators',
+    description: 'Sends a live POST sample payload to all 5 BuildSmart calculator platforms (/api/audit, /api/quote, /api/analyze, /api/calculate) and returns exact HTTP status and JSON/error body for each site.',
+    inputSchema: {
+      type: 'object',
+      properties: {},
       required: []
     }
   },
@@ -549,6 +566,69 @@ async function handleRunDeepResearch(args = {}, env = {}, body = {}) {
   };
 }
 
+async function handleTestAllCalculators(args = {}, env = {}) {
+  const results = await Promise.all(CALCULATOR_TESTS.map(async (test) => {
+    const started = Date.now();
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 10000);
+    try {
+      const payload = {
+        audit_type: test.niche,
+        text: 'MCP live calculator diagnostic test',
+        country: 'Kenya',
+        currency: 'KES',
+        site: test.name.toLowerCase().replace(/\s+/g, ''),
+        test: true
+      };
+      const res = await fetch(`${test.url}${test.endpoint}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'User-Agent': 'BuildSmart-MCP/1.0',
+          ...(env.AUDITOR_API_KEY ? { 'x-api-key': env.AUDITOR_API_KEY } : {})
+        },
+        body: JSON.stringify(payload),
+        signal: controller.signal
+      });
+      const latencyMs = Date.now() - started;
+      const text = await res.text();
+      let parsed;
+      try { parsed = JSON.parse(text); } catch { parsed = { raw: text.slice(0, 2000) }; }
+      return {
+        name: test.name,
+        url: test.url,
+        endpoint: test.endpoint,
+        status: res.status,
+        ok: res.ok,
+        latencyMs,
+        response: parsed
+      };
+    } catch (err) {
+      return {
+        name: test.name,
+        url: test.url,
+        endpoint: test.endpoint,
+        status: 0,
+        ok: false,
+        latencyMs: Date.now() - started,
+        error: err && err.name === 'AbortError' ? 'Timeout (10s)' : (err?.message || 'Fetch error')
+      };
+    } finally {
+      clearTimeout(timer);
+    }
+  }));
+
+  const online = results.filter(r => r.ok).length;
+  return {
+    tool: 'test_all_calculators',
+    testedAt: new Date().toISOString(),
+    online,
+    total: results.length,
+    allHealthy: online === results.length,
+    results
+  };
+}
+
 async function handleRunLinuxRunner(args = {}, env = {}) {
   const token = env.GITHUB_TOKEN || '';
   if (!token) {
@@ -646,6 +726,9 @@ export async function onRequestPost(context) {
         break;
       case 'run_deep_research':
         result = await handleRunDeepResearch(args, env, body);
+        break;
+      case 'test_all_calculators':
+        result = await handleTestAllCalculators(args, env);
         break;
       case 'run_linux_runner':
         result = await handleRunLinuxRunner(args, env);

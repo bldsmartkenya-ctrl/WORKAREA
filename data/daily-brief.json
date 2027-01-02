@@ -166,7 +166,7 @@
     "activeClients": 10
   },
   "caspian_watch": {
-    "checkedAt": "2027-01-01T19:41:30.370Z",
+    "checkedAt": "2027-01-02T00:45:37.375Z",
     "healthy": true,
     "online": 6,
     "total": 6,
@@ -177,7 +177,7 @@
         "url": "https://buildsmart-kenya.pages.dev",
         "status": 200,
         "ok": true,
-        "latencyMs": 178
+        "latencyMs": 217
       },
       {
         "id": "garismart",
@@ -185,7 +185,7 @@
         "url": "https://gari-smart.pages.dev",
         "status": 200,
         "ok": true,
-        "latencyMs": 101
+        "latencyMs": 281
       },
       {
         "id": "freightcheck",
@@ -193,7 +193,7 @@
         "url": "https://freight-61x.pages.dev",
         "status": 200,
         "ok": true,
-        "latencyMs": 134
+        "latencyMs": 230
       },
       {
         "id": "shambashield",
@@ -201,7 +201,7 @@
         "url": "https://shambashield.pages.dev",
         "status": 200,
         "ok": true,
-        "latencyMs": 135
+        "latencyMs": 235
       },
       {
         "id": "leaseshield",
@@ -209,7 +209,7 @@
         "url": "https://lease-dxh.pages.dev",
         "status": 200,
         "ok": true,
-        "latencyMs": 175
+        "latencyMs": 268
       },
       {
         "id": "render-auditor",
@@ -217,13 +217,13 @@
         "url": "https://global-auditor-api.onrender.com/health",
         "status": 200,
         "ok": true,
-        "latencyMs": 257
+        "latencyMs": 236
       }
     ],
     "redeployResults": [],
     "marketIntel": {
       "refreshed": false,
-      "ageDays": 0
+      "ageDays": 0.3
     },
     "paystack": {
       "configured": true,

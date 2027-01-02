@@ -1,6 +1,17 @@
 {
   "posts": [
     {
+      "id": "auto_facebook_1798850739185_0",
+      "platform": "FreightCheck",
+      "channel": "facebook",
+      "content": "📌 FreightCheck — Instant Verified Checks in Kenya\n\nSkip guesswork on Mombasa port clearing, CFS storage & cargo VAT estimates. Get your KES 2,000/mo Care Plan before paying or signing.\n\n👉 Live tool: https://freight-61x.pages.dev\n💬 Custom agency setup / WhatsApp desk: +254 740 692 214\n\n#BuildSmartKenya #KenyaBusiness #Nairobi",
+      "link": "https://freight-61x.pages.dev",
+      "status": "queued",
+      "generatedBy": "Social Pilot",
+      "createdAt": "2027-01-02T00:45:39.185Z",
+      "publishedAt": null
+    },
+    {
       "id": "auto_facebook_1798850389014_0",
       "platform": "GariSmart",
       "channel": "facebook",
@@ -344,9 +355,9 @@
       "slot": "2026-12-31_0700"
     }
   ],
-  "totalQueued": 4,
+  "totalQueued": 5,
   "totalPublished": 23,
-  "lastGenerated": "2027-01-02T00:39:49.014Z",
+  "lastGenerated": "2027-01-02T00:45:39.185Z",
   "lastPublishedSlots": [
     "2027-01-02_0700",
     "2027-01-01_1800",
